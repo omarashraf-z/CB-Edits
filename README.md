@@ -1,7 +1,15 @@
-# City Boys — website
+# City Boys (merged)
 
-Static copy of the City Boys site (originally at cityyboys.com, built with Astro by Webicco).
-No build step: it's plain HTML, CSS and JavaScript, so any static host can serve it as-is.
+City Boys 1 with the main page of City Boys 3. The main page, the street, About and Who We Are are new;
+Gigs, the room and the "Let's Work" shopfront are City Boys 1, in the main page's off-white.
+No build step: plain HTML, CSS and JavaScript.
+
+| What | Where |
+| --- | --- |
+| Look of the new parts (colours day/night, fonts, header, About, Who We Are) | `assets/css/city.css` |
+| Main page: the skyline and the flight into it | `assets/js/main-page.js`, `assets/js/cairo-skyline.js` |
+| The buildings on both sides of About / Who We Are | `CONFIG` in `assets/js/street.js` |
+| Header: Cairo time, links, night switch | `assets/js/header.js`, `assets/js/theme.js` |
 
 ## Structure
 
@@ -10,15 +18,12 @@ index.html              the whole page (all sections and text)
 assets/css/style.css    styles
 assets/js/              page scripts (ES modules)
   main.js               smooth scroll (Lenis) + page setup
-  site-head.js          header, nav, contrast toggle
-  skyline.js            night-city skyline in the hero (canvas; colours/sizes in CONFIG at the top)
-  about-walls.js        About section: the building walls (windows) on both sides of the card
   gigs-facade.js        Gigs section: the building facade and the big window whose panes swing open
   gigs-room.js          Gigs section: the round 3D gallery room behind that window (canvas)
   gigs-workers.js       Gigs section: the crew at work in the building's windows (character + props per job)
   cairo-facade.js       downtown Cairo window details shared by the Gigs facade and the shopfront's floors
   storefront.js         "Let's Work" section: the studio shopfront at street level; its door opens the contact form
-  hero.js about.js work.js work-item.js separator.js scrollbar.js
+  about.js work.js work-item.js scrollbar.js
   project-detail.js     the Gigs pop-up with extra photos
   contact-form.js       "Let's Work" form (sends through EmailJS)
   gsap.js scroll-trigger.js ticker.js emitter.js   animation libraries
@@ -36,13 +41,6 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
   contrast toggle.
-- **Hero skyline** (layers, parallax, intro timing, scroll zoom, and the City Boys building: a downtown
-  Cairo block with lit CITY BOYS letters on its roof; size, windows, balconies, the sign's text,
-  how far the scroll dives into it): the `CONFIG` object at
-  the top of `assets/js/skyline.js`.
-- **About walls** (floor height, window columns, lit share, perspective, how far the dark reaches as
-  About scrolls in from the hero): the `CONFIG` object at the top of `assets/js/about-walls.js`. How
-  fast the skyline sinks into the dark is the `.a-skyline__dusk` rule in `style.css`.
 - **Gigs crew**: the characters are the crew drawings in `assets/images/crew/` (used as drawn). Which
   job sits in which window is `jobs` in the facade's `CONFIG`; each window's props are in
   `assets/js/gigs-workers.js` (brand palette only, the `--cb-*` colours in `style.css`).
