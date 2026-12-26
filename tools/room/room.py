@@ -13,6 +13,7 @@ from mathutils import Vector, Matrix, noise
 HERE = os.path.dirname(os.path.abspath(__file__)); TEX = HERE + '/tex/'
 R, HT, EYE, SLOT, START = 4.6, 3.4, 1.5, math.tau / 12, 4.25
 LAT = 42; FRONT_LON = 62
+DAY = bool(os.environ.get('DAY'))        # DAY=1: morning sun through the windows instead of lamps
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene; COL = S.collection
 frame = Matrix()                       # current slice
@@ -66,7 +67,7 @@ BLE = mat('black leather', (.022, .019, .018), .42, bump=.2, bscale=140)
 PAP = mat('paper', (.72, .68, .6), .85); MAR = mat('marble', (.74, .72, .68), .16, var=.12, vscale=3, coat=.3)
 CER = mat('ceramic', (.75, .71, .64), .25, coat=.4); SOI = mat('soil', (.03, .02, .014), 1, bump=.8, bscale=60)
 LF1 = mat('leaf', (.055, .105, .034), .48, var=.3, vscale=5); LF2 = mat('leaf light', (.11, .165, .055), .5, var=.3, vscale=5); STM = mat('stem', (.16, .1, .055), .8)
-PLA = mat('plaster', (.215, .196, .175), .93, var=.13, vscale=1.6, bump=.16, bscale=9); CEI = mat('ceiling', (.085, .077, .069), .95)
+PLA = mat('plaster', (.43, .4, .36) if DAY else (.215, .196, .175), .93, var=.13, vscale=1.6, bump=.16, bscale=9); CEI = mat('ceiling', (.3, .28, .255) if DAY else (.085, .077, .069), .95)
 STO = mat('stone', (.6, .55, .47), .8, var=.07, vscale=4, bump=.1, bscale=40)
 NEO = mat('neon', (1, .8, .56), emit=4.6, ecol=(1, .74, .47)); GLO = mat('lamp glow', (1, .6, .27), emit=13, ecol=(1, .55, .22)); SHA = mat('linen shade', (1, .72, .42), emit=1.9, ecol=(1, .6, .3)); SOF = mat('softbox', (1, .9, .78), emit=.8, ecol=(1, .9, .78)); COV = mat('cove', (1, .6, .3), emit=5.5, ecol=(1, .56, .26))
 CAN = mat('cane', (.5, .32, .15), .6, alpha='cane.png')
@@ -297,9 +298,9 @@ for k in range(36):
     o = bpy.data.objects.new('band', mash_mesh(W - .05, .23, .058, WAL)); COL.objects.link(o); o.matrix_world = frame @ T(.02, y - .003, .688)
 # windows: the arch, keystone and stone frame of the Who We Are building, and the main page's skyline outside
 def skyline():
-    m = bpy.data.materials.new('sky'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; N.clear(); im = N.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(TEX + 'skyline.png'); g = N.new('ShaderNodeGamma'); g.inputs[1].default_value = 1.25; e = N.new('ShaderNodeEmission'); e.inputs[1].default_value = 5.5; o = N.new('ShaderNodeOutputMaterial'); L.new(im.outputs[0], g.inputs[0]); L.new(g.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
+    m = bpy.data.materials.new('sky'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; N.clear(); im = N.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(TEX + ('skyline-day.png' if DAY else 'skyline.png')); g = N.new('ShaderNodeGamma'); g.inputs[1].default_value = 1.1 if DAY else 1.25; e = N.new('ShaderNodeEmission'); e.inputs[1].default_value = 1.05 if DAY else 5.5; o = N.new('ShaderNodeOutputMaterial'); L.new(im.outputs[0], g.inputs[0]); L.new(g.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
     for k, w, h, z, dx in [(6, 9.6, 6.0, 2.55, -1.65), (3.5, 6.4, 4.0, 2.4, 2.02), (8.5, 6.4, 4.0, 2.45, -2.1)]:  # the moon, Cairo Tower, the Citadel
-        at(k); y = R + 2.6; plane(dx, y, z, w, h, m)
+        at(k); y = R + 2.6; o2 = plane(dx, y, z, w, h, m); o2.visible_shadow = not DAY
 skyline()
 for k, (w, h, z0) in WINDOWS.items():
     at(k); rise = w * .28 if k == 6 else w * .34; inner, outer = arch(w, h, rise), arch(w + .24, h + .12, rise + .04); y = R - .02; n = len(inner)
@@ -517,9 +518,19 @@ for k in range(12):
     if k == 0: spot((-.7, 2.6, HT + .05), (-.7, B - .5, .5), 120, 75, .9); spot((.7, 2.6, HT + .05), (.7, B - .5, .5), 120, 75, .9)
 at(0); lamp(0, 0, HT + .12, 58, .9, (1, .84, .68))
 for k in range(12): at(k + .5); lamp(0, 1.9, HT + .1, 14, .5, (1, .78, .56))
+if DAY:  # the lamps go down, the sun comes in through the big window and lands on the rug
+    for o in S.objects:
+        if o.type == 'LIGHT': o.data.energy *= .16 if o.data.type == 'POINT' else .3
+    for name, k in (('lamp glow', .3), ('cove', .3), ('neon', .8), ('softbox', 1.2)):
+        for n in MATS[name].node_tree.nodes:
+            if n.type == 'BSDF_PRINCIPLED': n.inputs['Emission Strength'].default_value *= k
+    l = bpy.data.lights.new('sun', 'SUN'); l.energy = 15; l.angle = math.radians(.8); l.color = (1, .85, .66); o = bpy.data.objects.new('sun', l); COL.objects.link(o); o.matrix_world = Vector((.42, 1, -.62)).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
+    for k, (w, h, z0) in WINDOWS.items():  # the sky, as a soft light in each window
+        at(k); l = bpy.data.lights.new('sky', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = w * .95, h * .92; l.energy = 330 if k == 6 else 130; l.color = (.9, .95, 1); o = bpy.data.objects.new('sky', l); COL.objects.link(o); o.matrix_world = frame @ T(0, R + .38, z0 + h * .48) @ Matrix.Rotation(-math.pi / 2, 4, 'X'); o.visible_camera = False; o.visible_glossy = False
+    at(0); lamp(0, 0, HT + .12, 210, 1.2, (1, .96, .9))
 S.world = bpy.data.worlds.new('w'); S.world.use_nodes = True
 for n in S.world.node_tree.nodes:
-    if n.type == 'BACKGROUND': n.inputs[0].default_value = (.012, .013, .018, 1); n.inputs[1].default_value = 1
+    if n.type == 'BACKGROUND': n.inputs[0].default_value = (.5, .55, .6, 1) if DAY else (.012, .013, .018, 1); n.inputs[1].default_value = 1
 
 # ───────────────────────── pictures ─────────────────────────
 if __name__ == '__main__':

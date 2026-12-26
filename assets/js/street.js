@@ -4,8 +4,8 @@
  *
  * It's a real street in perspective: two rows of buildings run from the edges of the screen to the
  * edges of the card, and scrolling lowers the camera down the street, so near buildings move faster
- * than far ones. Near is dark, far is pale, as in the skyline; toward the bottom the street goes
- * dark, to meet the Gigs building.
+ * than far ones. Near is dark, far is pale, as in the skyline; toward the bottom the street
+ * takes the colour of the Gigs building, so one runs into the other.
  */
 import { DAY, NIGHT } from './cairo-skyline.js';
 import { isNight } from './theme.js';
@@ -14,9 +14,9 @@ const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
   rise: 1.15,         // how far below the buildings start before they rise (screens)
   focal: 950,         // bigger = longer street
-  darkFrom: 1.6,      // the street starts going dark this many screens before the end…
-  darkTo: 0.35,       // …and is fully dark this many screens before it
-  dark: '#141414',    // = the Gigs building
+  meetFrom: 1.5,      // the street starts taking the Gigs building's colour this many screens before the end…
+  meetTo: 0.45,       // …and has it fully this many screens before it
+  meet: { day: ['#d8d5cf', '#8f8b84'], night: ['#141414', '#ecebe8'] }, // its wall and windows (--gw in city.css)
   cell: 21, win: 9,   // window spacing and size on the nearest building
   // each building, near → far: where it starts along the street (0 = screen edge, 1 = card edge),
   // its roof (screens below the camera at the start; smaller = taller), its tone (index in the
@@ -44,8 +44,7 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const css = c => `rgb(${c.map(Math.round).join(',')})`;
 const palette = P => P.layers.map(([wall, win], i) => ({ wall: hex(wall), win: hex(win), lit: P.lit[i] }));
 const PAL = { day: palette(DAY), night: palette(NIGHT) };
-const DARK = hex(CONFIG.dark);
-const DARK_WIN = hex('#ecebe8');
+const MEET = { day: CONFIG.meet.day.map(hex), night: CONFIG.meet.night.map(hex) };
 
 /** A stable random number for a window, so the pattern never jumps. */
 function hash(a, b, c) {
@@ -117,12 +116,13 @@ class Street {
     const cam = u * CONFIG.speed;
     const up = Math.pow(1 - clamp(u / (H * 0.95), 0, 1), 2) * CONFIG.rise * H; // the buildings rise into place
     const left = this.end - this.start - u; // scroll left before the street ends
-    const dark = smooth(clamp((CONFIG.darkFrom * H - left) / ((CONFIG.darkFrom - CONFIG.darkTo) * H), 0, 1));
+    const met = smooth(clamp((CONFIG.meetFrom * H - left) / ((CONFIG.meetFrom - CONFIG.meetTo) * H), 0, 1));
+    const [wall, glass] = [0, 1].map(i => mix(MEET.day[i], MEET.night[i], this.night));
     const tone = i => {
       const d = PAL.day[i], n = PAL.night[i];
       return {
-        wall: css(mix(mix(d.wall, n.wall, this.night), DARK, dark)),
-        win: css(mix(mix(d.win, n.win, this.night), DARK_WIN, dark)),
+        wall: css(mix(mix(d.wall, n.wall, this.night), wall, met)),
+        win: css(mix(mix(d.win, n.win, this.night), glass, met)),
         lit: d.lit + (n.lit - d.lit) * this.night,
       };
     };

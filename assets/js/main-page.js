@@ -75,7 +75,7 @@ function frame() {
   // how much of the Gigs building still covers the last page: 1 = all of it, 0 = gone
   const q = clamp(gigs.getBoundingClientRect().bottom / window.innerHeight, 0, 1);
   end.style.visibility = q < 1 ? '' : 'hidden';
-  if (q < 1) { last.fly(q * 0.9); end.style.setProperty('--in', clamp((0.62 - q) / 0.5, 0, 1).toFixed(3)); }
+  if (q < 1) { last.fly(q * 0.9); end.style.setProperty('--in', clamp((0.36 - q) / 0.3, 0, 1).toFixed(3)); }
 }
 window.addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true });
 window.addEventListener('resize', frame, { passive: true });

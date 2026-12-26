@@ -7,13 +7,16 @@
  * move more as you walk in. The gigs are live on top: sharp photos in frames; the
  * one in front of you comes forward, lights up, shows its name and opens its project when clicked.
  *
- * Files: assets/images/room/room-*.webp   the render from the middle of the room
- *        assets/images/room/front.webp    the render from the window, and mid.webp from halfway (walking in)
- *        assets/images/room/*-depth.png   how far away everything is
+ * Files, in assets/images/room/, for day and night (it follows the switch in the header):
+ *   day-room-*.webp, night-room-*.webp   the render from the middle of the room
+ *   *-front.webp, *-mid.webp             from the window, and from halfway (walking in)
+ *   room|mid|front-depth.png             how far away everything is (the same day and night)
  * On a device without WebGL 2 the old drawn room (gigs-room-drawn.js) takes over.
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
+import { isNight } from './theme.js';
+
 const CONFIG = {
   radius: 4.6,
   slots: 12,                                    // slices of the wall
@@ -48,6 +51,7 @@ precision highp float;
 uniform sampler2D mapA, mapB, depthA, depthB; uniform vec3 eye, right, up, fwd; uniform vec2 lens;
 uniform vec3 keyA, keyB; // z of the render, half its width and height in radians
 uniform float mixB;      // 0 = all A, 1 = all B
+uniform float alpha;     // for the cross-fade between day and night
 in vec2 p; out vec4 color;
 vec2 place(vec3 q, vec3 k) { return vec2(atan(q.x, -q.z) / k.y, -asin(clamp(q.y / length(q), -1., 1.)) / k.z) * .5 + .5; }
 vec3 pick(sampler2D m, vec2 uv) { // the seam behind you would show without this
@@ -65,20 +69,20 @@ vec3 find(sampler2D depth, vec3 k, vec3 ray, float t) {
 }
 void main() {
   vec3 ray = normalize(fwd + right * p.x / lens.x + up * p.y / lens.y);
-  if (eye.z < .004) { color = vec4(pick(mapA, place(ray, keyA)), 1.); return; }
+  if (eye.z < .004) { color = vec4(pick(mapA, place(ray, keyA)), 1.) * alpha; return; }
   vec3 a = find(depthA, keyA, ray, 1.4), a2 = find(depthA, keyA, ray, 6.); if (a.z > .02) a = a2;
   vec3 b = find(depthB, keyB, ray, 1.4), b2 = find(depthB, keyB, ray, 6.); if (b.z > .02) b = b2;
   vec2 e = abs(b.xy - .5); float inside = step(max(e.x, e.y), .499);
   float wa = (1. - mixB) * (1. - smoothstep(.012, .05, a.z)) + .0004 / (.002 + a.z);
   float wb = (mixB * (1. - smoothstep(.012, .05, b.z)) + .0004 / (.002 + b.z)) * inside;
-  color = vec4((pick(mapA, a.xy) * wa + pick(mapB, b.xy) * wb) / (wa + wb), 1.);
+  color = vec4((pick(mapA, a.xy) * wa + pick(mapB, b.xy) * wb) / (wa + wb), 1.) * alpha;
 }`;
 const QUAD_VS = `
 attribute vec2 uv; uniform vec3 a, b, c; uniform mat4 view; uniform vec4 lens; varying vec2 v;
 void main() { v = uv; vec4 q = view * vec4(a + b * uv.x + c * uv.y, 1.); gl_Position = vec4(q.xy * lens.xy, q.z * lens.z + lens.w, q.z); }`;
 // one shader for a framed photo: soft shadow on the wall, black frame, white mount, photo
 const PRINT_FS = `
-precision highp float; uniform sampler2D map; uniform vec2 size; uniform float lit, ready, shadow, frame, mount; varying vec2 v;
+precision highp float; uniform sampler2D map; uniform vec2 size; uniform float lit, ready, shadow, frame, mount, base; varying vec2 v;
 float box(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
 void main() {
   vec2 p = (v - .5) * (size + .7);
@@ -86,10 +90,10 @@ void main() {
   float o = box(p, size * .5); if (o > 0.) discard;
   float i = -o; vec3 col;
   if (i < frame) { float e = i / frame; col = vec3(.035, .032, .03) + .05 * smoothstep(.75, 1., 1. - abs(e - .18) * 5.); col *= .7 + .6 * lit; }
-  else if (i < frame + mount) { float s = smoothstep(0., .012, i - frame); col = vec3(.86, .83, .78) * mix(.62, 1., s) * (.5 + .5 * lit); }
+  else if (i < frame + mount) { float s = smoothstep(0., .012, i - frame); col = vec3(.86, .83, .78) * mix(.62, 1., s) * mix(base, 1., lit); }
   else {
     vec2 inner = size - 2. * (frame + mount); vec2 t = p / inner + .5; float s = smoothstep(0., .008, i - frame - mount);
-    col = mix(vec3(.2), texture2D(map, vec2(t.x, 1. - t.y)).rgb, ready) * mix(.7, 1., s) * (.5 + .5 * lit);
+    col = mix(vec3(.2), texture2D(map, vec2(t.x, 1. - t.y)).rgb, ready) * mix(.7, 1., s) * mix(base, 1., lit);
   }
   col += vec3(1., .9, .75) * .05 * lit * smoothstep(.2, 1., v.y);
   gl_FragColor = vec4(col, 1.);
@@ -120,14 +124,16 @@ class GigsRoom {
     this.state = 0;
     this.hit = null;
     this.frame = this.frame.bind(this);
+    this.night = isNight() ? 1 : 0; // 0 = day … 1 = night, in between while it fades
     this.setup();
     this.resize();
+    document.addEventListener('themechange', () => this.change());
     new ResizeObserver(() => this.resize()).observe(canvas);
     // start fetching the room a couple of screens before it is reached
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { this.load(); o.disconnect(); } }, { rootMargin: '250% 0px' }).observe(section);
     new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.play(); }).observe(section);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.load(true); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.loading = false; this.load(); });
     section.addEventListener('click', e => this.onClick(e));
     section.addEventListener('pointermove', e => { this.el.style.cursor = this.hitTest(e) ? 'pointer' : ''; }, { passive: true });
   }
@@ -154,6 +160,7 @@ class GigsRoom {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     // the renders, from the middle of the room to the window
     this.keys = [{ z: 0, lon: 180 }, { z: CONFIG.mid, lon: CONFIG.frontLon }, { z: CONFIG.start, lon: CONFIG.frontLon }];
+    this.sets = {}; // the pictures for day and night, in the same order
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -202,18 +209,11 @@ class GigsRoom {
     return d;
   }
 
-  load(again) {
-    if (this.loading && !again) return;
+  load() {
+    if (this.loading) return;
     this.loading = true;
-    const { gl } = this, dir = CONFIG.images;
-    const max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-    ['room', 'mid', 'front'].forEach((name, i) => {
-      const key = this.keys[i];
-      key.depth = this.texture(`${dir}${name}-depth.png`, { depth: true, round: !i });
-      key.map = this.texture(`${dir}${i ? name : 'room-2k'}.webp`, { mip: true, round: !i }); // for the room, a quick small one first
-    });
-    const big = max >= 8192 && window.innerWidth * (window.devicePixelRatio || 1) > 1100 ? 'room-8k.webp' : max >= 4096 ? 'room-4k.webp' : null;
-    if (big) { const t = this.texture(dir + big, { mip: true, round: true }); t.done.then(() => { if (t.ready) { const old = this.keys[0].map; this.keys[0].map = t; gl.deleteTexture(old.tex); this.dirty = true; } }); }
+    ['room', 'mid', 'front'].forEach((name, i) => { this.keys[i].depth = this.texture(`${CONFIG.images}${name}-depth.png`, { depth: true, round: !i }); });
+    this.loadSet(isNight() ? 'night' : 'day');
     for (const pr of this.prints) {
       if (!pr.src) continue;
       pr.map = this.texture(pr.src, { mip: true });
@@ -225,6 +225,34 @@ class GigsRoom {
         pr.shown = performance.now();
       });
     }
+  }
+
+  /** The pictures for day or night: a quick small one of the room first, then the sharp one. */
+  loadSet(name) {
+    if (this.sets[name]) return this.sets[name].first;
+    const { gl } = this, url = `${CONFIG.images}${name}-`, max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const set = this.sets[name] = ['room-2k', 'mid', 'front'].map((f, i) => this.texture(`${url}${f}.webp`, { mip: true, round: !i }));
+    set.first = Promise.all(set.map(t => t.done));
+    const size = max >= 8192 && window.innerWidth * (window.devicePixelRatio || 1) > 1100 ? '8k' : max >= 4096 ? '4k' : null;
+    if (size) set.first.then(() => { const t = this.texture(`${url}room-${size}.webp`, { mip: true, round: true }); t.done.then(() => { if (t.ready) { gl.deleteTexture(set[0].tex); set[0] = t; this.dirty = true; } }); });
+    return set.first;
+  }
+
+  /** Day to night and back: get the other set, then cross-fade with the rest of the page. */
+  change() {
+    if (!this.loading) { this.night = isNight() ? 1 : 0; return; }
+    const to = isNight() ? 1 : 0;
+    this.loadSet(to ? 'night' : 'day').then(() => {
+      if ((isNight() ? 1 : 0) !== to) return;
+      const from = this.night, t0 = performance.now(), ms = this.reduced.matches ? 1 : 900;
+      const step = now => {
+        const t = clamp((now - t0) / ms, 0, 1);
+        if ((isNight() ? 1 : 0) !== to) return;
+        this.night = lerp(from, to, smooth(t)); this.dirty = true;
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   resize() {
@@ -289,19 +317,22 @@ class GigsRoom {
     const bind = (unit, t, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform1i(loc, unit); };
 
     // the room, from the two renders you are standing between
-    const [K0, K1, K2] = this.keys, walking = cz > 0.004;
-    const [A, B] = cz < K1.z ? [K0, K1] : [K1, K2], has = k => k.map?.ready && k.depth?.ready;
-    if (K0.map?.ready && (!walking || (has(A) && has(B)))) {
+    const K1 = this.keys[1], walking = cz > 0.004, i = cz < K1.z ? 0 : 1, A = this.keys[i], B = this.keys[i + 1];
+    const room = (set, alpha) => {
+      const a = set?.[i], b = set?.[i + 1];
+      if (alpha <= 0 || !a?.ready || (walking && !(b.ready && A.depth?.ready && B.depth?.ready))) return;
       const { p, u } = this.roomProg, key = k => [k.z, k.lon * RAD, CONFIG.lat * RAD];
       gl.useProgram(p);
-      bind(0, A.map, u.mapA); bind(1, B.map?.ready ? B.map : A.map, u.mapB);
+      bind(0, a, u.mapA); bind(1, b.ready ? b : a, u.mapB);
       if (A.depth?.ready) bind(2, A.depth, u.depthA);
       if (B.depth?.ready) bind(3, B.depth, u.depthB);
       gl.uniform3fv(u.eye, e); gl.uniform3fv(u.right, R); gl.uniform3fv(u.up, U); gl.uniform3fv(u.fwd, F); gl.uniform2f(u.lens, lens[0], lens[1]);
-      gl.uniform3fv(u.keyA, key(A)); gl.uniform3fv(u.keyB, key(B));
+      gl.uniform3fv(u.keyA, key(A)); gl.uniform3fv(u.keyB, key(B)); gl.uniform1f(u.alpha, alpha);
       gl.uniform1f(u.mixB, smooth(clamp(((cz - A.z) / (B.z - A.z) - 0.25) / 0.5, 0, 1)));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
+    };
+    if (this.night < 1) room(this.sets.day, 1);
+    room(this.sets.night, this.night);
 
     // the gigs: the one in the middle of your view lights up and comes towards you
     const inside = smooth(clamp((this.state - 0.55) / 0.45, 0, 1));
@@ -326,7 +357,7 @@ class GigsRoom {
       gl.uniform3f(q.a, c[0] - (pr.right[0] * bw) / 2, c[1] - bh / 2, c[2] - (pr.right[2] * bw) / 2);
       gl.uniform3f(q.b, pr.right[0] * bw, 0, pr.right[2] * bw); gl.uniform3f(q.c, 0, bh, 0);
       gl.uniform2f(q.size, w, h); gl.uniform1f(q.lit, pr.focus); gl.uniform1f(q.shadow, shadow); gl.uniform1f(q.ready, pr.map?.ready ? pr.ready : 0);
-      gl.uniform1f(q.frame, 0.028); gl.uniform1f(q.mount, 0.045);
+      gl.uniform1f(q.base, lerp(0.82, 0.5, this.night)); gl.uniform1f(q.frame, 0.028); gl.uniform1f(q.mount, 0.045);
       if (pr.map) bind(0, pr.map, q.map);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
@@ -341,7 +372,7 @@ class GigsRoom {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.6);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${lerp(0.26, 0.5, this.night).toFixed(2)})`);
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     this.hit = null;
     if (best) {
