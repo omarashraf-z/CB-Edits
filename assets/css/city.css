@@ -9,7 +9,7 @@
   --display:"ZT Nature","Helvetica Neue",Arial,sans-serif;
   --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
   /* day */
-  --bg:#ecebe8; --ink:#1b1b1b; --line:rgba(0,0,0,.14); --header:rgba(236,235,232,.985); --sky:#ecebe8; --strip:rgba(236,235,232,.9); --ghost:rgba(0,0,0,.35);
+  --bg:#ecebe8; --ink:#1b1b1b; --line:rgba(0,0,0,.14); --header:rgba(236,235,232,.996); --sky:#ecebe8; --strip:rgba(236,235,232,.9); --ghost:rgba(0,0,0,.35);
   --wall:#1c1b1a; --frame:#121212; --sill:#3b3a38;
   --pane:#ecebe8; --pane-ink:#1b1b1b; --off:#2f2e2c; --off-ink:#ecebe8;
   --glow:0 0 0 rgba(255,186,96,0);
@@ -20,7 +20,7 @@
   --u:min(1vw / 14.4,1vh / 9);
 }
 [data-theme=night]{
-  --bg:#0e0e0d; --ink:#ecebe8; --line:rgba(255,255,255,.14); --header:rgba(14,14,13,.985); --sky:#0e0e0d; --strip:rgba(11,11,10,.85); --ghost:rgba(242,238,230,.45);
+  --bg:#0e0e0d; --ink:#ecebe8; --line:rgba(255,255,255,.14); --header:rgba(14,14,13,.996); --sky:#0e0e0d; --strip:rgba(11,11,10,.85); --ghost:rgba(242,238,230,.45);
   --wall:#0f0f0e; --frame:#060606; --sill:#1c1b1a;
   --pane:#f2e4c4; --off:#1f1e1d;
   --glow:0 0 5rem rgba(255,186,96,.2);
