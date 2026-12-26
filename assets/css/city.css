@@ -9,7 +9,7 @@
   --display:"ZT Nature","Helvetica Neue",Arial,sans-serif;
   --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
   /* day */
-  --bg:#ecebe8; --ink:#1b1b1b; --line:rgba(0,0,0,.14); --header:#ecebe8; --sky:#ecebe8;
+  --bg:#ecebe8; --ink:#1b1b1b; --line:rgba(0,0,0,.14); --header:rgba(236,235,232,.985); --sky:#ecebe8;
   --wall:#1c1b1a; --frame:#121212; --sill:#3b3a38;
   --pane:#ecebe8; --pane-ink:#1b1b1b; --off:#2f2e2c; --off-ink:#ecebe8;
   --glow:0 0 0 rgba(255,186,96,0);
@@ -19,7 +19,7 @@
   --u:min(1vw / 14.4,1vh / 9);
 }
 [data-theme=night]{
-  --bg:#0e0e0d; --ink:#ecebe8; --line:rgba(255,255,255,.14); --header:#0e0e0d; --sky:#0e0e0d;
+  --bg:#0e0e0d; --ink:#ecebe8; --line:rgba(255,255,255,.14); --header:rgba(14,14,13,.985); --sky:#0e0e0d;
   --wall:#0f0f0e; --frame:#060606; --sill:#1c1b1a;
   --pane:#f2e4c4; --off:#1f1e1d;
   --glow:0 0 5rem rgba(255,186,96,.2);
@@ -37,6 +37,7 @@
 .hd a:focus-visible,.hd button:focus-visible,.btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
 /* ── header ── */
+/* keep --header a touch see-through: a fully solid bar makes Chrome trim the wrong edge of the 3D room under it */
 .hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:stretch;height:var(--header-h);background:var(--header);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--display);letter-spacing:0;transition:background-color var(--theme-time),color var(--theme-time),border-color var(--theme-time)}
 .hd a{color:inherit;text-decoration:none}
 .hd-cell{display:flex;align-items:center;gap:10px;padding:0 24px;border-right:1px solid var(--line);transition:border-color var(--theme-time),background-color var(--theme-time),color var(--theme-time)}
@@ -189,3 +190,14 @@
   .bw-name{font-size:1.05rem;padding-top:.55rem;border-top-width:.45rem}
 }
 @media (prefers-reduced-motion:reduce){.rm,.cx-stack img,.cx-moon g{transition-duration:.01s;transition-delay:0s}}
+
+/* ── the Gigs building: the main page's buildings, close up (gigs-facade.js) ── */
+.s__facade__dark{fill:#1f1e1d}
+.s__facade__lit1{fill:#f1efe9;fill-opacity:.92}.s__facade__lit2{fill:#f1efe9;fill-opacity:.66}.s__facade__lit3{fill:#f1efe9;fill-opacity:.4}
+[data-theme=night] :is(.s__facade__lit1,.s__facade__lit2,.s__facade__lit3){fill:#f5e9cc}
+.s__facade .s__facade__main-frame{fill:#ecebe8;stroke:none}
+.s__facade .s__facade__main-sill{fill:#a5a29d;fill-opacity:1}
+.s__facade .s__facade__pane{fill:#111010;stroke:none}
+.s__facade .s__facade__pane-bars{stroke:#111010}
+.s__facade .s__facade__pane-glass{fill:#141312;fill-opacity:.34}
+.s__facade .s__facade__pane-shine{fill:#fff;fill-opacity:.06}
