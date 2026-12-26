@@ -885,7 +885,7 @@ class GigsRoom {
     const i = this.world.prints.indexOf(pr);
     const n = this.world.prints.length;
     const size = clamp(W * 0.026, 22, 40);
-    const mono = '500 11px "Fraktion Mono", ui-monospace, monospace';
+    const mono = '500 11px "Space Mono", ui-monospace, monospace';
     ctx.save();
     ctx.globalAlpha = a;
     ctx.textAlign = 'center';
@@ -896,7 +896,7 @@ class GigsRoom {
     ctx.font = mono;
     ctx.fillText(`${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, x, y);
     ctx.fillStyle = rgba(C.cream, 1);
-    ctx.font = `700 ${size}px "Bigger Display", Impact, sans-serif`;
+    ctx.font = `700 ${size}px "ZT Nature", Arial, sans-serif`;
     ctx.fillText((pr.caption || '').toUpperCase(), x, y + 18);
     ctx.fillStyle = rgba(C.cream, 0.7);
     ctx.font = mono;
@@ -945,7 +945,7 @@ class GigsRoom {
       ((a[0] - c[0]) / (base * 0.16)) * this.dpr, ((a[1] - c[1]) / (base * 0.16)) * this.dpr,
       a[0] * this.dpr, a[1] * this.dpr,
     );
-    ctx.font = `800 ${base * 0.16}px Syne, sans-serif`;
+    ctx.font = `800 ${base * 0.16}px "ZT Nature", sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     ctx.lineWidth = 0.6;

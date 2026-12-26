@@ -25,8 +25,7 @@ assets/js/              page scripts (ES modules)
   about.js work.js work-item.js scrollbar.js
   project-detail.js     the Gigs pop-up with extra photos
   gsap.js scroll-trigger.js ticker.js emitter.js   animation libraries
-assets/fonts/           Bigger Display, PP Editorial New, PP Fraktion Mono, Syne (room neon sign),
-                        Inter Tight Black (hero rooftop letters; SIL Open Font License)
+assets/fonts/           ZT Nature (all text) and Space Mono (labels): the brand book's fonts
 assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 ```
 
@@ -71,7 +70,7 @@ When you move to a new domain, update the `canonical`, `og:url` and `og:image` t
 
 ## Notes
 
-- The fonts are commercial (Pangram Pangram), except Syne, which is free (SIL Open Font License). Check the license allows hosting them before going live.
+- ZT Nature is the brand's font: check its licence allows hosting it on the site.
 
 - The "Who We Are" items reference a star mask image at `assets/css/images/asset-star.svg`, which was
   also missing on the original site; it's left that way so the look matches.
