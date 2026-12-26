@@ -9,7 +9,7 @@
   --display:"ZT Nature","Helvetica Neue",Arial,sans-serif;
   --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
   /* day */
-  --bg:#ecebe8; --ink:#1b1b1b; --line:rgba(0,0,0,.14); --header:rgba(236,235,232,.985); --sky:#ecebe8;
+  --bg:#ecebe8; --ink:#1b1b1b; --line:rgba(0,0,0,.14); --header:rgba(236,235,232,.985); --sky:#ecebe8; --strip:rgba(236,235,232,.9); --ghost:rgba(0,0,0,.35);
   --wall:#1c1b1a; --frame:#121212; --sill:#3b3a38;
   --pane:#ecebe8; --pane-ink:#1b1b1b; --off:#2f2e2c; --off-ink:#ecebe8;
   --glow:0 0 0 rgba(255,186,96,0);
@@ -19,7 +19,7 @@
   --u:min(1vw / 14.4,1vh / 9);
 }
 [data-theme=night]{
-  --bg:#0e0e0d; --ink:#ecebe8; --line:rgba(255,255,255,.14); --header:rgba(14,14,13,.985); --sky:#0e0e0d;
+  --bg:#0e0e0d; --ink:#ecebe8; --line:rgba(255,255,255,.14); --header:rgba(14,14,13,.985); --sky:#0e0e0d; --strip:rgba(11,11,10,.85); --ghost:rgba(242,238,230,.45);
   --wall:#0f0f0e; --frame:#060606; --sill:#1c1b1a;
   --pane:#f2e4c4; --off:#1f1e1d;
   --glow:0 0 5rem rgba(255,186,96,.2);
@@ -201,3 +201,48 @@
 .s__facade .s__facade__pane-bars{stroke:#111010}
 .s__facade .s__facade__pane-glass{fill:#141312;fill-opacity:.34}
 .s__facade .s__facade__pane-shine{fill:#fff;fill-opacity:.06}
+
+/* ── the last page (from City Boys 3): pinned behind the Gigs building, which slides up off it ── */
+.ct-stage{position:relative}
+.ct{--in:1;position:sticky;bottom:0;z-index:1;height:100vh;height:100svh;overflow:hidden;background:var(--sky);color:var(--ink);font-family:var(--display);letter-spacing:0;transition:background-color var(--theme-time),color var(--theme-time)}
+.ct .ct-sky{position:absolute;inset:0;height:100%;margin:0}
+.ct .cx-stack img{translate:none}
+.ct-copy{position:absolute;inset:var(--header-h) 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(68*var(--u)) calc(56*var(--u)) 0;opacity:var(--in);transform:translateY(calc((1 - var(--in))*32px))}
+.ct-head .label{opacity:.6}
+.ct-head h2{margin:calc(20*var(--u)) 0 0;font-size:calc(96*var(--u));font-weight:700;letter-spacing:-.045em;line-height:.95}
+.ct-side{width:max(280px,calc(350*var(--u)));padding-top:calc(22*var(--u))}
+.ct-side p{margin:0;font-size:max(14px,calc(16*var(--u)));line-height:1.6;opacity:.8}
+.ct-btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px}
+.ct button,.hit-form button{border:0;border-radius:0;cursor:pointer}
+.round{display:inline-flex;flex:none;align-items:center;justify-content:center;width:46px;height:46px;border:1px solid var(--ghost);border-radius:50%;color:inherit}
+.round svg{width:18px;height:18px}
+.ct-mail{display:inline-block;margin-top:20px;color:inherit;font:11px/1.5 var(--mono);letter-spacing:.08em;text-decoration:none;opacity:.6}
+.ct-mail:hover{opacity:1}
+.ct-strip{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;height:50px;padding:0 32px;background:var(--strip);border-top:1px solid var(--line);opacity:var(--in);transition:background-color var(--theme-time),border-color var(--theme-time)}
+.ct-strip .dim{opacity:.6}
+.round:focus-visible,.ct-mail:focus-visible,.hit-form :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media (max-width:760px),(max-aspect-ratio:9/10){
+  .ct-copy{flex-direction:column;gap:20px;padding:32px 22px 0}
+  .ct-head h2{margin-top:14px;font-size:44px}
+  .ct-side{width:auto;padding-top:0}
+  .ct-strip{flex-wrap:wrap;gap:4px 14px;height:auto;padding:12px 18px}
+  .ct-strip .label{font-size:9px}
+}
+/* the form */
+.hit-form{width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--display);letter-spacing:0}
+.hit-form:focus-visible{outline:none}
+.hit-form::backdrop{background:rgba(14,14,13,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.hit-form form{padding:32px 36px 30px}
+.hit-top{display:flex;justify-content:space-between;align-items:center;margin:0}
+.hit-top .label{opacity:.6}
+.hit-form .hit-close{width:32px;height:32px;margin-right:-8px;padding:0;background:none;color:inherit;font:26px/1 var(--display)}
+.hit-form h3{margin:14px 0 0;font-size:40px;font-weight:700;letter-spacing:-.045em;line-height:.95}
+.hit-field{display:block;margin-top:18px}
+.hit-field .label{opacity:.6}
+.hit-field input,.hit-field textarea{display:block;width:100%;margin-top:8px;padding:13px 14px;border:1px solid var(--ghost);border-radius:0;background:transparent;color:inherit;font:15px/1.5 var(--display);resize:vertical}
+.hit-field input:focus,.hit-field textarea:focus{outline:none;border-color:var(--ink)}
+.hit-field ::placeholder{color:inherit;opacity:.4}
+.hit-send{width:100%;justify-content:center;margin-top:24px;padding:17px;font-size:15px}
+.hit-alt{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5;opacity:.6}
+.hit-alt a{color:inherit}
+@media (max-width:600px){.hit-form form{padding:24px 20px}.hit-form h3{font-size:30px}}

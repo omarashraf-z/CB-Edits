@@ -1,5 +1,4 @@
-// The header: Cairo's time, section links, the night switch and "Hit up the boys" (opens the contact form).
-import { E as emitter } from './emitter.js';
+// The header: Cairo's time, section links, the night switch. ("Hit up the boys" opens the form: contact.js).
 import { isNight, setNight } from './theme.js';
 
 const el = document.querySelector('.hd');
@@ -37,7 +36,6 @@ function aboutStop() {
   for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (cardTop(m) > el.offsetHeight + 24) a = m; else b = m; }
   return a;
 }
-el.querySelector('.hd-cta').addEventListener('click', e => { e.preventDefault(); emitter.emit('contact:open'); });
 
 // underline the section you're in
 const links = [...el.querySelectorAll('.hd-nav a')];

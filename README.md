@@ -1,13 +1,13 @@
 # City Boys (merged)
 
 City Boys 1 with the main page of City Boys 3. The main page, the street, About and Who We Are are new;
-Gigs, the room and the "Let's Work" shopfront are City Boys 1, in the main page's off-white.
+Gigs scrolls like City Boys 1, with a room made in Blender (`tools/room/`); the last page is City Boys 3's.
 No build step: plain HTML, CSS and JavaScript.
 
 | What | Where |
 | --- | --- |
 | Look of the new parts (colours day/night, fonts, header, About, Who We Are) | `assets/css/city.css` |
-| Main page: the skyline and the flight into it | `assets/js/main-page.js`, `assets/js/cairo-skyline.js` |
+| Main page and last page: the skyline and the flight in and out | `assets/js/main-page.js`, `assets/js/cairo-skyline.js` |
 | The buildings on both sides of About / Who We Are | `CONFIG` in `assets/js/street.js` |
 | Header: Cairo time, links, night switch | `assets/js/header.js`, `assets/js/theme.js` |
 
@@ -21,11 +21,9 @@ assets/js/              page scripts (ES modules)
   gigs-facade.js        Gigs section: the building facade and the big window whose panes swing open
   gigs-room.js          Gigs section: the round 3D gallery room behind that window (canvas)
   gigs-workers.js       Gigs section: the crew at work in the building's windows (character + props per job)
-  cairo-facade.js       downtown Cairo window details shared by the Gigs facade and the shopfront's floors
-  storefront.js         "Let's Work" section: the studio shopfront at street level; its door opens the contact form
+  contact.js            last page: "Hit up the boys" form (opens Gmail with the message written)
   about.js work.js work-item.js scrollbar.js
   project-detail.js     the Gigs pop-up with extra photos
-  contact-form.js       "Let's Work" form (sends through EmailJS)
   gsap.js scroll-trigger.js ticker.js emitter.js   animation libraries
 assets/fonts/           Bigger Display, PP Editorial New, PP Fraktion Mono, Syne (room neon sign),
                         Inter Tight Black (hero rooftop letters; SIL Open Font License)
@@ -50,9 +48,7 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
   how long it pauses at each print): the `CONFIG` object at the top of `assets/js/gigs-room.js`.
   The furniture is built slice by slice in `buildScene()` in the same file. The prints are the
   `<a-work>` projects in `index.html`, in order; clicking the lit one opens that project.
-- **"Let's Work" shopfront** (sign, neon text, email plate, door): the `.sf` markup near the end of
-  `index.html` and the `.sf` rules at the end of `style.css`. The upper-floor windows and the door's
-  timing are in the `CONFIG` object at the top of `assets/js/storefront.js`.
+- **Last page** (text, email, socials): the `.ct` section near the end of `index.html`; the form's address is in `assets/js/contact.js`.
 - The JavaScript files are the original minified build output, so they're harder to edit by hand.
 
 ## Running locally
@@ -76,7 +72,6 @@ When you move to a new domain, update the `canonical`, `og:url` and `og:image` t
 ## Notes
 
 - The fonts are commercial (Pangram Pangram), except Syne, which is free (SIL Open Font License). Check the license allows hosting them before going live.
-- The contact form sends through EmailJS using the original account's service/template IDs in
-  `assets/js/contact-form.js`. If you don't have access to that EmailJS account, swap in your own IDs.
+
 - The "Who We Are" items reference a star mask image at `assets/css/images/asset-star.svg`, which was
   also missing on the original site; it's left that way so the look matches.
