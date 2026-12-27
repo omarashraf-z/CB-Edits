@@ -16,9 +16,9 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=de94a1ee';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=de94a1ee';
-import { g as gsap } from './gsap.js?v=de94a1ee';
+import { isNight } from './theme.js?v=88d9a641';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=88d9a641';
+import { g as gsap } from './gsap.js?v=88d9a641';
 
 const CONFIG = {
   radius: 4.6,
@@ -60,7 +60,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=de94a1ee', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=88d9a641', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -863,5 +863,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=de94a1ee');
+  else import('./gigs-room-drawn.js?v=88d9a641');
 }
