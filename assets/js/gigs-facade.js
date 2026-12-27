@@ -2,7 +2,7 @@
  * Gigs section: the building the camera flies into, a close-up of the main page's nearest buildings.
  *
  * A flat dark wall with a clean grid of small square windows, some of them lit, drawn on top of the
- * section's panel; and the big window in the middle, whose two panes swing open as the scroll zooms
+ * section's panel; and the big arched window in the middle, whose two panes swing open as the scroll zooms
  * in, onto the studio behind it (gigs-room.js). It redraws whenever work.js measures the panel (the
  * "maskupdate" event), and scales with it during the zoom.
  *
@@ -30,6 +30,8 @@ function hash(a, b, salt) {
 
 const rect = (x, y, w, h) => `M${r1(x)} ${r1(y)}h${r1(w)}v${r1(h)}h${r1(-w)}Z`;
 const poly = pts => 'M' + pts.map(p => `${r1(p[0])} ${r1(p[1])}`).join('L') + 'Z';
+/** A window with an arched top: its left top corner, size, and how high the arch rises. */
+const opening = (x, y, w, h, rise) => `M${r1(x)} ${r1(y + h)}V${r1(y + rise)}A${r1(w / 2)} ${r1(rise)} 0 0 1 ${r1(x + w)} ${r1(y + rise)}V${r1(y + h)}Z`;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = t => t * t * (3 - 2 * t);
 
@@ -44,7 +46,7 @@ class GigsFacade {
     this.g = document.createElementNS(NS, 'g');
     this.g.setAttribute('class', 's__facade');
     outer.after(this.g);
-    const names = ['dark', 'lit1', 'lit2', 'lit3', 'mainSill', 'mainFrame', 'paneGlass', 'paneShine', 'paneBars', 'pane'];
+    const names = ['dark', 'lit1', 'lit2', 'lit3', 'shutter', 'slat', 'stone', 'stoneLo', 'glassFrame', 'paneGlass', 'paneShine', 'paneBars', 'pane', 'key', 'keyLo', 'bracket', 'under', 'slab', 'edge', 'iron', 'rail'];
     this.paths = {};
     for (const n of names) {
       const p = document.createElementNS(NS, 'path');
@@ -52,6 +54,12 @@ class GigsFacade {
       this.g.appendChild(p);
       this.paths[n] = p;
     }
+    // the panes are cut to the arch
+    const clip = document.createElementNS(NS, 'clipPath');
+    clip.id = 'gigs-arch';
+    this.arch = clip.appendChild(document.createElementNS(NS, 'path'));
+    this.g.prepend(clip);
+    for (const n of ['paneGlass', 'paneShine', 'paneBars', 'pane']) this.paths[n].setAttribute('clip-path', 'url(#gigs-arch)');
     this.scene = section.querySelector('.js-scene');
     this.dusk = section.querySelector('.js-dusk');
     this.open = -1;
@@ -113,7 +121,52 @@ class GigsFacade {
     for (const n in d) this.paths[n].setAttribute('d', d[n]);
   }
 
-  /** @param m {width, height, outer: {x, y, w, h}, inset} from work.js */
+  /**
+   * The big window, a sister of the ones in Who We Are (tools/building.py): an arched stone frame with a keystone
+   * and carved leaves, open shutters, and a balcony with the same iron hoops and rings.
+   */
+  window(o, rise, t) {
+    const { x, y, w, h } = o, cx = x + w / 2, b = y + h, d = {};
+    const ring = (out, inn) => opening(x - out, y - out, w + out * 2, h + out, rise + out * 0.4) + opening(x - inn, y - inn, w + inn * 2, h + inn, rise + inn * 0.4);
+    d.stone = ring(w * 0.075, 0);
+    d.stoneLo = ring(w * 0.032, w * 0.018);
+    d.glassFrame = opening(x, y, w, h, rise) + opening(x + t, y + t, w - t * 2, h - t, rise);
+    // shutters, folded back on the wall
+    const sw = w * 0.2, sy = y + rise * 0.86, sh = b - sy;
+    d.shutter = d.slat = '';
+    for (const sx of [x - w * 0.09 - sw, x + w * 1.09]) {
+      d.shutter += rect(sx, sy, sw, sh);
+      for (let v = sy + w * 0.05; v < b - w * 0.06; v += w * 0.042) d.slat += `M${r1(sx + sw * 0.16)} ${r1(v)}h${r1(sw * 0.68)}`;
+    }
+    // keystone, with a cartouche and a leaf on both sides
+    const k = w * 0.045, ky = y - w * 0.105;
+    d.key = poly([[cx - k * 1.45, ky], [cx + k * 1.45, ky], [cx + k, y + w * 0.035], [cx - k, y + w * 0.035]]);
+    const oval = (r, s) => `M${r1(cx - r)} ${r1(ky)}a${r1(r)} ${r1(r * s)} 0 1 0 ${r1(r * 2)} 0a${r1(r)} ${r1(r * s)} 0 1 0 ${r1(-r * 2)} 0Z`;
+    d.key += oval(w * 0.05, 1.2);
+    d.keyLo = oval(w * 0.03, 1.25);
+    for (const s of [-1, 1]) d.key += `M${r1(cx + s * w * 0.045)} ${r1(ky - w * 0.012)}q${r1(s * w * 0.07)} ${r1(-w * 0.035)} ${r1(s * w * 0.12)} ${r1(w * 0.028)}q${r1(s * w * 0.03)} ${r1(w * 0.025)} ${r1(s * w * 0.055)} ${r1(-w * 0.004)}q${r1(-s * w * 0.012)} ${r1(w * 0.05)} ${r1(-s * w * 0.06)} ${r1(w * 0.03)}q${r1(-s * w * 0.05)} ${r1(-w * 0.05)} ${r1(-s * w * 0.115)} ${r1(-w * 0.012)}Z`;
+    // the balcony: seen from below like the ones next door, so its edge is a shallow arc
+    const bw = w * 0.66, sag = w * 0.032, th = w * 0.062;
+    const at = u => b - sag * (1 - u * u); // u from -1 to 1
+    const band = (y0, y1, half) => `M${r1(cx - half)} ${r1(b + y0)}Q${r1(cx)} ${r1(b + y0 - sag * 2)} ${r1(cx + half)} ${r1(b + y0)}V${r1(b + y1)}Q${r1(cx)} ${r1(b + y1 - sag * 2)} ${r1(cx - half)} ${r1(b + y1)}Z`;
+    d.slab = band(0, th, bw);
+    d.edge = band(-th * 0.22, th * 0.1, bw * 1.015);
+    d.under = band(th, th * 1.35, bw * 0.96);
+    d.bracket = '';
+    for (const s of [-1, 1]) { const px = cx + s * w * 0.45, pw = w * 0.032, py = b + th * 0.7; d.bracket += poly([[px - pw, py], [px + pw, py], [px + pw, py + w * 0.07], [px + pw * 0.5, py + w * 0.125], [px - pw * 0.5, py + w * 0.125], [px - pw, py + w * 0.07]]); }
+    // the railing: hoops with a ring in each, between bars
+    const rh = w * 0.2, n = 11, half = bw * 0.97, p = (half * 2) / n;
+    d.iron = '';
+    for (let i = 0; i <= n; i++) { const u = -1 + (2 * i) / n, px = cx + u * half; d.iron += `M${r1(px)} ${r1(at(u))}v${r1(-rh)}`; }
+    for (let i = 0; i < n; i++) {
+      const u = -1 + (2 * i + 1) / n, px = cx + u * half, py = at(u), a = p / 2, c = w * 0.013;
+      d.iron += `M${r1(px - a)} ${r1(py)}A${r1(a)} ${r1(rh * 0.76)} 0 0 1 ${r1(px + a)} ${r1(py)}M${r1(px)} ${r1(py)}v${r1(-rh * 0.34 + c)}M${r1(px)} ${r1(py - rh * 0.34 - c)}V${r1(py - rh * 0.8)}M${r1(px - c)} ${r1(py - rh * 0.34)}a${r1(c)} ${r1(c)} 0 1 0 ${r1(c * 2)} 0a${r1(c)} ${r1(c)} 0 1 0 ${r1(-c * 2)} 0`;
+    }
+    d.rail = [[1.03, 0.97], [0.82, 0.79], [0.04, 0]].map(([p0, p1]) => band(-rh * p0, -rh * p1, half * 1.005)).join('');
+    return d;
+  }
+
+  /** @param m {width, height, outer: {x, y, w, h}, rise, inset} from work.js */
   draw(m) {
     const { width: W, height: H, outer: o, inset: t } = m;
     if (!W || !H) return;
@@ -125,16 +178,16 @@ class GigsFacade {
     for (let j = -ny; j < ny; j++) {
       for (let i = -nx; i < nx; i++) {
         const x = cx + (i + 0.5) * cell - win / 2, y = cy + (j + 0.5) * cell - win / 2;
-        if (x + win > o.x - gap && x < o.x + o.w + gap && y + win > o.y - gap && y < o.y + o.h + gap) continue;
+        // room for the shutters, the keystone and the balcony
+        if (x + win > o.x - o.w * 0.34 - gap && x < o.x + o.w * 1.34 + gap && y + win > o.y - o.h * 0.15 - gap && y < o.y + o.h * 1.2 + gap) continue;
         const floor = hash(j, 7, 3), lit = CONFIG.lit * (floor < 0.15 ? 1.7 : floor > 0.85 ? 0.4 : 1), tone = hash(i, j, 2);
         d[hash(i, j, 1) < lit ? (tone < 0.5 ? 'lit1' : tone < 0.8 ? 'lit2' : 'lit3') : 'dark'] += rect(x, y, win, win);
       }
     }
-    // the big window: a clean frame and a sill, like the windows of About
-    d.mainFrame = rect(o.x, o.y, o.w, o.h) + rect(o.x + t, o.y + t, o.w - t * 2, o.h - t * 2);
-    d.mainSill = rect(o.x - t * 1.1, o.y + o.h, o.w + t * 2.2, Math.max(5, t * 0.75));
+    Object.assign(d, this.window(o, m.rise, t));
     for (const k in d) this.paths[k].setAttribute('d', d[k]);
-    this.inner = { x: o.x + t, y: o.y + t, w: o.w - t * 2, h: o.h - t * 2 };
+    this.arch.setAttribute('d', opening(o.x + t - 1, o.y + t - 1, o.w - t * 2 + 2, o.h - t + 1, m.rise));
+    this.inner = { x: o.x + t, y: o.y + t, w: o.w - t * 2, h: o.h - t };
     // drawPanes only runs on change: show the panes in the new place now
     this.drawPanes();
   }

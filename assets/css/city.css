@@ -103,13 +103,12 @@
 }
 
 /* ── the street: About and Who We Are ── */
-.s-about.astro-am7g2yfn{--width:46rem;z-index:3;padding:34vh 0 44vh;overflow:visible;overflow:clip;color:var(--pane-ink);font-family:var(--display);letter-spacing:0}
+.s-about.astro-am7g2yfn{--width:46rem;z-index:3;padding:34vh 0 170px;overflow:visible;overflow:clip;color:var(--pane-ink);font-family:var(--display);letter-spacing:0}
 .ab-inner{position:relative;z-index:2;width:var(--width);margin:0 auto;will-change:transform}
 .ab-win,.bd{will-change:transform}
 .s-about :is(.s__grid,.s__canvas){display:none}
 
-/* the street's last windows melt into the wall of the Gigs building */
-.s-about.astro-am7g2yfn:after{height:26vh;background:linear-gradient(transparent,var(--gw));transition:none}
+.s-about.astro-am7g2yfn:after{display:none}
 
 /* About: the big window */
 .ab-win{position:relative;border:9px solid var(--frame);background:var(--pane);box-shadow:var(--glow);transition:background-color var(--theme-time),border-color var(--theme-time),box-shadow var(--theme-time)}
@@ -147,8 +146,6 @@
 .bw--models .rm{object-position:78% 50%}
 .bd-crest{position:absolute;z-index:2;transform:translate(-50%,-50%);color:#f2eee6}
 .bd-crest .mono{display:block;width:100%;height:auto}
-.bd-base{position:absolute;z-index:0;left:-3%;right:-3%;top:calc(100% - 1px);height:130vh;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.05) 14px,transparent 44px),linear-gradient(var(--hi) 0 10px,var(--lo) 10px 15px,var(--gw) 15px)}
-[data-theme=night] .bd-base{background:linear-gradient(rgba(0,0,0,.4),transparent 40px),linear-gradient(var(--hi) 0 10px,var(--lo) 10px 15px,var(--gw) 15px)}
 /* rooms */
 .rm{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.3);transition:filter 1.4s cubic-bezier(.3,0,.2,1) .15s}
 .is-revealed .rm{filter:none}
@@ -160,7 +157,7 @@
 @media (max-width:767px){
   .bd-face--wide{display:none}.bd-face--tall{display:block}
   .bd{width:94vw;margin:16vh 0 0 -6vw}.bw-name{font-size:.8rem}.bw--producers .bw-name{font-size:.86rem}
-  .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 26vh}
+  .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 80px}
   .ab-win{border-width:7px}
   .ab-win:after{left:-13px;right:-13px;top:calc(100% + 7px);height:7px}
   .ab-bar{height:42px;padding:0 1rem;border-bottom-width:7px}
@@ -184,12 +181,14 @@
 .s-work .s__mask__path-outer,.s-work .s__inner,.s__facade path{transition:fill var(--theme-time),background-color var(--theme-time)}
 .s__facade__dark{fill:#c8c4bd}
 .s__facade__lit1{fill:#2b2a29}.s__facade__lit2{fill:#8f8b84}.s__facade__lit3{fill:#f4f3f0}
-.s__facade .s__facade__main-frame{fill:#121212;stroke:none}
-.s__facade .s__facade__main-sill{fill:#3b3a38;fill-opacity:1}
 [data-theme=night] .s__facade__dark{fill:#1f1e1d}
 [data-theme=night] .s__facade__lit1{fill:#f5e9cc}[data-theme=night] .s__facade__lit2{fill:#a69e8b}[data-theme=night] .s__facade__lit3{fill:#6b665b}
-[data-theme=night] .s__facade .s__facade__main-frame{fill:#f2eee6}
-[data-theme=night] .s__facade .s__facade__main-sill{fill:#a5a29d}
+.s__facade{--hi:#e9e6e0;--lt:#f9f8f5;--lo:#aaa59c;--sh:#8f8a82;--ir:#171615;--wd:#34322f;--slat:#56534e}
+[data-theme=night] .s__facade{--hi:#5d5851;--lt:#78716a;--lo:#2d2a26;--sh:#0f0e0d;--ir:#0a0a09;--wd:#2c2825;--slat:#4a443e}
+.s__facade :is(.s__facade__stone,.s__facade__glass-frame,.s__facade__stone-lo){fill-rule:evenodd}
+.s__facade__stone,.s__facade__key,.s__facade__slab{fill:var(--hi)}.s__facade__edge{fill:var(--lt)}.s__facade__stone-lo,.s__facade__key-lo,.s__facade__bracket{fill:var(--lo)}.s__facade__under{fill:var(--sh)}
+.s__facade__glass-frame{fill:#111010}.s__facade__shutter{fill:var(--wd)}.s__facade__rail{fill:var(--ir)}
+.s__facade__slat,.s__facade__iron{fill:none;stroke:var(--slat);stroke-width:1.6}.s__facade__iron{stroke:var(--ir);stroke-width:1.5}
 .s__facade .s__facade__pane{fill:#111010;stroke:none}
 .s__facade .s__facade__pane-bars{stroke:#111010}
 .s__facade .s__facade__pane-glass{fill:#141312;fill-opacity:.34}
@@ -257,6 +256,15 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .hit-alt{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5;opacity:.6}
 .hit-alt a{color:inherit}
 @media (max-width:600px){.hit-form form{padding:24px 20px}.hit-form h3{font-size:30px}}
+/* its flat roof: the Who We Are building stands right on it, and its windows start below */
+.s-work.astro-doefkd43:before{display:block;top:0;left:0;z-index:6;width:100%;height:17px;background:linear-gradient(#f7f5f1 0 9px,#a39e94 9px)}
+[data-theme=night] .s-work.astro-doefkd43:before{background:linear-gradient(#4b4844 0 9px,#0b0b0a 9px)}
+.s-work .s__dusk{display:none}
+.gigs-roof{position:absolute;bottom:100%;width:150px;height:78px;fill:#a39e94;pointer-events:none}
+.gigs-roof--l{left:5vw}.gigs-roof--r{right:6vw}
+[data-theme=night] .gigs-roof{fill:#3e3b38}
+@media (max-width:1080px){.gigs-roof{display:none}}
+
 /* the window you fly in through: a square in the middle of the wall */
 .s-work.astro-doefkd43 .s__outer .s__ruler.astro-doefkd43{--size:min(40lvh,56vw);left:calc(50% - var(--size)/2);top:calc(50lvh - var(--size)/2);width:var(--size);height:var(--size)}
 
@@ -308,7 +316,6 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
   .cx-copy{gap:32px;padding:calc(var(--header-h) + 56px) 40px 0}.cx-wm{width:min(64vw,620px)}
   .cx-side,.ct-side{width:min(32rem,100%)}.cx-side p,.ct-side p{font-size:19px}
   .ct-copy{gap:28px;padding:52px 40px 0}.ct-head h2{font-size:min(11vw,104px)}
-  .s-about.astro-am7g2yfn{padding-bottom:30vh}
 }
 @media (max-width:1080px){.bw--producers .bw-name{font-size:.8rem}}
 @media (max-width:767px){

@@ -325,19 +325,23 @@ for k, (w, h, z0) in WINDOWS.items():
         box(0, gy, z0, .02, .03, h - .02, BLK, .003); box(0, gy, z0 + h * .5, w, .03, .02, BLK, .003)
 
 # ───────────────────────── slice by slice ─────────────────────────
+# Where everything stands, in degrees around the room (0 = the sofa, 180 = the big window). Every piece has its own
+# stretch of wall; python check.py proves that nothing stands inside anything else. Photos hang at 30, 60, 90, 120, 150
+# and 210 ... 330, from 1.31 m up: anything tall goes between them.
+def wall(deg, back=0, rot=0): at(deg / 30, 0, B - back, 0, rot)
 B = R - .28  # back edge of furniture against the wall
 # 0 ── the kanaba: a long wooden sofa, turned arms, mashrabiya back, plain linen
-at(0, 0, B); w = 2.9
+at(0, 0, B); w = 2.5
 for x in (-w / 2, w / 2):
     for y in (-.02, -.94): leg(x * .985, y, .36, .036); lathe(x * .985, y, .36, [(.03, 0), (.036, .04), (.024, .1), (.036, .2), (.024, .3), (.034, .34), (.034, .38), (0, .38)], WAZ)
     for i in range(7): spindle(x * .985, -.14 - i * .115, .4, .017, .3)
     box(x * .985, -.48, .7, .075, 1.06, .045, WAL, .018)
 box(0, -.48, .3, w, .98, .07, WAL, .01); box(0, -.96, .22, w - .06, .03, .1, WAL, .008); mash(0, .0, .38, w - .08, .66, cell=.06); box(0, 0, 1.03, w + .04, .07, .05, WAL, .018)
-for i, x in enumerate((-.92, 0, .92)): soft(x, -.47, .36, .95, .9, .17, LIN, 7, seed=i); soft(x, -.15, .5, .9, .22, .46, LIN, 4.2, rx=-11, seed=i + 5)
-for x, m, s, r in ((-1.18, ORA, .44, 14), (-.84, LIG, .4, -9), (1.2, CLO, .44, -12), (.86, LIN, .38, 8)): soft(x, -.36, .52, s, .17, s, m, rx=-20, rz=r, pinch=.1, seed=x)
+for i, x in enumerate((-.785, 0, .785)): soft(x, -.5, .37, .775, .86, .17, LIN, 7, seed=i); soft(x, -.2, .54, .77, .2, .44, LIN, 4.2, rx=-11, seed=i + 5)
+for x, y, m, s, r in ((-.95, -.44, ORA, .42, 6), (-.62, -.57, LIG, .36, -6), (.95, -.44, CLO, .42, -6), (.62, -.57, LIN, .36, 6)): soft(x, y, .545, s, .13, s, m, rx=-20, rz=r, pinch=.1, seed=x)
 # brass tray table with tea, clay jug
 at(0, 0, 2.32)
-for i in range(6): a = i * math.pi / 3; b = a + math.pi * .62; tube([(.34 * math.cos(a), .34 * math.sin(a), 0), (.34 * math.cos(b), .34 * math.sin(b), .4)], .013, WAL, smooth=False)
+for i in range(6): a = i * math.pi / 3; b = a + math.pi * .62; tube([(.34 * math.cos(a), .34 * math.sin(a), .013), (.34 * math.cos(b), .34 * math.sin(b), .4)], .013, WAL, smooth=False)
 torus(0, 0, .2, .2, .009, WAL); tray(0, 0, .4, .56); teapot(-.12, .08, .407, 1.25, 25)
 for x, y in ((.12, -.14), (.24, .06), (-.02, -.26), (-.3, -.1)): tea(x, y, .41)
 lathe(.2, .28, .406, [(0, 0), (.045, 0), (.07, .05), (.055, .11), (.025, .14), (.035, .17), (.03, .17), (0, .15)], CLA); box(-.3, .2, .406, .2, .14, .02, LIG, .002, rz=20)
@@ -363,9 +367,9 @@ def sign(w=2.25, z=2.2):
     for x in (-.93, -.3, .2, .86): cyl(x, .01, z + .12, .005, .24, CHR, rx=-90)
 at(0, 0, R - .27); sign(); lamp(0, -.4, 2.2, 16, .6, (1, .76, .52))
 # 0.5 lantern on the floor stand · 11.5 palm
-def floor_lantern(k):
-    at(k, 0, B - .02); lathe(0, 0, 0, [(0, 0), (.17, 0), (.17, .02), (.06, .05), (.02, .08), (.014, .3), (.024, .34), (.014, .38), (.014, .9), (.024, .94), (.014, .98), (.014, 1.18), (.05, 1.22), (0, 1.23)], BRA); lantern(0, 0, 1.27, .17, .42, 12)
-floor_lantern(.5); at(11.5, 0, B - .1); palm(0, 0, 2.05, 15, .85, .27, .46, 3)
+def floor_lantern(h=1.18):
+    lathe(0, 0, 0, [(0, 0), (.17, 0), (.17, .02), (.06, .05), (.02, .08), (.014, h * .25), (.024, h * .29), (.014, h * .32), (.014, h * .76), (.024, h * .8), (.014, h * .83), (.014, h), (.05, h + .04), (0, h + .05)], BRA); lantern(0, 0, h + .09, .16, .4 if h > 1 else .36, 12)
+wall(24.4, .22); floor_lantern(.7); wall(333.4, .28); bush(0, 0, 0, .55, 18, .26, .075, 12, .2, .38, CLD)
 
 # 1 ── low carved cabinet: turntable, brass radio horn, records
 def cabinet(w, h, d=.44, doors=4, legh=.14):
@@ -374,88 +378,86 @@ def cabinet(w, h, d=.44, doors=4, legh=.14):
         for yy in (-.05, -d + .05): leg(x, yy, legh, .026)
     box(0, y, legh, w, d, h - legh, WAL, .01); box(0, y - .01, h, w + .06, d + .05, .03, WAL, .01); box(0, -d - .005, legh, w, .012, .03, WAL, .003); dw = (w - .06) / doors
     for i in range(doors): x = -w / 2 + .03 + dw * (i + .5); mash(x, -d - .012, legh + .05, dw - .02, h - legh - .08, cell=.05, frame_w=.04, d=.024); ball(x + (dw / 2 - .035) * (1 if i % 2 == 0 else -1), -d - .034, legh + (h - legh) / 2, .011, BRA)
-at(1, 0, B); cabinet(1.95, .72); z = .75
-box(-.55, -.23, z, .47, .36, .075, WAL, .01); cyl(-.6, -.23, z + .075, .15, .012, CHR); cyl(-.6, -.23, z + .087, .148, .004, mat('vinyl', (.008, .008, .008), .22, coat=.6), seg=64); cyl(-.6, -.23, z + .0912, .05, .0012, ORA); cyl(-.38, -.12, z + .075, .02, .035, CHR); tube([(-.38, -.12, z + .115), (-.39, -.24, z + .115), (-.46, -.3, z + .1)], .0045, CHR); cyl(-.37, -.36, z + .075, .012, .01, CHR)
+wall(37.4); cabinet(1.3, .72, doors=3); z = .75
+box(-0.360, -.23, z, .47, .36, .075, WAL, .01); cyl(-0.410, -.23, z + .075, .15, .012, CHR); cyl(-0.410, -.23, z + .087, .148, .004, mat('vinyl', (.008, .008, .008), .22, coat=.6), seg=64); cyl(-0.410, -.23, z + .0912, .05, .0012, ORA); cyl(-0.190, -.12, z + .075, .02, .035, CHR); tube([(-0.190, -.12, z + .115), (-0.200, -.24, z + .115), (-0.270, -.3, z + .1)], .0045, CHR); cyl(-0.180, -.36, z + .075, .012, .01, CHR)
 box(.1, -.22, z, .34, .22, .23, WAL, .03)  # old radio
 plane(.045, -.3325, z + .125, .2, .15, mat('grille cloth', (.3, .24, .16), .95, bump=.7, bscale=500)); cyl(.215, -.33, z + .15, .028, .016, BRA, rx=90); cyl(.215, -.33, z + .075, .018, .016, BRA, rx=90)
-bush(.72, -.2, z, .2, 14, .17, .045, 8, .09, .14, CLD); stack(.42, -.22, z, 3, .22, .16, 4)
-for i, m in enumerate((ORA, PAP, LIG, CLO)): box(-.72 + i * .035, -.53 - i * .022, 0, .31, .006, .31, m, .001, rx=-14 + i)
-# 1.5 ── clay water jars
-at(1.5, 0, B - .05); J = [(0, 0), (.4, 0), (.75, .16), (1, .42), (.96, .62), (.6, .8), (.36, .86), (.34, .93), (.46, 1), (.4, 1), (.3, .92), (0, .85)]
-lathe(-.1, .05, 0, [(a * .23, b * .78) for a, b in J], CLA, 56); lathe(.27, -.04, 0, [(a * .17, b * .5) for a, b in J], CLD, 56); lathe(.05, -.26, 0, [(a * .12, b * .32) for a, b in J], CLA, 48)
+bush(.5, -.22, z, .16, 12, .12, .035, 8, .075, .12, CLD)
+for i, m in enumerate((ORA, PAP, LIG, CLO)): box(-.42 + i * .03, -.59 - i * .012, 0, .31, .006, .31, m, .001, rx=-14)
+J = [(0, 0), (.4, 0), (.75, .16), (1, .42), (.96, .62), (.6, .8), (.36, .86), (.34, .93), (.46, 1), (.4, 1), (.3, .92), (0, .85)]
 # 2 ── the desk
-at(2, 0, B); box(0, -.34, .73, 1.7, .68, .04, WAL, .012); box(0, -.34, .62, 1.6, .6, .11, WAL, .008)
-for x in (-.77, .77):
+wall(60); box(0, -.34, .73, 1.4, .68, .04, WAL, .012); box(0, -.34, .62, 1.3, .6, .11, WAL, .008)
+for x in (-.62, .62):
     for y in (-.06, -.62): leg(x, y, .64, .036)
-for x in (-.5, 0, .5): box(x, -.645, .635, .44, .012, .08, WAL, .006); ball(x, -.662, .675, .011, BRA)
+for x in (-.41, 0, .41): box(x, -.645, .635, .37, .012, .08, WAL, .006); ball(x, -.662, .675, .011, BRA)
 box(.02, -.2, .77, .22, .16, .012, BLK, .004); box(.02, -.15, .78, .04, .02, .14, BLK, .004); box(.02, -.19, .88, .66, .028, .4, PLB, .008); plane(.02, -.2055, 1.08, .635, .37, mat('edit', emit=1.5, tex='edit.png')); lamp(.02, -.32, 1.05, 1.5, .15, (1, .85, .7))
-box(.02, -.44, .77, .38, .12, .012, CHR, .004); box(.32, -.43, .77, .06, .1, .022, PLB, .012); tea(.5, -.36, .772); stack(-.58, -.24, .77, 4, .25, .18, 9)
-cyl(.68, -.2, .77, .075, .018, BRA); tube([(.68, -.2, .78), (.7, -.18, .98), (.66, -.24, 1.1), (.56, -.32, 1.12)], .006, BRA); lathe(.55, -.33, 1.03, [(.085, 0), (.075, .04), (.03, .085), (.012, .1), (0, .1)], BRA); ball(.55, -.33, 1.05, .026, GLO); lamp(.55, -.33, 1.0, 5, .03)
-ahwa_chair(-.08, -.98, 186)
+box(.02, -.44, .77, .38, .12, .012, CHR, .004); box(.32, -.43, .77, .06, .1, .022, PLB, .012); tea(.45, -.52, .772); stack(-.52, -.3, .77, 4, .22, .16, 9)
+cyl(.56, -.2, .77, .075, .018, BRA); tube([(.56, -.2, .78), (.6, -.2, .98), (.58, -.28, 1.1), (.5, -.4, 1.12)], .006, BRA); lathe(.49, -.41, 1.03, [(.085, 0), (.075, .04), (.03, .085), (.012, .1), (0, .1)], BRA); ball(.49, -.41, 1.05, .026, GLO); lamp(.49, -.41, 1.0, 5, .03)
+ahwa_chair(-.08, -1.06, 186)
 # 2.5 ── softbox
-at(2.5, -.1, B - .15)
-for a in (90, 210, 330): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); tube([(0, 0, .5), (.36 * c, .36 * s, .015)], .011, BLK, smooth=False); tube([(0, 0, .25), (.18 * c, .18 * s, .26)], .006, BLK, smooth=False)
+wall(75.2, .3)
+for a in (90, 210, 330): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); tube([(0, 0, .5), (.23 * c, .23 * s, .015)], .011, BLK, smooth=False); tube([(0, 0, .25), (.12 * c, .12 * s, .26)], .006, BLK, smooth=False)
 cyl(0, 0, .22, .015, 1.62, BLK); box(0, -.02, 1.8, .1, .2, .12, PLB, .01)
 def softbox(z, w=.56, h=.56, d=.28):
     bm = bmesh.new(); a = [bm.verts.new((x * .07, -.12, y * .07)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; b = [bm.verts.new((x * w / 2, -.12 - d, y * h / 2)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; [bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])) for i in range(4)]; from_bm(bm, PLB, False, T(0, 0, z, -10)); plane(0, -.12 - d + .01, z, w - .02, h - .02, SOF, rx=-10)
     keep = tube([(x * w / 2, -.12 - d, y * h / 2) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], .008, PLB, smooth=False); keep.matrix_world = frame @ T(0, 0, z, -10)
 softbox(1.86)
 # 3 ── low bookshelf
-at(3, 0, B); w, d = 1.9, .36
+wall(91.2); w, d = 1.6, .36
 for x in (-w / 2, 0, w / 2): box(x, -d / 2, 0, .035, d, .93, WAZ, .005)
 for z in (.05, .47, .91): box(0, -d / 2, z, w + .04, d, .03, WAL, .006)
-box(0, -.01, .05, w, .015, .88, WAL, 0); books(-.91, -.2, -d / 2, .08, .35, 1, .24); books(.05, .52, -d / 2, .08, .35, 2, .24); books(-.6, -.05, -d / 2, .5, .35, 3, .24); books(.3, .92, -d / 2, .5, .35, 4, .24); lathe(-.78, -.18, .5, [(a * .13, b * .26) for a, b in J], CLA); kanaka(.14, -.2, .5, 1.5, 200); stack(.72, -.18, .08, 5, .26, .2, 5)
+box(0, -.01, .05, w, .015, .88, WAL, 0); books(-.76, -.12, -d / 2, .08, .35, 1, .24); books(.05, .42, -d / 2, .08, .35, 2, .24); books(-.5, -.05, -d / 2, .5, .35, 3, .24); books(.3, .74, -d / 2, .5, .35, 4, .24); lathe(-.65, -.18, .5, [(a * .11, b * .26) for a, b in J], CLA); kanaka(.13, -.2, .5, 1.2, 270); stack(.6, -.18, .08, 5, .24, .2, 5)
 box(-.42, -.18, .94, .17, .075, .1, BLE, .012); box(-.42, -.18, 1.035, .16, .07, .018, CHR, .008); cyl(-.42, -.215, .985, .034, .055, CHR, rx=90); cyl(-.42, -.268, .985, .029, .006, LENS, rx=90); cyl(-.48, -.18, 1.05, .012, .014, CHR)
 tray(.45, -.18, .94, .15, COP); lathe(.45, -.18, .945, [(0, 0), (.05, 0), (.06, .02), (.04, .09), (.02, .11), (.026, .14), (0, .15)], COP); stack(-.05, -.18, .94, 3, .24, .17, 11)
 # 3.5 ── under the small window: plant
-at(3.5, 0, B - .12); bush(0, 0, 0, .5, 16, .34, .085, 2, .22, .36)
+wall(106.3, .2); bush(0, 0, 0, .5, 14, .2, .06, 2, .17, .32)
 # 4 ── the dikka (wooden bench), bag, skateboard
-at(4, -.25, B); w = 1.45
+wall(120.2); w = 1.4
 for x in (-w / 2 + .04, w / 2 - .04):
     for y in (-.04, -.42): leg(x, y, .42, .032)
 box(0, -.23, .42, w, .46, .04, WAL, .014); box(0, -.02, .82, w, .045, .06, WAL, .016)
 for i in range(13): spindle(-w / 2 + .06 + i * (w - .12) / 12, -.02, .46, .018, .36)
-soft(0, -.24, .455, w - .1, .4, .07, CLO, 8); soft(.45, -.13, .53, .38, .14, .38, LIN, rx=-18, rz=-8, pinch=.1, seed=2); z = stack(-.45, -.24, .525, 5, .28, .21, 12)
+soft(0, -.24, .455, w - .1, .4, .07, CLO, 8); soft(.45, -.245, .535, .36, .11, .36, LIN, rx=-18, rz=-8, pinch=.1, seed=2); z = stack(-.45, -.24, .525, 5, .28, .21, 12)
 box(.06, -.24, .53, .3, .18, .2, BLE, .03); tube([(-.05, -.24, .72), (0, -.24, .82), (.12, -.24, .82), (.17, -.24, .72)], .009, BLE); box(.06, -.335, .56, .2, .02, .1, BLE, .01)
-at(4, .88, B + .1); pts = [(.1 * math.cos(t * math.pi / 10), .3 + .1 * math.sin(t * math.pi / 10)) for t in range(11)] + [(-.1 * math.cos(t * math.pi / 10), -.3 - .1 * math.sin(t * math.pi / 10)) for t in range(11)]
+wall(131.9, .02); pts = [(.1 * math.cos(t * math.pi / 10), .3 + .1 * math.sin(t * math.pi / 10)) for t in range(11)] + [(-.1 * math.cos(t * math.pi / 10), -.3 - .1 * math.sin(t * math.pi / 10)) for t in range(11)]
 M = T(0, -.12, .42, 74); flat(pts, 0, .012, OAK, .003, M); flat([(a * .97, b * .985) for a, b in pts], .0122, .001, ORA, 0, M)
 for yy in (-.24, .24):
     for x in (-.075, .075): o = cyl(0, 0, 0, .026, .03, PAP, ry=90); o.matrix_world = frame @ M @ T(x - .015, yy, .05, 0, 90)
     o = box(0, 0, 0, .14, .03, .03, CHR); o.matrix_world = frame @ M @ T(0, yy, .035)
 # 4.5 ── cinema camera on its tripod, looking into the room
-at(4.5, 0, B - .32)
-for a in (30, 150, 270): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); tube([(.04 * c, .04 * s, 1.18), (.22 * c, .22 * s, .62)], .02, OAK, smooth=False); tube([(.21 * c, .21 * s, .66), (.44 * c, .44 * s, .015)], .014, OAK, smooth=False); ball(.44 * c, .44 * s, .015, .02, RUB); ball(.21 * c, .21 * s, .64, .028, BRA)
+wall(138, .34)
+for a in (30, 150, 270): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); tube([(.04 * c, .04 * s, 1.18), (.17 * c, .17 * s, .62)], .02, OAK, smooth=False); tube([(.16 * c, .16 * s, .66), (.33 * c, .33 * s, .015)], .014, OAK, smooth=False); ball(.33 * c, .33 * s, .015, .02, RUB); ball(.16 * c, .16 * s, .64, .028, BRA)
 cyl(0, 0, 1.16, .07, .05, BLK); lathe(0, 0, 1.2, [(0, 0), (.06, 0), (.06, .04), (.035, .06), (0, .06)], BLK); tube([(0, .03, 1.24), (.02, .2, 1.16), (.03, .42, 1.08)], .009, BLK, smooth=False)
 box(0, .02, 1.26, .15, .32, .17, PLB, .012); box(.079, .02, 1.3, .006, .22, .09, CHR, .003); box(0, .24, 1.28, .1, .12, .13, PLB, .01); cyl(0, -.14, 1.345, .052, .16, PLB, rx=90); cyl(0, -.2, 1.345, .06, .03, CHR, rx=90); cyl(0, -.3, 1.345, .056, .012, LENS, rx=90); box(0, -.36, 1.265, .2, .07, .16, PLB, .008); box(0, -.4, 1.42, .2, .1, .008, PLB, .002, rx=-18); cyl(0, .12, 1.43, .1, .03, PLB, ry=90); cyl(0, -.06, 1.53, .1, .03, PLB, ry=90); tube([(0, -.12, 1.43), (0, -.12, 1.5), (0, .16, 1.5), (0, .16, 1.43)], .01, PLB, smooth=False); box(-.13, .0, 1.42, .12, .02, .08, PLB, .006, rz=-14); cyl(.0, -.401, 1.345, .064, .002, LENS, rx=90)
 # 5 ── the ahwa corner: marble table, two bentwood chairs, tea and a closed tawla box
-at(5, 0, B - .52); lathe(0, 0, 0, [(0, 0), (.2, 0), (.2, .02), (.1, .05), (.03, .1), (.024, .3), (.045, .36), (.024, .42), (.024, .66), (.1, .7), (0, .7)], BLK); cyl(0, 0, .7, .32, .028, MAR, seg=64); torus(0, 0, .714, .322, .008, BRA); box(-.06, .08, .729, .36, .2, .045, WAL, .006, rz=9); box(-.06, -.02, .745, .03, .008, .014, BRA, .002, rz=9); tea(.16, -.1, .731); tea(-.12, -.16, .731); lathe(.2, .1, .728, [(0, 0), (.03, 0), (.034, .03), (.03, .04), (0, .04)], BRA)
-ahwa_chair(-.62, .02, 72); ahwa_chair(.62, .04, -76)
-at(5.5, 0, B - .12); palm(0, 0, 2.1, 15, .6, .28, .5, 9)
+wall(155.6, .5); lathe(0, 0, 0, [(0, 0), (.2, 0), (.2, .02), (.1, .05), (.03, .1), (.024, .3), (.045, .36), (.024, .42), (.024, .66), (.1, .7), (0, .7)], BLK); cyl(0, 0, .7, .32, .028, MAR, seg=64); torus(0, 0, .714, .322, .008, BRA); box(-.06, .08, .729, .36, .2, .045, WAL, .006, rz=9); box(-.06, -.02, .745, .03, .008, .014, BRA, .002, rz=9); tea(.16, -.1, .731); tea(-.12, -.16, .731); lathe(.2, .1, .728, [(0, 0), (.03, 0), (.034, .03), (.03, .04), (0, .04)], BRA)
+ahwa_chair(-.63, .02, 72); ahwa_chair(.28, -.66, 205)
+wall(164.6, .16); palm(0, 0, 2.1, 15, .5, .2, .42, 9)
 # 6 ── under the big window: low majlis seat
-at(6, 0, B - .02); box(0, -.24, 0, 2.1, .5, .12, WAL, .01); soft(-.52, -.24, .1, 1.04, .5, .22, LIG, 8); soft(.52, -.24, .1, 1.04, .5, .22, LIG, 8, seed=2)
-for x, m, r in ((-.82, ORA, 10), (.78, LIN, -8)): soft(x, -.12, .3, .4, .15, .4, m, rx=-24, rz=r, pinch=.1, seed=x * 2)
-floor_lantern(6.55)
+at(6, 0, B - .02); box(0, -.24, 0, 1.66, .5, .12, WAL, .01); soft(-.405, -.24, .122, .8, .48, .2, LIG, 8); soft(.405, -.24, .122, .8, .48, .2, LIG, 8, seed=2)
+for x, m, r in ((-.58, ORA, 6), (.57, LIN, -6)): soft(x, -.17, .335, .38, .12, .38, m, rx=-24, rz=r, pinch=.1, seed=x * 2)
+wall(195.6, .3); floor_lantern()
 # 7 ── console with the old television
-at(7, 0, B); cabinet(1.5, .58, .44, 3)
+wall(207.6); cabinet(1.3, .58, .44, 3)
 box(-.08, -.22, .61, .62, .38, .46, WAL, .035); box(-.13, -.405, .65, .46, .03, .38, PLB, .03); soft(-.13, -.41, .665, .41, .03, .345, mat('tv', emit=1.5, tex='tv.png'), 7, wob=0) if False else plane(-.13, -.4215, .84, .4, .31, mat('tv', emit=1.3, tex='tv.png')); lamp(-.13, -.6, .84, 1.6, .15, (1, .9, .8))
 for z in (.95, .87): cyl(.155, -.41, z, .022, .02, BRA, rx=90)
 for i in range(6): box(.155, -.413, .68 + i * .022, .08, .008, .009, PLB, .001)
 for a, b in ((-.24, .3), (.14, .32)): tube([(-.08, -.18, 1.07), (-.08 + a, -.16, 1.07 + b * .32)], .003, CHR, smooth=False); ball(-.08 + a, -.16, 1.07 + b * .32, .007, CHR)
-stack(.48, -.22, .61, 5, .24, .19, 21); lathe(-.6, -.22, .61, [(a * .1, b * .24) for a, b in J], COP)
+stack(.44, -.22, .61, 5, .22, .18, 21); lathe(-.52, -.22, .61, [(a * .1, b * .24) for a, b in J], COP)
 # 7.5 ── tall bookcase
-at(7.5, 0, B + .04); w, d, h = .94, .34, 2.35
+wall(225.3, .02); w, d, h = .9, .34, 2.35
 for x in (-w / 2, w / 2): box(x, -d / 2, 0, .04, d, h, WAZ, .006)
 box(0, -.012, 0, w, .016, h, WAZ, 0); box(0, -d / 2 - .01, h, w + .1, d + .06, .05, WAL, .014); mash(0, -d + .01, .04, w - .05, .5, cell=.05, d=.024)
 for i, z in enumerate((.55, .99, 1.43, 1.87)): box(0, -d / 2, z, w, d, .028, WAL, .004)
 books(-.42, .12, -d / 2, .58, .33, 31, .23); lathe(.28, -.17, .58, [(a * .12, b * .3) for a, b in J], CLD); books(-.2, .43, -d / 2, 1.02, .34, 32, .23); lantern(-.32, -.18, 1.06, .07, .2, 1.6); books(-.42, .43, -d / 2, 1.46, .34, 33, .23); books(-.42, -.05, -d / 2, 1.9, .34, 34, .23); tray(.2, -.08, 2.09, .17, BRA).matrix_world = frame @ T(.2, -.06, 2.08, 78)
 # 8 ── sideboard with the clapperboard and film reels
-at(8, 0, B); cabinet(1.85, .66); z = .69
-M = T(-.45, -.2, z, -14)
+wall(244.8); cabinet(1.6, .66); z = .69
+M = T(-.33, -.2, z, -14)
 def on(o, x, y, zz, *r): o.matrix_world = frame @ M @ T(x, y, zz, *r) @ Matrix.Translation((0, 0, 0)); return o
-b = box(-.45, -.2, z, .36, .016, .27, PLB, .004, rx=-14)
+b = box(-.33, -.2, z, .36, .016, .27, PLB, .004, rx=-14)
 for i in range(3): on(plane(0, 0, 0, .3, .004, PAP), 0, -.0095, .07 + i * .062)
 for i in range(6): on(plane(0, 0, 0, .031, .036, PAP), -.15 + i * .06, -.0125, .292, 0, 0, 0)
-b = box(-.45, -.2, z, .36, .02, .04, PLB, .003); b.matrix_world = frame @ M @ T(0, 0, .272) @ Matrix.Translation((0, 0, .02))
+b = box(-.33, -.2, z, .36, .02, .04, PLB, .003); b.matrix_world = frame @ M @ T(0, 0, .272) @ Matrix.Translation((0, 0, .02))
 def reel(x, y, z, r, m):
     global frame
     keep = frame.copy(); frame = frame @ T(x, y, z + r, 90 - 8)
@@ -464,11 +466,11 @@ def reel(x, y, z, r, m):
         for i in range(5): a = i * math.tau / 5; q = bmesh.ops.create_circle(bm, cap_ends=False, radius=r * .235, segments=28, matrix=Matrix.Translation((math.cos(a) * r * .58, math.sin(a) * r * .58, 0)))
         bmesh.ops.triangle_fill(bm, use_beauty=True, edges=bm.edges[:]); o = from_bm(bm, m, False, T(0, 0, dz)); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .003
     cyl(0, 0, -.02, r * .27, .04, m); cyl(0, 0, -.017, r * .82, .034, mat('film', (.02, .013, .01), .3), seg=64); torus(0, 0, .02, r, .004, m); torus(0, 0, -.02, r, .004, m); frame = keep
-reel(.2, -.16, z, .19, CHR); reel(.58, -.2, z, .145, BRA); tea(-.05, -.32, z + .002); stack(-.78, -.22, z, 4, .2, .16, 41)
+reel(.18, -.16, z, .19, CHR); reel(.55, -.18, z, .145, BRA); tea(-.05, -.36, z + .002); stack(-.66, -.22, z, 4, .19, .15, 41)
 # 8.5 ── under the other small window: jar and plant
-at(8.5, .1, B - .1); lathe(0, 0, 0, [(a * .22, b * .62) for a, b in J], CLA, 56); bush(-.32, -.05, 0, .62, 11, .3, .03, 6, .15, .26, CLD, True)
+wall(260.4, .14); lathe(0, 0, 0, [(a * .19, b * .62) for a, b in J], CLA, 56)
 # 9 ── the oud on its stand, a tabla, a small amp
-at(9, -.32, B - .28)
+wall(266.6, .34)
 def oud():
     global frame
     keep = frame.copy(); frame = frame @ T(0, 0, .13, -13); bm = bmesh.new(); n = 30; prof = [(.0, 0), (.09, .012), (.145, .05), (.178, .11), (.187, .17), (.178, .24), (.15, .32), (.11, .4), (.066, .47), (.026, .52)]
@@ -488,29 +490,28 @@ def oud():
     for x in (-.13, .13): tube([(x, -.16, .012), (x, -.1, .11), (x * .9, .02, .13), (x, .2, .012)], .009, WAL, smooth=False)
     tube([(-.13, -.02, .125), (.13, -.02, .125)], .008, WAL, smooth=False); tube([(0, .02, .13), (0, .17, .5)], .008, WAL, smooth=False)
 oud()
-at(9, .16, B - .25); lathe(0, 0, 0, [(0, 0), (.09, 0), (.095, .015), (.062, .1), (.05, .18), (.06, .22), (.118, .3), (.13, .36), (.13, .42), (.124, .425), (0, .425)], COP, 48); torus(0, 0, .418, .126, .009, CHR); cyl(0, 0, .422, .116, .004, CER)
-at(9, .66, B - .16); box(0, 0, 0, .52, .27, .5, BLE, .02); plane(0, -.137, .215, .45, .34, mat('amp cloth', (.075, .06, .046), .95, bump=.7, bscale=500)); box(0, -.13, .4, .45, .018, .06, BRA, .004); [cyl(-.17 + i * .068, -.138, .43, .013, .016, PLB, rx=90) for i in range(6)]; tube([(-.1, 0, .5), (-.08, 0, .53), (.08, 0, .53), (.1, 0, .5)], .011, BLE); lathe(.02, .0, .5, [(a * .07, b * .2) for a, b in J], CLA)
+wall(271.8, .3); lathe(0, 0, 0, [(0, 0), (.09, 0), (.095, .015), (.062, .1), (.05, .18), (.06, .22), (.118, .3), (.13, .36), (.13, .42), (.124, .425), (0, .425)], COP, 48); torus(0, 0, .418, .126, .009, CHR); cyl(0, 0, .422, .116, .004, CER)
+wall(277.9, .18); box(0, 0, 0, .52, .27, .5, BLE, .02); plane(0, -.137, .215, .45, .34, mat('amp cloth', (.075, .06, .046), .95, bump=.7, bscale=500)); box(0, -.13, .4, .45, .018, .06, BRA, .004); [cyl(-.17 + i * .068, -.138, .43, .013, .016, PLB, rx=90) for i in range(6)]; tube([(-.1, 0, .5), (-.08, 0, .53), (.08, 0, .53), (.1, 0, .5)], .011, BLE); lathe(.17, .02, .5, [(a * .065, b * .2) for a, b in J], CLA)
 # 9.5 ── leather pouf
-at(9.5, 0, B - .28); soft(0, 0, .0, .66, .66, .4, LEA, 3.4, seed=4); torus(0, 0, .2, .325, .006, CLO); cyl(0, 0, .392, .035, .012, LEA)
+wall(286.6, .4); soft(0, 0, .0, .56, .56, .38, LEA, 3.4, seed=4)
 # 10 ── the director's chair and an eight-sided table with film cans
-at(10, -.38, B - .42)
+wall(296.4, .45)
 for x in (-.28, .28):
     box(x, -.02, .0, .035, .46, .03, WAL, .006); box(x, -.02, .62, .05, .46, .028, WAL, .01); box(x, .18, .62, .03, .03, .38, WAZ, .005)
     for y in (-.2, .17): box(x, y, .4, .03, .03, .23, WAZ, .005)
     box(x, -.02, .4, .03, .42, .03, WAL, .005)
 for y in (-.19, .15): tube([(-.28, y, .03), (.28, y, .41)], .014, WAL, smooth=False); tube([(.28, y + .025, .03), (-.28, y + .025, .41)], .014, WAL, smooth=False)
 soft(0, -.02, .4, .54, .42, .035, ORA, 9); soft(0, .185, .76, .6, .022, .2, ORA, 9)
-at(10, .52, B - .33); octagon(0, 0, .25, .5)
+wall(305.6, .4); octagon(0, 0, .23, .5)
 for i, m in enumerate((CHR, COP, CHR)): lathe(.02 * (i % 2), 0, .5 + i * .036, [(0, 0), (.145, 0), (.148, .004), (.148, .018), (.152, .019), (.152, .03), (.148, .034), (0, .034)], m, 56)
 tea(.0, .0, .61)
 # 10.5 plant
-at(10.5, 0, B - .1); bush(0, 0, 0, .75, 20, .34, .085, 12, .24, .42, CLD)
+wall(313.2, .2); palm(0, 0, 2.05, 15, .62, .23, .44, 3)
 # 11 ── the tableya: low round table, coffee set, floor cushions
-at(11, 0, B - .42); cyl(0, 0, .3, .5, .035, WAL, seg=72); [leg(.33 * math.cos(a), .33 * math.sin(a), .3, .034) for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
+wall(323.2, .52); cyl(0, 0, .3, .4, .035, WAL, seg=72); [leg(.27 * math.cos(a), .27 * math.sin(a), .3, .034) for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
 tray(-.05, -.02, .336, .27, COP); kanaka(-.1, .06, .345, 1.35, 150); kanaka(.04, .1, .345, 1.05, 60)
 for x, y in ((-.14, -.1), (0, -.13), (.1, -.02)): lathe(x, y, .343, [(0, 0), (.018, 0), (.03, .03), (.032, .045), (.029, .045), (.026, .03), (0, .008)], CER, 28); lathe(x, y, .341, [(0, 0), (.03, 0), (.05, .008), (.048, .01), (.03, .004), (0, .004)], CER, 28)
-stack(.33, .1, .335, 3, .2, .15, 51)
-for x, m, r in ((-.74, LIG, 12), (.76, CLO, -14)): soft(x, .02, 0, .52, .52, .17, m, 5, rz=r, seed=x); soft(x, .2, .15, .44, .16, .42, LIN if x < 0 else ORA, rx=-16, rz=r * .5, pinch=.1, seed=x * 3)
+for x, y, m, r in ((-.5, -.62, LIG, 30), (.32, -.78, CLO, -16)): soft(x, y, 0, .5, .5, .16, m, 5, rz=r, seed=x)
 
 # ── the gallery lights: a track and a warm pool of light where every photo hangs ──
 at(0); torus(0, 0, HT - .035, 3.35, .014, BLK, seg=160)
