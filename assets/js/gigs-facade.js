@@ -9,7 +9,7 @@
  * Colours: the .s__facade rules in assets/css/city.css.
  */
 import { g as gsap } from './gsap.js';
-import { exitLength } from './scroll.js';
+import { exitLength, steadyHeight } from './scroll.js';
 
 const CONFIG = {
   // in units of the big window: 360 = its width
@@ -97,7 +97,7 @@ class GigsFacade {
 
   /** Fly in to the first gig, or back in to the last one when you've just come out. */
   enter() {
-    const vh = window.innerHeight, r = this.el.getBoundingClientRect(), from = r.top + window.scrollY - vh * 0.25, len = r.height - exitLength() - vh * 0.75;
+    const vh = steadyHeight(), r = this.el.getBoundingClientRect(), from = r.top + window.scrollY - vh * 0.25, len = r.height - exitLength() - vh * 0.75;
     const y = from + len * ((window.scrollY - from) / len < 0.5 ? 0.252 : 0.668); // where gigs 1 and 10 face you (gigs-room.js)
     if (window.lenis) window.lenis.scrollTo(y, { duration: 2.8, easing: smooth }); else window.scrollTo(0, y);
   }
