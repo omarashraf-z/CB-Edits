@@ -1,0 +1,27 @@
+/* Made by tools/room/export_building.py: where the windows of the Who We Are building are. Its look is in city.css. */
+.bd{--ratio:0.49428}
+.bw--photographers{left:7.28%;top:41.15%;width:20.24%;height:12.79%;--lx:40.1%;--ly:97.1%;--turn:-5.59deg}
+.bw--directors{left:39.28%;top:38.92%;width:21.45%;height:12.58%;--lx:50.0%;--ly:97.2%;--turn:0.0deg}
+.bw--cinema{left:72.48%;top:41.15%;width:20.24%;height:12.79%;--lx:59.9%;--ly:97.1%;--turn:5.59deg}
+.bw--models{left:7.28%;top:57.28%;width:20.24%;height:12.80%;--lx:40.1%;--ly:97.1%;--turn:-5.58deg}
+.bw--producers{left:39.28%;top:55.05%;width:21.45%;height:12.58%;--lx:50.0%;--ly:97.8%;--turn:0.0deg}
+.bw--content{left:72.48%;top:57.28%;width:20.24%;height:12.80%;--lx:59.9%;--ly:97.1%;--turn:5.58deg}
+.bw--styling{left:7.28%;top:73.42%;width:20.24%;height:12.80%;--lx:40.1%;--ly:97.1%;--turn:-5.58deg}
+.bw--designers{left:39.28%;top:71.19%;width:21.45%;height:12.58%;--lx:50.0%;--ly:97.8%;--turn:0.0deg}
+.bw--makeup{left:72.48%;top:73.42%;width:20.24%;height:12.80%;--lx:59.9%;--ly:97.1%;--turn:5.58deg}
+.bw--graffiti{left:35.01%;top:85.74%;width:29.97%;height:13.56%;--lx:50.0%;--ly:95.1%;--turn:0.0deg}
+.bd-crest{left:50.00%;top:19.34%;width:7.15%}
+@media (max-width:767px){
+  .bd{--ratio:0.2391}
+  .bw--photographers{left:14.30%;top:30.09%;width:31.70%;height:10.18%;--lx:37.2%;--ly:95.1%;--turn:-5.12deg}
+  .bw--directors{left:54.00%;top:30.09%;width:31.70%;height:10.18%;--lx:62.8%;--ly:95.1%;--turn:5.12deg}
+  .bw--cinema{left:14.30%;top:42.38%;width:31.70%;height:10.18%;--lx:38.3%;--ly:95.6%;--turn:-5.13deg}
+  .bw--content{left:54.00%;top:42.38%;width:31.70%;height:10.18%;--lx:61.7%;--ly:95.6%;--turn:5.13deg}
+  .bw--producers{left:20.16%;top:54.50%;width:59.69%;height:10.13%;--lx:50.0%;--ly:94.7%;--turn:0.0deg}
+  .bw--styling{left:14.30%;top:66.96%;width:31.70%;height:10.18%;--lx:38.3%;--ly:95.6%;--turn:-5.13deg}
+  .bw--makeup{left:54.00%;top:66.96%;width:31.70%;height:10.18%;--lx:61.7%;--ly:95.6%;--turn:5.13deg}
+  .bw--models{left:14.30%;top:79.25%;width:31.70%;height:10.18%;--lx:38.3%;--ly:95.6%;--turn:-5.13deg}
+  .bw--designers{left:54.00%;top:79.25%;width:31.70%;height:10.18%;--lx:61.7%;--ly:95.6%;--turn:5.13deg}
+  .bw--graffiti{left:18.45%;top:90.15%;width:63.10%;height:10.88%;--lx:50.0%;--ly:95.1%;--turn:0.0deg}
+  .bd-crest{left:49.99%;top:14.96%;width:10.83%}
+}
