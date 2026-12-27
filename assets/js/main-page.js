@@ -65,6 +65,7 @@ class City {
     this.night = isNight() ? 1 : 0;
     this.moon = this.night;
     this.rise = rise && !reduced.matches ? 0 : 1; // the buildings come up when the page opens
+    this.up = this.air = 1; // how far the city has risen into place, and how much of the sky (moon, birds) shows
     this.on = false;
     document.addEventListener('themechange', () => this.change());
   }
@@ -84,6 +85,14 @@ class City {
   fly(p) {
     if (p === this.p) return;
     this.p = p;
+    this.draw();
+  }
+
+  /** The way in from Gigs: the skyline rises from below the screen, the nearest buildings first. */
+  climb(e) {
+    const up = clamp(e / 0.86, 0, 1), air = smooth(clamp((e - 0.5) / 0.4, 0, 1));
+    if (up === this.up && air === this.air) return;
+    this.up = up; this.air = air;
     this.draw();
   }
 
@@ -117,11 +126,11 @@ class City {
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = night > 0.5 ? '#d8d4cc' : '#666';
-    for (const [x, y, w, h, o] of SPECKS) { ctx.globalAlpha = o; ctx.fillRect(X(x), Y(y), w * k, h * k); }
+    for (const [x, y, w, h, o] of SPECKS) { ctx.globalAlpha = o * this.air; ctx.fillRect(X(x), Y(y), w * k, h * k); }
     if (this.moon > 0) {
       const mx = X(930), my = Y(318 + 560 * (1 - this.moon)), g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
       g.addColorStop(0, 'rgba(236,232,223,.22)'); g.addColorStop(1, 'rgba(236,232,223,0)');
-      ctx.globalAlpha = night;
+      ctx.globalAlpha = night * this.air;
       const dot = (x, y, r, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
       dot(mx, my, 110 * k, g); dot(mx, my, 27 * k, '#ece8df'); dot(mx - 8 * k, my - 6 * k, 5 * k, '#d9d4c9'); dot(mx + 9 * k, my + 7 * k, 3.5 * k, '#d9d4c9');
     }
@@ -130,7 +139,8 @@ class City {
       if (!alpha || !set?.ready) continue;
       ctx.globalAlpha = alpha;
       set.layers.forEach(({ c, h }, i) => {
-        const s = 1 + CONFIG.zoom[i] * e, up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H;
+        const s = 1 + CONFIG.zoom[i] * e, up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H
+          + Math.pow(1 - clamp((this.up - (4 - i) * 0.06) / 0.76, 0, 1), 2.2) * h;
         const top = oy + (H - h - oy) * s + CONFIG.sink[i] * e * H + up;
         if (top < H) ctx.drawImage(c, ox - (W / 2) * s, top, W * s, h * s);
       });
@@ -138,7 +148,7 @@ class City {
     // birds, by day, in the open sky (phones have no room for them)
     if (night < 1 && W > 760 && W / H > 0.9) {
       const u = Math.min(W / 1440, H / 900), b = Math.max(u, 0.73);
-      ctx.globalAlpha = 1 - night; ctx.strokeStyle = '#555'; ctx.lineWidth = 1.2 * b;
+      ctx.globalAlpha = (1 - night) * this.air; ctx.strokeStyle = '#555'; ctx.lineWidth = 1.2 * b;
       ctx.save(); ctx.translate(W / 2 + 120 * u, 60 + 178 * u); ctx.scale(b, b); ctx.lineWidth = 1.2;
       for (const [x, y, z] of BIRDS) { ctx.beginPath(); ctx.moveTo(x - 6 * z, y + 2 * z); ctx.quadraticCurveTo(x, y + 2 * z - 6, x, y + 2 * z); ctx.quadraticCurveTo(x, y + 2 * z - 6, x + 6 * z, y + 2 * z); ctx.stroke(); }
       ctx.restore();
@@ -169,11 +179,11 @@ function frame() {
   const g = gigs.getBoundingClientRect(), b = about.getBoundingClientRect();
   gigs.classList.toggle('is-far', g.top > vh * 2.2);
   about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
-  // the last page is behind the Gigs building, and shows as the camera pulls back from it (camera.js)
+  // the last page: its skyline rises in front of the Gigs building and the sky covers the wall
   const left = (g.bottom - vh) / exitLength(), e = clamp(1 - left, 0, 1);
   end.style.visibility = left < 1 ? '' : 'hidden';
   last.show(left < 1.7);
-  if (left < 1.7) { last.fly(1.1 * (1 - smooth(clamp(e / 0.86, 0, 1)))); end.style.setProperty('--in', smooth(clamp((e - 0.6) / 0.34, 0, 1)).toFixed(3)); end.inert = e < 0.8; }
+  if (left < 1.7) { last.climb(e); end.style.setProperty('--cover', smooth(clamp((e - 0.3) / 0.42, 0, 1)).toFixed(3)); end.style.setProperty('--in', smooth(clamp((e - 0.66) / 0.3, 0, 1)).toFixed(3)); end.inert = e < 0.8; }
 }
 onScroll(frame);
 
