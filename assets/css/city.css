@@ -187,6 +187,15 @@
 .s__facade__wall-frame{fill:var(--hi)}.s__facade__wall-lit{fill:var(--home)}.s__facade__wall-glass{fill:var(--empty)}.s__facade__curtain{fill:var(--curtain);opacity:.85}.s__facade__wall-bar{fill:var(--ir)}
 .s__facade__ac{fill:var(--ac)}.s__facade__ac-lo,.s__facade__ac-fan{fill:var(--ac2)}.s__facade__ac-line{fill:none;stroke:var(--ac);stroke-width:1.5}.s__facade__cable{fill:none;stroke:var(--ir);stroke-width:2}
 .s__sheet{position:absolute;overflow:visible;transform-origin:0 0;pointer-events:none;will-change:transform}
+/* the window and the note are ways in */
+.s-work .s__hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}
+.s-work:is(.is-inside,.is-covered) :is(.s__hit,.s__note,.s__note *){pointer-events:none}
+/* the note on the wall */
+.s__note{pointer-events:auto;cursor:pointer}
+.s__note text{font:400 50px var(--hand);fill:var(--orange)}
+.s__note path{fill:none;stroke:var(--orange);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.s__note:hover path{transform:translate(9px,4px)}
+.s__note:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 .s-work .s__mask__path-inner{display:none}
 .s-work .s__inner.astro-doefkd43{clip-path:none!important;will-change:auto} /* the room is as wide as the screen all the way in */
 .s__facade{--hi:#e9e6e0;--lt:#f9f8f5;--lo:#aaa59c;--sh:#8f8a82;--ir:#171615;--wd:#34322f;--slat:#56534e}

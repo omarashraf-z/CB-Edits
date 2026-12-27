@@ -9,6 +9,7 @@
  * Colours: the .s__facade rules in assets/css/city.css.
  */
 import { g as gsap } from './gsap.js';
+import { exitLength } from './scroll.js';
 
 const CONFIG = {
   // in units of the big window: 360 = its width
@@ -69,6 +70,13 @@ class GigsFacade {
     this.paths = {};
     for (const [sheet, names] of Object.entries(SHEETS))
       for (const n of names) this.paths[n] = make('path', `s__facade__${n.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}`, sheet === 'wall' ? this.g : sheet === 'panes' ? moving : this.sheets[sheet]);
+    // the window itself, balcony and all, and the note painted beside it: a click flies you in to the gigs
+    this.hit = make('path', 's__hit', this.sheets.front);
+    this.hit.addEventListener('click', () => this.enter());
+    this.note = make('svg', 's__sheet s__note', this.svg.parentNode);
+    for (const [k, v] of Object.entries({ role: 'link', tabindex: '0', 'aria-label': 'See campaigns' })) this.note.setAttribute(k, v);
+    this.note.addEventListener('click', () => this.enter());
+    this.note.addEventListener('keydown', e => { if (e.key === 'Enter') this.enter(); });
     this.scene = section.querySelector('.js-scene');
     this.open = -1;
     section.addEventListener('maskupdate', e => this.draw(e.detail));
@@ -81,7 +89,17 @@ class GigsFacade {
     const state = clamp(parseFloat(this.scene?.style.getPropertyValue('--state')) || 0, 0, 1);
     // --state follows the zoom with a steep ease-in; its 4th root is roughly how far in you are
     const t = smooth(clamp((Math.pow(state, 0.25) - CONFIG.open.from) / (CONFIG.open.to - CONFIG.open.from), 0, 1));
+    // once you're on your way in, clicks are for the gigs
+    const away = state > 0.6;
+    if (away !== this.away) { this.away = away; this.el.classList.toggle('is-inside', away); }
     if (Math.abs(t - this.open) > 0.001) { this.open = t; this.drawPanes(); }
+  }
+
+  /** Fly in to the first gig, or back in to the last one when you've just come out. */
+  enter() {
+    const vh = window.innerHeight, r = this.el.getBoundingClientRect(), from = r.top + window.scrollY - vh * 0.25, len = r.height - exitLength() - vh * 0.75;
+    const y = from + len * ((window.scrollY - from) / len < 0.5 ? 0.252 : 0.668); // where gigs 1 and 10 face you (gigs-room.js)
+    if (window.lenis) window.lenis.scrollTo(y, { duration: 2.8, easing: smooth }); else window.scrollTo(0, y);
   }
 
   /** The two casements, hinged at the sides of the opening, swinging inwards. */
@@ -184,7 +202,7 @@ class GigsFacade {
       }
     }
     // cables, from the houses across the street to the beam above the window (phones have no room for them)
-    if (sides.length) add('cable', `M0 ${r1(y0 + 96 * u)}Q${r1(cx * 0.62)} ${r1(y0 + 140 * u)} ${r1(cx - o.w * 0.52)} ${r1(y0 + bt)}M${r1(W)} ${r1(y0 + 66 * u)}Q${r1(cx * 1.4)} ${r1(y0 + 136 * u)} ${r1(cx + o.w * 0.56)} ${r1(y0 + bt)}`);
+    if (sides.length) add('cable', `M0 ${r1(y0 + 62 * u)}Q${r1(cx * 0.62)} ${r1(y0 + 88 * u)} ${r1(cx - o.w * 0.52)} ${r1(y0 + bt)}M${r1(W)} ${r1(y0 + 66 * u)}Q${r1(cx * 1.4)} ${r1(y0 + 136 * u)} ${r1(cx + o.w * 0.56)} ${r1(y0 + bt)}`);
     return d;
   }
 
@@ -246,6 +264,14 @@ class GigsFacade {
     place(this.sheets.frame, 2, Math.floor(o.x - o.w * 0.34), Math.floor(o.y - o.w * 0.1), Math.ceil(o.w * 1.68), Math.ceil(o.h + o.w * 0.12));
     place(this.sheets.panes, 1, Math.floor(o.x), Math.floor(o.y), Math.ceil(o.w) + 1, Math.ceil(o.h) + 1);
     place(this.sheets.front, 2.5, Math.floor(o.x - o.w * 0.24), Math.floor(o.y - o.w * 0.22), Math.ceil(o.w * 1.48), Math.ceil(o.h + o.w * 0.44));
+    this.hit.setAttribute('d', opening(o.x - o.w * 0.08, o.y - o.w * 0.08, o.w * 1.16, o.h + o.w * 0.08, m.rise) + rect(o.x - o.w * 0.18, o.y + o.h - o.w * 0.22, o.w * 1.36, o.w * 0.32));
+    // beside the arch; where there's no room for it (phones), on one line above
+    const u = o.w / 360, mid = o.x + o.w / 2, wide = W / 2 / u > 400;
+    if (wide) place(this.note, 2.5, mid - 353 * u, o.y - 70 * u, 186 * u, 150 * u); else place(this.note, 2.5, mid - 236 * u, o.y - 106 * u, 224 * u, 118 * u);
+    this.note.setAttribute('viewBox', wide ? '0 0 214 172' : '0 0 224 118');
+    this.note.innerHTML = wide
+      ? '<rect width="214" height="172" fill="none" pointer-events="all"/><g transform="rotate(-5 100 90)"><text x="4" y="50">see</text><text x="4" y="93">campaigns</text></g><path d="M44 112C48 144 82 158 128 147M107 133L129 147L113 167"/>'
+      : '<rect width="224" height="118" fill="none" pointer-events="all"/><text x="5" y="42" transform="rotate(-3 100 40)" style="font-size:37px">see campaigns</text><path d="M32 58C32 80 52 96 88 98M71 84L89 98L73 112"/>';
     this.inner = { x: o.x + t, y: o.y + t, w: o.w - t * 2, h: o.h - t };
     // drawPanes only runs on change: show the panes in the new place now
     this.drawPanes();
