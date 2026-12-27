@@ -18,6 +18,7 @@
  */
 import { isNight } from './theme.js';
 import { exitLength } from './scroll.js';
+import { g as gsap } from './gsap.js';
 
 const CONFIG = {
   radius: 4.6,
@@ -34,6 +35,7 @@ const CONFIG = {
   dwell: 0.72,             // 0 = turn evenly, towards 1 = pause longer at each slice
   smooth: 0.12,            // camera smoothing per frame (60 fps)
   maxPixels: 5.2e6,        // the most pixels to draw per frame
+  slow: 22,                // a frame longer than this (ms) counts as slow: after a few, movement is drawn a bit smaller
   images: 'assets/images/room/',
 };
 const TAU = Math.PI * 2, SLOT = TAU / CONFIG.slots, RAD = Math.PI / 180;
@@ -137,10 +139,13 @@ class GigsRoom {
     document.addEventListener('themechange', () => this.change());
     new ResizeObserver(() => this.resize()).observe(canvas);
     // start fetching the room a couple of screens before it is reached
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { this.load(); o.disconnect(); } }, { rootMargin: '250% 0px' }).observe(section);
+    new IntersectionObserver(([e]) => { this.near = e.isIntersecting; if (this.near) { this.load(); this.pump(); } else this.dropAll(); }, { rootMargin: '250% 0px' }).observe(section);
+    // the window's opening on the page (work.js), to draw only what shows through it
+    this.mask = section.querySelector('.js-mask');
+    section.addEventListener('maskupdate', e => { this.hole = e.detail; this.dirty = true; });
     new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.dirty = true; this.play(); }).observe(section);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.loading = false; this.load(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.loading = false; if (this.near) this.load(); });
     section.addEventListener('click', e => this.onClick(e));
     section.addEventListener('pointermove', e => { this.el.style.cursor = this.hitTest(e) ? 'pointer' : ''; }, { passive: true });
   }
@@ -172,26 +177,44 @@ class GigsRoom {
     this.depths = [];
   }
 
-  /** A picture that waits in memory until its texture is asked for. */
-  picture(src) {
-    const pic = { img: new Image(), loaded: false };
-    pic.img.decoding = 'async';
-    pic.done = new Promise(res => {
-      pic.img.onload = () => { const ok = () => { pic.loaded = true; this.dirty = true; res(pic); }; (pic.img.decode ? pic.img.decode() : Promise.resolve()).then(ok, ok); };
-      pic.img.onerror = () => res(null);
-    });
-    pic.img.src = src;
+  /**
+   * A picture for the graphics card. It is unpacked away from the page's own work, and handed over by warm(), one per
+   * frame and before it is needed: doing that in the middle of the walk is what made it stutter.
+   * @param how {mip, round, depth}: shrinks smoothly / goes all the way round / holds distances, not colours
+   */
+  picture(src, how = {}) {
+    const pic = { src, how };
+    pic.done = this.need(pic);
     return pic;
   }
 
-  /** @param how {mip, round, depth}: shrinks smoothly / goes all the way round / holds distances, not colours */
-  upload(pic, how = {}) {
-    if (pic.tex || !pic.loaded || this.lost) return pic.tex;
-    const { gl } = this, { img } = pic;
-    pic.tex = gl.createTexture(); pic.w = img.naturalWidth; pic.h = img.naturalHeight; pic.born = performance.now();
+  /** Unpack a picture (again, if its texture was dropped). */
+  need(pic) {
+    if (pic.tex || pic.ready) return Promise.resolve(pic);
+    return pic.busy ||= (async () => {
+      try {
+        let img;
+        try {
+          const blob = await (await fetch(pic.src)).blob(), opt = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
+          img = await createImageBitmap(blob, opt);
+          const w = this.light && pic.how.light;
+          if (w && img.width > w) { const small = await createImageBitmap(img, { ...opt, resizeWidth: w, resizeHeight: Math.round((img.height * w) / img.width), resizeQuality: 'high' }); img.close(); img = small; }
+        } catch (e) { img = new Image(); img.src = pic.src; await img.decode(); }
+        pic.w = img.naturalWidth || img.width; pic.h = img.naturalHeight || img.height;
+        if (pic.how.depth) { await new Promise(res => (window.requestIdleCallback ? requestIdleCallback(res, { timeout: 400 }) : setTimeout(res, 40))); pic.ready = this.distances(img, pic.w, pic.h); img.close?.(); } else pic.ready = img;
+        this.pump();
+        return pic;
+      } catch (e) { return null; } finally { pic.busy = null; }
+    })();
+  }
+
+  upload(pic) {
+    if (!pic || pic.tex || !pic.ready || this.lost) return pic?.tex;
+    const { gl } = this, { how, w, h } = pic;
+    pic.tex = gl.createTexture(); pic.born = performance.now();
     gl.bindTexture(gl.TEXTURE_2D, pic.tex);
-    if (how.depth) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, pic.w, pic.h, 0, gl.RED, gl.FLOAT, pic.data ||= this.distances(img));
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    if (how.depth) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.HALF_FLOAT, pic.ready);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic.ready);
     if (how.mip) gl.generateMipmap(gl.TEXTURE_2D);
     const aniso = how.mip && gl.getExtension('EXT_texture_filter_anisotropic');
     if (aniso) gl.texParameteri(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
@@ -199,65 +222,120 @@ class GigsRoom {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, how.round ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    pic.ready.close?.(); pic.ready = null;
+    this.dirty = true;
     return pic.tex;
   }
   drop(pic) { if (pic?.tex) { this.gl.deleteTexture(pic.tex); pic.tex = null; } }
+  dropSet(set) { if (set) [set.room, set.big, ...set.walk, ...Object.values(set.slices)].forEach(p => this.drop(p)); }
+  /** Far from the section nothing stays on the graphics card. */
+  dropAll() { if (this.loading) { Object.values(this.sets).forEach(set => this.dropSet(set)); this.depths.forEach(p => this.drop(p)); this.prints.forEach(pr => this.drop(pr.map)); } }
 
-  /** The depth pictures back to metres. */
-  distances(img) {
-    const c = document.createElement('canvas'), w = c.width = img.naturalWidth, h = c.height = img.naturalHeight;
+  /** Where you are on the walk in, counted in steps. */
+  at() { return clamp((1 - this.cam.z / CONFIG.start) * (CONFIG.walk.steps - 1), 0, CONFIG.walk.steps - 1); }
+
+  /** What should be on the graphics card now, the most urgent first. */
+  wanted() {
+    const at = this.at(), list = [];
+    for (const [name, on] of [['day', this.night < 1 || !isNight()], ['night', this.night > 0 || isNight()]]) {
+      const set = on && this.sets[name];
+      if (!set) continue;
+      list.push(set.big?.ready || set.big?.tex ? set.big : set.room);
+      const steps = set.walk.map((pic, k) => [Math.abs(k - at), pic, this.depths[k]]).sort((a, b) => a[0] - b[0]);
+      for (const [, pic, depth] of steps) list.push(pic, depth);
+      list.push(...this.slicesNear(set, name));
+    }
+    for (const pr of this.prints) if (pr.map) list.push(pr.map);
+    return list;
+  }
+
+  /** The sharp slices around where you look; the ones behind you are dropped. */
+  slicesNear(set, name) {
+    if (this.f * this.dpr < 720) return []; // small screens can't show more than the whole picture has
+    const S = CONFIG.slices, half = Math.atan(this.W / 2 / this.f) / RAD, step = 360 / S.n, near = [];
+    for (let k = 0; k < S.n; k++) {
+      const mid = -180 + (k + 0.5) * step, off = Math.abs(wrap(mid * RAD - this.cam.yaw)) / RAD - step / 2;
+      if (off < half + 40) near.push([off, set.slices[k] ||= this.picture(`${CONFIG.images}${name}-s${k}.webp`, { mip: true })]);
+      else if (off > half + 75) this.drop(set.slices[k]);
+    }
+    return near.sort((a, b) => a[0] - b[0]).map(n => n[1]);
+  }
+
+  /** Hand one picture over. Returns whether there may be more. */
+  warm() {
+    if (!this.loading || !this.near || this.lost) return false;
+    let next = null;
+    for (const pic of this.wanted()) { if (pic.tex) continue; if (pic.ready) { next = pic; break; } this.need(pic); }
+    if (!next) return false;
+    this.upload(next);
+    for (const set of Object.values(this.sets)) if (set.big?.tex && set.room !== set.big) { this.drop(set.room); set.room = set.big; }
+    return true;
+  }
+  /** While the room isn't on screen yet, warm up in the pauses. */
+  pump() {
+    if (this.pumping || this.visible) return;
+    this.pumping = setTimeout(() => { this.pumping = 0; if (!this.visible && this.warm()) this.pump(); }, 24);
+  }
+
+  /** The depth pictures back to metres, as 16-bit numbers. */
+  distances(img, w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
     const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0);
-    const px = g.getImageData(0, 0, w, h).data, d = new Float32Array(w * h);
-    for (let i = 0; i < d.length; i++) d[i] = ((px[i * 4] + px[i * 4 + 1] / 255) / 255) * CONFIG.maxDepth;
+    const px = new Uint32Array(g.getImageData(0, 0, w, h).data.buffer), d = new Uint16Array(w * h), num = new Float32Array(1), bits = new Uint32Array(num.buffer);
+    for (let i = 0; i < d.length; i++) {
+      num[0] = (((px[i] & 255) + ((px[i] >> 8) & 255) / 255) / 255) * CONFIG.maxDepth;
+      d[i] = num[0] > 0.001 ? (bits[0] - 0x38000000) >> 13 : 0;
+    }
     return d;
   }
 
   load() {
     if (this.loading) return;
     this.loading = true;
-    this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}w${pad2(i)}.webp`));
-    // worked out in quiet moments, so the walk never waits for them
-    const idle = window.requestIdleCallback || (f => setTimeout(f, 60));
-    this.depths.forEach(pic => pic.done.then(ok => ok && idle(() => { pic.data ||= this.distances(pic.img); })));
+    // phones and small computers get smaller pictures for the walk and the prints
+    this.light = window.innerWidth <= 767 || (navigator.deviceMemory || 8) <= 4;
     this.loadSet(isNight() ? 'night' : 'day');
+    this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}w${pad2(i)}.webp`, { depth: true }));
     for (const pr of this.prints) {
       if (!pr.src) continue;
-      pr.map = this.picture(pr.src);
+      pr.map = this.picture(pr.src, { mip: true, light: 900 });
       pr.map.done.then(pic => {
         if (!pic) return;
-        const aspect = pic.img.naturalWidth / pic.img.naturalHeight;
+        const aspect = pic.w / pic.h;
         pr.h = CONFIG.print.height; pr.w = pr.h * aspect;
         if (pr.w > CONFIG.print.maxWidth) { pr.w = CONFIG.print.maxWidth; pr.h = pr.w / aspect; }
-        pr.shown = performance.now();
+        this.dirty = true;
       });
     }
   }
 
   /** The pictures for day or night: a small one of the whole room first, the walk in, then the better one. */
   loadSet(name) {
-    if (this.sets[name]) return this.sets[name].first;
-    const url = `${CONFIG.images}${name}-`, set = this.sets[name] = { slices: {} };
-    set.room = this.picture(`${url}room-2k.webp`);
-    set.walk = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${url}w${pad2(i)}.webp`));
-    set.first = set.room.done;
-    set.first.then(() => { const big = this.picture(`${url}room-4k.webp`); big.done.then(ok => { if (ok) { this.drop(set.room); set.room = big; this.dirty = true; } }); });
-    return set.first;
+    if (this.sets[name]) return this.sets[name];
+    const url = `${CONFIG.images}${name}-`, set = this.sets[name] = { slices: {} }, whole = { mip: true, round: true };
+    set.room = this.picture(`${url}room-2k.webp`, whole);
+    set.walk = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${url}w${pad2(i)}.webp`, { light: 1120 }));
+    set.room.done.then(() => { set.big = this.picture(`${url}room-4k.webp`, whole); });
+    return set;
   }
 
   /** Day to night and back: get the other set, then cross-fade with the rest of the page. */
   change() {
     if (!this.loading) { this.night = isNight() ? 1 : 0; return; }
-    const to = isNight() ? 1 : 0;
-    this.loadSet(to ? 'night' : 'day').then(() => {
+    const to = isNight() ? 1 : 0, set = this.loadSet(to ? 'night' : 'day'), i = Math.floor(this.at());
+    // what you're looking at right now has to be there before it fades in
+    const now = [set.big || set.room, ...(this.cam.z > 0 ? [set.walk[i], set.walk[Math.min(i + 1, set.walk.length - 1)]] : [])];
+    Promise.all(now.map(pic => this.need(pic))).then(() => {
+      now.forEach(pic => this.upload(pic));
       const from = this.night, t0 = performance.now(), ms = this.reduced.matches ? 1 : 900;
-      const step = now => {
+      const step = time => {
         if ((isNight() ? 1 : 0) !== to) return;
-        const t = clamp((now - t0) / ms, 0, 1);
+        const t = clamp((time - t0) / ms, 0, 1);
         this.night = lerp(from, to, smooth(t)); this.dirty = true;
-        if (t < 1) { requestAnimationFrame(step); return; }
-        const old = this.sets[to ? 'day' : 'night']; // its textures aren't needed any more
-        if (old) [old.room, ...old.walk, ...Object.values(old.slices)].forEach(p => this.drop(p));
+        if (t < 1) requestAnimationFrame(step);
+        else this.dropSet(this.sets[to ? 'day' : 'night']); // its textures aren't needed any more
       };
       requestAnimationFrame(step);
     });
@@ -268,23 +346,43 @@ class GigsRoom {
     if (!W || !H) return;
     this.W = W; this.H = H; this.mobile = W <= 767;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(CONFIG.maxPixels / (W * H)));
-    this.canvas.width = Math.round(W * this.dpr); this.canvas.height = Math.round(H * this.dpr);
+    this.sharpness(1);
     this.f = Math.max(W * 0.6, H * 0.78); // focal length: ~80 degrees wide on desktop
     this.dirty = true;
     this.draw();
   }
 
-  play() { if (!this.raf && this.visible) this.raf = requestAnimationFrame(this.frame); }
+  /** The size it is drawn at: 1 = every pixel. */
+  sharpness(q) {
+    const w = Math.round(this.W * this.dpr * q), h = Math.round(this.H * this.dpr * q);
+    if (this.canvas.width === w && this.canvas.height === h) return;
+    this.canvas.width = w; this.canvas.height = h; this.dirty = true;
+  }
+
+  // it runs on GSAP's clock, right after the scroll has moved the window (work.js), so the two never drift apart
+  play() {
+    if (this.playing === !!this.visible) return;
+    this.playing = !!this.visible;
+    if (this.playing) { this.time = 0; gsap.ticker.add(this.frame); } else { gsap.ticker.remove(this.frame); this.pump(); }
+  }
   frame() {
-    this.raf = 0;
-    if (!this.visible) return;
-    this.update();
+    const now = performance.now(), dt = this.time ? now - this.time : 16.7;
+    this.time = now;
+    this.update(Math.min(dt, 100));
+    this.warm();
+    // when the computer can't keep up, movement is drawn with fewer pixels; standing still it is always sharp
+    const moving = this.dirty;
+    if (moving) {
+      this.still = 0;
+      this.lag = clamp((this.lag || 0) + (dt > CONFIG.slow ? 1 : -0.5), 0, 8);
+      if (this.lag === 8 && (this.quality ||= 1) > 0.5) { this.quality = Math.max(0.5, this.quality * 0.8); this.lag = 0; }
+      if (this.quality < 1) this.sharpness(this.quality);
+    } else if (this.quality < 1 && (this.still += dt) > 220) this.sharpness(1);
     this.draw();
-    this.raf = requestAnimationFrame(this.frame);
   }
 
   /** The camera from the section's scroll: walk in with the zoom, then turn, pausing at every gig. */
-  update() {
+  update(dt) {
     // the section's place on screen, measured every frame: the page above it and the section's own
     // height (set by work.js) can change after load. Same range as work.js's scroll timeline.
     const vh = window.innerHeight, r = this.el.getBoundingClientRect();
@@ -294,14 +392,24 @@ class GigsRoom {
     const s = u * CONFIG.slots, k = Math.floor(s), fr = s - k;
     const yaw = (k + fr - (CONFIG.dwell * Math.sin(TAU * fr)) / TAU) * SLOT;
     const z = lerp(CONFIG.start, 0, smooth(this.state));
-    const kk = this.reduced.matches || !this.cam.set ? 1 : CONFIG.smooth;
-    let dz = (z - this.cam.z) * kk, dy = (yaw - this.cam.yaw) * kk;
-    if (Math.abs(z - this.cam.z) < 0.002) dz = z - this.cam.z; // arrive, rather than creep for ever
+    // the walk follows the window exactly (work.js already smooths both); the turn has a little weight of its own
+    const kk = this.reduced.matches || !this.cam.set ? 1 : 1 - Math.pow(1 - CONFIG.smooth, dt / 16.7);
+    const dz = z - this.cam.z;
+    let dy = (yaw - this.cam.yaw) * kk;
     if (Math.abs(yaw - this.cam.yaw) < 0.0002) dy = yaw - this.cam.yaw;
     this.cam.set = true;
     if (dz || dy || this.lastState !== this.state) this.dirty = true;
     this.lastState = this.state;
     this.cam.z += dz; this.cam.yaw += dy;
+    // the part of the screen you see through the window
+    let hole = '';
+    if (this.state < 1 && this.hole) {
+      const m = this.mask.getBoundingClientRect(), c = this.canvas.getBoundingClientRect(), k = m.width / this.hole.width, o = this.hole.outer;
+      const x0 = clamp(m.left - c.left + o.x * k - 3, 0, this.W), y0 = clamp(m.top - c.top + o.y * k - 3, 0, this.H);
+      const x1 = clamp(m.left - c.left + (o.x + o.w) * k + 3, 0, this.W), y1 = clamp(m.top - c.top + (o.y + o.h) * k + 3, 0, this.H);
+      this.seen = [x0, y0, x1, y1]; hole = this.seen.map(Math.round).join();
+    } else this.seen = null;
+    if (hole !== this.lastHole) { this.lastHole = hole; this.dirty = true; }
   }
 
   /** World point to camera space: [right, up, forward]. */
@@ -314,7 +422,7 @@ class GigsRoom {
     const { gl, W, H } = this, now = performance.now();
     if (!W || this.lost || !this.loading || !(this.dirty || this.fading)) return;
     this.dirty = false;
-    this.fading = this.prints.some(pr => pr.shown && pr.ready < 1);
+    this.fading = this.prints.some(pr => pr.map?.tex && pr.ready < 1);
     const { yaw } = this.cam, cz = Math.abs(wrap(yaw)) < 0.03 ? this.cam.z : 0; // turning only happens in the middle of the room
     const sy = Math.sin(yaw), cy = Math.cos(yaw);
     const R = [cy, 0, sy], U = [-sy * SP, CP, cy * SP], F = [sy * CP, SP, -cy * CP], e = [0, CONFIG.eye, cz];
@@ -327,9 +435,15 @@ class GigsRoom {
     const bg = lerp(0.72, 0.13, this.night);
     gl.clearColor(bg, bg * 0.96, bg * 0.9, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    if (this.seen) {
+      const [x0, y0, x1, y1] = this.seen, k = this.canvas.width / W;
+      if (x1 <= x0 || y1 <= y0) return;
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(x0 * k), Math.floor((H - y1) * k), Math.ceil((x1 - x0) * k), Math.ceil((y1 - y0) * k));
+    }
     if (this.night < 1) this.drawRoom(this.sets.day, 1, now);
     if (this.night > 0) this.drawRoom(this.sets.night, this.night, now);
     this.drawPrints(now);
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   common(u, alpha) {
@@ -344,8 +458,7 @@ class GigsRoom {
     // walking in: the two steps you are between (or, while they load, the closest there are)
     let walked = false;
     if (cz > 0) {
-      const at = clamp((1 - cz / CONFIG.start) * n, 0, n), i = Math.min(n - 1, Math.floor(at));
-      const ok = k => k >= 0 && k <= n && set.walk[k].loaded && this.depths[k]?.loaded;
+      const at = this.at(), i = Math.min(n - 1, Math.floor(at)), ok = k => k >= 0 && k <= n && set.walk[k].tex && this.depths[k]?.tex;
       let a = i, b = i + 1;
       while (a >= 0 && !ok(a)) a--;
       while (b <= n && !ok(b)) b++;
@@ -353,43 +466,34 @@ class GigsRoom {
       if (ok(a) && ok(b)) {
         walked = true;
         const { p, u } = this.walkProg, z = k => CONFIG.start * (1 - k / n), wide = CONFIG.walk.tan;
-        const pics = [this.upload(set.walk[a]), this.upload(set.walk[b]), this.upload(this.depths[a], { depth: true }), this.upload(this.depths[b], { depth: true })];
+        const pics = [set.walk[a].tex, set.walk[b].tex, this.depths[a].tex, this.depths[b].tex];
         gl.useProgram(p); this.common(u, alpha);
         ['mapA', 'mapB', 'depthA', 'depthB'].forEach((name, k) => this.bind(k, pics[k], u[name]));
         gl.uniform3f(u.eye, 0, CONFIG.eye, cz); gl.uniform2f(u.wide, wide[0], wide[1]);
         gl.uniform3f(u.at, z(a), z(b), a === b ? 0 : smooth(clamp((at - a) / (b - a), 0, 1)));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
-      // keep the steps around you, and have the next one ready before you get there
-      set.walk.forEach((pic, k) => { if (Math.abs(k - at) > 3.2) { this.drop(pic); this.drop(this.depths[k]); } });
-      const next = [i + 2, i - 1].find(k => ok(k) && !set.walk[k].tex);
-      if (next !== undefined) { this.upload(set.walk[next]); this.upload(this.depths[next], { depth: true }); }
     }
     // in the middle: the whole room, sharper where you look; it fades in over the last steps
     const inMiddle = walked ? 1 - smooth(clamp(cz / 0.12, 0, 1)) : 1;
     if (inMiddle <= 0) return;
     const { p, u } = this.turnProg;
-    const part = (pic, how, lon, lat, a) => {
-      const tex = this.upload(pic, how);
+    const part = (pic, lon, lat, a) => {
+      const tex = pic.tex;
       if (!tex) return;
       gl.useProgram(p); this.common(u, a); this.bind(0, tex, u.map);
       gl.uniform4f(u.part, lon[0] * RAD, lon[1] * RAD, lat[0] * RAD, lat[1] * RAD);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
-    part(set.room, { mip: true, round: true }, [-180, 180], CONFIG.room.lat, alpha * inMiddle);
-    if (this.f * this.dpr < 720) return; // small screens can't show more than that
-    const S = CONFIG.slices, name = set === this.sets.day ? 'day' : 'night', half = Math.atan(W2(this) / this.f) / RAD, step = 360 / S.n, over = (S.pad / (S.width - 2 * S.pad)) * step;
-    let started = false;
+    part(set.room, [-180, 180], CONFIG.room.lat, alpha * inMiddle);
+    if (this.f * this.dpr < 720) return;
+    const S = CONFIG.slices, half = Math.atan(this.W / 2 / this.f) / RAD, step = 360 / S.n, over = (S.pad / (S.width - 2 * S.pad)) * step;
     for (let k = 0; k < S.n; k++) {
-      const mid = -180 + (k + 0.5) * step, off = Math.abs(wrap(mid * RAD - this.cameraNow.yaw)) / RAD - step / 2, pic = set.slices[k];
-      if (off < half + 34) { if (!pic) set.slices[k] = this.picture(`${CONFIG.images}${name}-s${k}.webp`); } else if (off > half + 70) this.drop(pic);
-      if (!pic?.loaded || off > half) { if (pic?.loaded && !pic.tex && off < half + 20 && !started) { this.upload(pic, { mip: true }); started = true; } continue; }
-      if (!pic.tex && started) { this.dirty = true; continue; } // one new slice per frame, so nothing catches
-      if (!pic.tex) started = true;
-      this.upload(pic, { mip: true });
+      const pic = set.slices[k], mid = -180 + (k + 0.5) * step;
+      if (!pic?.tex || Math.abs(wrap(mid * RAD - this.cameraNow.yaw)) / RAD - step / 2 > half) continue;
       const t = clamp((now - pic.born) / 260, 0, 1);
       if (t < 1) this.dirty = true;
-      part(pic, { mip: true }, [mid - step / 2 - over, mid + step / 2 + over], S.lat, alpha * inMiddle * t);
+      part(pic, [mid - step / 2 - over, mid + step / 2 + over], S.lat, alpha * inMiddle * t);
     }
   }
 
@@ -401,13 +505,13 @@ class GigsRoom {
     const list = [];
     for (const pr of this.prints) {
       pr.focus = smooth(clamp(1 - Math.abs(wrap(c.yaw - pr.angle)) / (SLOT * 0.75), 0, 1)) * inside;
-      if (pr.shown) pr.ready = this.reduced.matches ? 1 : clamp((now - pr.shown) / 500, 0, 1);
+      pr.ready = !pr.map?.tex ? 0 : this.reduced.matches ? 1 : clamp((now - pr.map.born) / 500, 0, 1);
       pr.center = pr.wall.map((v, i) => v + pr.normal[i] * pr.focus * fwd);
       pr.center[1] += (CONFIG.print.focusY - CONFIG.print.y) * pr.focus; // and down a little, to eye level
       const v = this.toView(pr.center);
       pr.depth = v[2];
       const onScreen = v[2] > 0.4 && Math.abs(v[0]) / v[2] < W / 2 / this.f + 1.1 / v[2];
-      if (onScreen) list.push(pr); else if (v[2] < -1) this.drop(pr.map);
+      if (onScreen) list.push(pr);
     }
     list.sort((a, b) => b.depth - a.depth);
     const { p, u } = this.printProg;
@@ -425,7 +529,6 @@ class GigsRoom {
     };
     let best = null;
     for (const pr of list) {
-      if (pr.map?.loaded) this.upload(pr.map, { mip: true });
       this.bind(0, pr.map?.tex || null, u.map);
       quad(pr, pr.wall, 0.62 - 0.25 * pr.focus);
       quad(pr, pr.center, 0);
@@ -470,8 +573,6 @@ class GigsRoom {
     pr.work.querySelector('.js-project-button')?.click();
   }
 }
-
-const W2 = room => room.W / 2;
 
 const section = document.querySelector('.s-work');
 const canvas = section?.querySelector('.js-room');
