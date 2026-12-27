@@ -262,23 +262,6 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .s-work.is-leaving{pointer-events:none}
 .s-work.is-gone{visibility:hidden;pointer-events:none}
 
-/* the scroll line on the right (scroll-line.js): dust with a dark edge, so it shows on every page, filling with orange */
-.line{position:fixed;right:14px;top:calc(50vh + var(--header-h)/2);top:calc(50svh + var(--header-h)/2);z-index:30;height:54vh;height:54svh;transform:translateY(-50%);font-family:var(--mono)}
-.line-rail{position:relative;width:24px;height:100%;cursor:grab;touch-action:none}
-.is-dragging .line-rail{cursor:grabbing}
-.line-rail:before,.line-rail:after{content:"";position:absolute;left:11px;top:0;width:2px;height:100%;background:#f2eee6;box-shadow:0 0 0 1px rgba(10,10,10,.5)}
-.line-rail:after{background:var(--orange);box-shadow:none;transform:scaleY(var(--p,0));transform-origin:50% 0}
-.line .line-dot{position:absolute;z-index:1;left:0;width:24px;height:24px;margin:-12px 0 0;padding:0;border:0;background:none;color:inherit;cursor:pointer}
-.line-dot:before{content:"";position:absolute;left:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#f2eee6;box-shadow:0 0 0 1.5px rgba(10,10,10,.6);transition:transform .3s cubic-bezier(.3,1.4,.5,1),background-color .25s}
-.line-dot.is-past:before{background:var(--orange)}
-.line-dot[aria-current]:before{transform:scale(1.5)}
-.line-dot .label{position:absolute;right:calc(100% + 6px);top:50%;padding:6px 9px;background:#0a0a0a;color:#f2eee6;font-size:10px;line-height:1;white-space:nowrap;opacity:0;transform:translate(6px,-50%);transition:opacity .2s,transform .25s;pointer-events:none}
-.line-dot:hover .label,.line-dot:focus-visible .label{opacity:1;transform:translate(0,-50%)}
-.line-dot:hover:before{transform:scale(1.5)}
-.line-dot:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
-@media (max-width:767px),(hover:none){.line{right:-3px;height:44vh;height:44svh;pointer-events:none}.line-dot:before{left:9px;top:9px;width:6px;height:6px}}
-@media (prefers-reduced-motion:reduce){.line *,.line *:before{transition:none!important}}
-
 /* the curtain for menu links (curtain.js): a skyline that rises over the page, under the header */
 .curtain{position:fixed;inset:0;z-index:40;overflow:hidden;visibility:hidden}
 .curtain.is-on{visibility:visible}
