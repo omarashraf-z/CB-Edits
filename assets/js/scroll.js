@@ -20,3 +20,15 @@ export function onScroll(fn) { list.push(fn); }
 
 /** How long the camera pulls back from the Gigs building, in pixels (.s-work is this much taller in city.css). */
 export const exitLength = () => document.querySelector('.s-work .s__mask-outer')?.clientHeight || window.innerHeight;
+
+/**
+ * How far the banners and the Who We Are building are shifted down at scroll position y: they drift a little against
+ * the scroll, and from the moment the Gigs roof shows, the building stands on it and moves with it exactly.
+ */
+export function aboutDrift(y) {
+  const s = document.querySelector('.s-about'), css = getComputedStyle(s), vh = window.innerHeight;
+  const up = parseFloat(css.paddingTop), on = parseFloat(css.paddingBottom) + 3, range = window.innerWidth > 767 ? 400 : 200;
+  const top = s.getBoundingClientRect().top + window.scrollY, left = 1 - clamp((y + vh - top) / s.offsetHeight, 0, 1); // 1 = About shows up, 0 = the roof does
+  const d = on - (range + on) * ((left * left * 1.15) / (left + 0.15)), min = -0.95 * up; // slows down before it lands
+  return left ? Math.min(on, (d + min + Math.hypot(d - min, 80)) / 2) : on;
+}

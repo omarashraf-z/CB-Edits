@@ -154,6 +154,8 @@
 [data-theme=night] .bw-name{color:#f2eee6}
 .bw--producers .bw-name{font-size:1.02rem}
 .bw--models .rm{object-position:78% 50%}
+/* a foot below its doors, hidden by the Gigs roof: nothing can show between the two */
+.bd:after{content:"";position:absolute;left:3%;right:3%;top:calc(100% - 1px);height:60px;background:var(--st2)}
 .bd-crest{position:absolute;z-index:2;transform:translate(-50%,-50%);color:#f2eee6}
 .bd-crest .mono{display:block;width:100%;height:auto}
 /* rooms */

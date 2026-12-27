@@ -1,7 +1,7 @@
 // The header: Cairo's time, section links, the night switch. ("Hit up the boys" opens the form: contact.js).
 import { isNight, setNight } from './theme.js';
 import { goTo } from './curtain.js';
-import { onScroll } from './scroll.js';
+import { aboutDrift, onScroll } from './scroll.js';
 
 const el = document.querySelector('.hd');
 const time = el.querySelector('time');
@@ -21,18 +21,11 @@ document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click'
   // About: land on the card itself, past the flight in from the skyline
   goTo(a.dataset.card !== undefined ? aboutStop() : target.id === 'contact' ? Infinity : target.id === 'city' ? 0 : target.getBoundingClientRect().top + window.scrollY);
 }));
-/** The scroll position where the About window sits just under the header. Its card drifts as you scroll
- *  (the same move as in about.js), so look for the spot instead of measuring it from here. */
+/** The scroll position where the first banner sits just under the header. The banners drift as you scroll, so look for the spot. */
 function aboutStop() {
-  const s = document.querySelector('.s-about');
-  const top = s.getBoundingClientRect().top + window.scrollY, h = s.offsetHeight, vh = window.innerHeight;
-  const pad = parseFloat(getComputedStyle(s).paddingTop), range = window.innerWidth > 767 ? 400 : 200, min = -0.95 * pad;
-  const cardTop = y => {
-    const r = range * (2 * (y + vh - top) / (h + vh) - 1);
-    return top + pad - y + (r + min + Math.hypot(r - min, 80)) / 2;
-  };
-  let a = 0, b = top + h;
-  for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (cardTop(m) > el.offsetHeight + 24) a = m; else b = m; }
+  const s = document.querySelector('.s-about'), top = s.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(s).paddingTop);
+  let a = 0, b = top + s.offsetHeight;
+  for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (top - m + aboutDrift(m) > el.offsetHeight + 24) a = m; else b = m; }
   return a;
 }
 
