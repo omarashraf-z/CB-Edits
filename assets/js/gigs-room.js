@@ -149,6 +149,7 @@ class GigsRoom {
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.loading = false; if (this.near) this.load(); });
     section.addEventListener('click', e => this.onClick(e));
     onSwipe(section, way => this.step(way));
+    section.addEventListener('touchmove', e => { if (this.goingTo && !window.lenis?.isScrolling) this.goingTo = 0; }, { passive: true }); // you've taken over
     section.addEventListener('pointermove', e => { this.el.style.cursor = this.hitTest(e) ? 'pointer' : ''; }, { passive: true });
   }
 
@@ -561,12 +562,12 @@ class GigsRoom {
     const vh = steadyHeight(), r = this.el.getBoundingClientRect(), len = r.height - exitLength() - vh * 0.75, from = r.top + window.scrollY - vh * 0.25;
     const share = CONFIG.turnTo - CONFIG.turnFrom, now = performance.now();
     // swiping again while it still turns counts from where it's going
-    const at = now < this.goingTill ? this.goingTo : (((window.scrollY - from) / len - CONFIG.turnFrom) / share) * CONFIG.slots;
+    const at = this.goingTo && now < this.goingTill ? this.goingTo : (((window.scrollY - from) / len - CONFIG.turnFrom) / share) * CONFIG.slots;
     const to = way > 0 ? CONFIG.printSlots.find(k => k > at + 0.3) : CONFIG.printSlots.findLast(k => k < at - 0.3);
     if (to === undefined) return;
-    this.goingTo = to; this.goingTill = now + 1000;
+    this.goingTo = to; this.goingTill = now + 4000;
     const y = from + len * (CONFIG.turnFrom + (share * to) / CONFIG.slots);
-    if (window.lenis) window.lenis.scrollTo(y, { duration: 1, easing: smooth }); else window.scrollTo(0, y);
+    if (window.lenis) window.lenis.scrollTo(y, { duration: 1, easing: smooth, onComplete: () => { if (this.goingTo === to) this.goingTo = 0; } }); else window.scrollTo(0, y);
   }
 
   hitTest(e) {
