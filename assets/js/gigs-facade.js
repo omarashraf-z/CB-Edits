@@ -1,20 +1,23 @@
 /**
- * Gigs section: the building the camera flies into, a close-up of the main page's nearest buildings.
+ * Gigs section: the building the camera flies into, a real Cairo wall.
  *
- * A flat dark wall with a clean grid of small square windows, some of them lit, drawn on top of the
- * section's panel; and the big arched window in the middle, whose two panes swing open as the scroll zooms
- * in, onto the studio behind it (gigs-room.js). It redraws whenever work.js measures the panel (the
- * "maskupdate" event), and scales with it during the zoom.
+ * Brick between concrete beams and columns, the neighbours' windows (some of them lit), their AC units and a couple
+ * of cables, drawn on top of the section's panel; and the big arched window in the middle, whose two panes swing open
+ * as the scroll zooms in, onto the studio behind it (gigs-room.js). It redraws whenever work.js measures the panel
+ * (the "maskupdate" event), and scales with it during the zoom.
  *
  * Colours: the .s__facade rules in assets/css/city.css.
  */
 const CONFIG = {
-  cols: 30, minCell: 34, // small windows across the screen, and the least room for each (px)
-  window: 0.46,          // size of a window inside its cell
-  lit: 0.36,             // share of lit windows
+  // in units of the big window: 360 = its width
+  brick: [46, 18, 1.9],                       // width, height, joint
+  column: [372, 415, 26],                     // from the middle to the first column, from there to the next, width
+  floor: 290,                                 // height of a storey; the big window takes two
+  beam: 34,
+  pane: { w: 112, h: 138, y: 84 },            // a neighbour's window, and how far below its beam it starts
+  lit: 0.45,                                  // share of neighbours at home
   seed: 23,
   open: { from: 0.08, to: 0.5, angle: 1.75 }, // the panes: when they open (share of the zoom in) and how far (radians)
-  dusk: 0.3,             // how far the plain wall reaches down, per pixel of the section's top still below the screen's top
 };
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -46,7 +49,7 @@ class GigsFacade {
     this.g = document.createElementNS(NS, 'g');
     this.g.setAttribute('class', 's__facade');
     outer.after(this.g);
-    const names = ['dark', 'lit1', 'lit2', 'lit3', 'shutter', 'slat', 'stone', 'stoneLo', 'glassFrame', 'paneGlass', 'paneShine', 'paneBars', 'pane', 'key', 'keyLo', 'bracket', 'under', 'slab', 'edge', 'iron', 'rail'];
+    const names = ['brick1', 'brick2', 'brick3', 'beam', 'beamLo', 'cable', 'wallFrame', 'wallGlass', 'wallLit', 'curtain', 'wallBar', 'acLo', 'ac', 'acFan', 'acLine', 'shutter', 'slat', 'stone', 'stoneLo', 'glassFrame', 'paneGlass', 'paneShine', 'paneBars', 'pane', 'key', 'keyLo', 'bracket', 'under', 'slab', 'edge', 'iron', 'rail'];
     this.paths = {};
     for (const n of names) {
       const p = document.createElementNS(NS, 'path');
@@ -61,9 +64,7 @@ class GigsFacade {
     this.g.prepend(clip);
     for (const n of ['paneGlass', 'paneShine', 'paneBars', 'pane']) this.paths[n].setAttribute('clip-path', 'url(#gigs-arch)');
     this.scene = section.querySelector('.js-scene');
-    this.dusk = section.querySelector('.js-dusk');
     this.open = -1;
-    this.duskLevel = -1;
     section.addEventListener('maskupdate', e => this.draw(e.detail));
     // swing the casements open with the zoom (work.js sets --state on the scene)
     this.tick = this.tick.bind(this);
@@ -72,14 +73,6 @@ class GigsFacade {
 
   tick() {
     if (!this.visible) return;
-    // coming from About, the building rises out of the dark: the facade's top edge stays the
-    // building's own colour, fading to clear further down, and that dark band shrinks to
-    // nothing as the section's top reaches the top of the screen
-    if (this.dusk) {
-      const top = this.el.getBoundingClientRect().top;
-      const ramp = Math.round(Math.max(0, top) * CONFIG.dusk + window.innerHeight * 0.02);
-      if (ramp !== this.duskLevel) { this.duskLevel = ramp; this.dusk.style.setProperty('--ramp', ramp + 'px'); }
-    }
     const state = clamp(parseFloat(this.scene?.style.getPropertyValue('--state')) || 0, 0, 1);
     // --state follows the zoom with a steep ease-in; its 4th root is roughly how far in you are
     const t = smooth(clamp((Math.pow(state, 0.25) - CONFIG.open.from) / (CONFIG.open.to - CONFIG.open.from), 0, 1));
@@ -119,6 +112,76 @@ class GigsFacade {
       }
     }
     for (const n in d) this.paths[n].setAttribute('d', d[n]);
+  }
+
+  /** The wall itself; o = the big window's opening. */
+  wall(W, H, o, rise) {
+    const d = {}, add = (k, v) => { d[k] = (d[k] || '') + v; }, u = o.w / 360, cx = o.x + o.w / 2, C = CONFIG;
+    const roof = 17; // the edge on top (city.css)
+    const disc = (x, y, r) => `M${r1(x - r)} ${r1(y)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(r * 2)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-r * 2)} 0Z`;
+
+    // bricks, laid from the middle outwards; they stop at the opening (the stone frame hides the cut)
+    const [bw, bh, joint] = C.brick.map(v => v * u), half = o.w / 2;
+    for (let j = 0, y = roof; y < H; j++, y += bh) {
+      const low = Math.min(y + bh, o.y + rise) - o.y; // the opening's half width at the bottom of this course
+      const cut = y >= o.y + o.h || low <= 0 ? 0 : low >= rise ? half : half * Math.sqrt(1 - Math.pow(1 - low / rise, 2));
+      const n = Math.ceil(W / 2 / bw) + 1;
+      for (let i = -n; i < n; i++) {
+        let a = i * bw + (j % 2 ? bw / 2 : 0), b = a + bw - joint;
+        if (cut && b > -cut && a < cut) { if (a < -cut) b = -cut; else if (b > cut) a = cut; else continue; }
+        const tone = hash(i, j, 1);
+        add(tone < 0.4 ? 'brick1' : tone < 0.72 ? 'brick2' : 'brick3', rect(cx + a, y, b - a, bh - joint));
+      }
+    }
+
+    // the concrete frame: columns, and a beam for every floor. The big window is two floors high
+    const [c0, bay, cw] = C.column.map(v => v * u), fh = C.floor * u, bt = C.beam * u, y0 = o.y - 150 * u;
+    const beam = (x0, x1, y) => { add('beam', rect(x0, y, x1 - x0, bt)); add('beamLo', rect(x0, y + bt, x1 - x0, 4 * u)); };
+    const floors = []; // the top of every beam you can see, from the one above the window
+    for (let f = -Math.ceil(y0 / fh); y0 + f * fh < H; f++) floors.push([f, y0 + f * fh]);
+    const sides = [];
+    for (let c = c0; c < W / 2; c += bay) sides.push(c);
+    for (const [f, y] of floors) {
+      if (y < roof + 8) continue;
+      if (f !== 1) beam(0, W, y);
+      else if (c0 < W / 2) { beam(0, cx - c0, y); beam(cx + c0, W, y); }
+    }
+    for (const c of sides) for (const s of [-1, 1]) { const x = cx + s * c + (s < 0 ? -cw : 0); add('beam', rect(x, roof, cw, H - roof)); add('beamLo', rect(x + cw, roof, 3 * u, H - roof)); }
+
+    // the neighbours
+    const P = C.pane, pw = P.w * u, ph = P.h * u;
+    const pane = (mid, y, id, f) => {
+      const x = mid - pw / 2, e = 9 * u;
+      add('wallFrame', rect(x - e, y - e, pw + e * 2, ph + e * 2) + rect(x - e * 1.8, y + ph + e, pw + e * 3.6, e));
+      const home = hash(id, f, 11) < C.lit;
+      add(home ? 'wallLit' : 'wallGlass', rect(x, y, pw, ph));
+      if (home) add('curtain', `M${r1(x)} ${r1(y)}h${r1(pw * 0.32)}q${r1(-pw * 0.03)} ${r1(ph * 0.6)} ${r1(-pw * 0.16)} ${r1(ph)}h${r1(-pw * 0.16)}ZM${r1(x + pw)} ${r1(y)}h${r1(-pw * 0.32)}q${r1(pw * 0.03)} ${r1(ph * 0.6)} ${r1(pw * 0.16)} ${r1(ph)}h${r1(pw * 0.16)}Z`);
+      add('wallBar', rect(x + pw / 2 - 2.5 * u, y, 5 * u, ph) + rect(x, y + ph * 0.44, pw, 4 * u));
+    };
+    const ac = (x, y, drop) => {
+      const w = 104 * u, h = 66 * u, fx = x + 37 * u, fy = y + 35 * u;
+      add('acLo', rect(x + 8 * u, y + h, 5 * u, 15 * u) + rect(x + w - 13 * u, y + h, 5 * u, 15 * u) + rect(x - 4 * u, y + h, w + 8 * u, 5 * u));
+      add('ac', rect(x, y, w, h));
+      add('acFan', disc(fx, fy, 24 * u) + [0, 1, 2, 3].map(i => rect(x + 72 * u, y + (17 + i * 10) * u, 22 * u, 3 * u)).join(''));
+      add('acLine', disc(fx, fy, 17 * u) + disc(fx, fy, 10 * u) + disc(fx, fy, 3 * u));
+      add('cable', `M${r1(x + w - 4 * u)} ${r1(y + h)}V${r1(drop)}`);
+    };
+    for (const [f, y] of floors) {
+      const top = y + P.y * u;
+      if (top < roof + 20 * u) continue;
+      sides.forEach((c, n) => [-1, 1].forEach(s => {
+        const id = s * (n + 1), m = cx + s * (c + bay / 2 + 40 * u);
+        pane(m, top, id, f);
+        if ((f * 3 + id * 4 + 60) % 5 < 2) ac(s < 0 ? cx - c - cw - 124 * u : cx + c + cw + 20 * u, top + (f % 2 ? 58 : 10) * u, y + fh);
+      }));
+      if (f < 0 || f > 1) { // above and below the big window
+        pane(cx - 168 * u, top, 20, f); pane(cx + 168 * u, top, 21, f);
+        ac(cx - 52 * u, top + 34 * u, y + fh);
+      }
+    }
+    // cables, from the houses across the street to the beam above the window (phones have no room for them)
+    if (sides.length) add('cable', `M0 ${r1(y0 + 96 * u)}Q${r1(cx * 0.62)} ${r1(y0 + 140 * u)} ${r1(cx - o.w * 0.52)} ${r1(y0 + bt)}M${r1(W)} ${r1(y0 + 66 * u)}Q${r1(cx * 1.4)} ${r1(y0 + 136 * u)} ${r1(cx + o.w * 0.56)} ${r1(y0 + bt)}`);
+    return d;
   }
 
   /**
@@ -170,21 +233,7 @@ class GigsFacade {
   draw(m) {
     const { width: W, height: H, outer: o, inset: t } = m;
     if (!W || !H) return;
-    const d = { dark: '', lit1: '', lit2: '', lit3: '' };
-    // the grid is centred on the big window, so the squares line up on both sides of it
-    const cell = Math.max(CONFIG.minCell, W / CONFIG.cols), win = cell * CONFIG.window;
-    const cx = o.x + o.w / 2, cy = o.y + o.h / 2, gap = cell * 0.55;
-    const nx = Math.ceil(W / 2 / cell) + 1, ny = Math.ceil(H / 2 / cell) + 1;
-    for (let j = -ny; j < ny; j++) {
-      for (let i = -nx; i < nx; i++) {
-        const x = cx + (i + 0.5) * cell - win / 2, y = cy + (j + 0.5) * cell - win / 2;
-        if (y < 26) continue; // the roof's edge
-        // room for the shutters, the keystone and the balcony
-        if (x + win > o.x - o.w * 0.34 - gap && x < o.x + o.w * 1.34 + gap && y + win > o.y - o.h * 0.15 - gap && y < o.y + o.h * 1.2 + gap) continue;
-        const floor = hash(j, 7, 3), lit = CONFIG.lit * (floor < 0.15 ? 1.7 : floor > 0.85 ? 0.4 : 1), tone = hash(i, j, 2);
-        d[hash(i, j, 1) < lit ? (tone < 0.5 ? 'lit1' : tone < 0.8 ? 'lit2' : 'lit3') : 'dark'] += rect(x, y, win, win);
-      }
-    }
+    const d = this.wall(W, H, o, m.rise);
     Object.assign(d, this.window(o, m.rise, t));
     for (const k in d) this.paths[k].setAttribute('d', d[k]);
     this.arch.setAttribute('d', opening(o.x + t - 1, o.y + t - 1, o.w - t * 2 + 2, o.h - t + 1, m.rise));
