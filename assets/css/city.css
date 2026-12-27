@@ -110,18 +110,27 @@
 
 .s-about.astro-am7g2yfn:after{display:none}
 
-/* About: the big window */
-.ab-win{position:relative;border:9px solid var(--frame);background:var(--pane);box-shadow:var(--glow);transition:background-color var(--theme-time),border-color var(--theme-time),box-shadow var(--theme-time)}
-.ab-win:after{content:"";position:absolute;left:-18px;right:-18px;top:calc(100% + 9px);height:10px;background:var(--sill);transition:background-color var(--theme-time)}
-.ab-bar{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 2.25rem;border-bottom:9px solid var(--frame);transition:border-color var(--theme-time)}
-.ab-bar .label:last-child{opacity:.5}
-.ab-body{padding:3.5rem 2.25rem 2.25rem}
-.ab-body p{margin:0}
-.ab-lead{font-size:3.6rem;font-weight:700;letter-spacing:-.045em;line-height:1;text-wrap:balance}
-.ab-cols{display:grid;grid-template-columns:2fr 3fr;gap:2.5rem;margin-top:3rem;font-size:1.0625rem;line-height:1.6}
-.ab-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:2.5rem;margin-top:3.25rem;padding-top:1.25rem;border-top:1px solid currentColor}
-.ab-foot p{max-width:27rem;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.35}
-.ab-wm{flex:none;width:7.5rem;height:auto}
+
+/* About: three cloth banners tied across the street, like the ones all over Cairo (banners.js draws cloth and ropes) */
+.ab-win{--cloth:#f8f5ee;--fold:#dfd9cd;--hem:#cfc8ba;--rope:#1c1b1a;--shade:rgba(40,34,26,.16);position:relative;padding-top:2.6rem;color:#0a0a0a}
+[data-theme=night] .ab-win{--cloth:#ece6da;--fold:#cdc5b6;--hem:#b9b0a0;--rope:#8a837a;--shade:rgba(0,0,0,.4)}
+.ban{--w:66rem;position:relative;z-index:0;left:50%;width:min(var(--w),74vw);margin-left:calc(min(var(--w),74vw)/-2);transform-origin:50% -40px;animation:sway 7s ease-in-out infinite alternate}
+.ban p{margin:0;text-wrap:pretty}
+.ban--text{--w:74rem;margin-top:2.5rem;animation-duration:8.5s;animation-delay:-3s}.ban--last{--w:60rem;margin-top:2.4rem;animation-duration:6.2s;animation-delay:-5s}
+.ban--last{--cloth:#ff5411;--fold:#e54606;--hem:#c93c02}[data-theme=night] .ban--last{--cloth:#fb5310;--fold:#d94205;--hem:#b93702}
+.is-out-of-view .ban{animation-play-state:paused}
+@keyframes sway{from{transform:rotate(-.55deg) translateY(-2px)}to{transform:rotate(.45deg) translateY(4px)}}
+.ban-cloth{position:absolute;left:0;top:0;z-index:-1;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ban-cloth .c{fill:var(--cloth)}.ban-cloth .f{fill:var(--fold);opacity:.55}.ban-cloth .h{fill:none;stroke:var(--hem);stroke-width:1.5;stroke-dasharray:7 5}.ban-cloth .r{fill:none;stroke:var(--rope);stroke-width:2.4}.ban-cloth .k{fill:var(--rope)}.ban-cloth .s{fill:var(--shade)}
+.ban-cloth :is(.c,.f){transition:fill var(--theme-time)}.ban-cloth :is(.r,.h){transition:stroke var(--theme-time)}
+.ban--head{padding:2.3rem 2rem 2.1rem;text-align:center}
+.ban--head .label{margin-bottom:.9rem;opacity:.55}
+.ab-lead{font-size:min(7.3rem,9.4vw);text-wrap:balance}
+.ban--text{display:grid;grid-template-columns:2fr 3fr;gap:3.4rem;padding:2.3rem 3.8rem 2.1rem;font:400 1.56rem/1.2 var(--hand);letter-spacing:.002em}
+.ban--text em{color:#d63f00;font-style:normal;white-space:normal}
+.ban--last{display:flex;align-items:center;justify-content:space-between;gap:2.4rem;padding:1.6rem 3.2rem 1.35rem}
+.ban--last p{font-size:1.6rem;font-weight:800;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+.ab-cb{flex:none;width:4rem;height:4rem}
 
 /* Who We Are: a Downtown Cairo corner house, drawn by tools/building.py in the city's flat colours. Its windows are
    open and the rooms sit behind them (building.css says where). The lights come on as you reach a room (about.js) */
@@ -152,21 +161,11 @@
 .bw:nth-child(3n+2) .rm{transition-delay:.35s}.bw:nth-child(3n) .rm{transition-delay:.55s}
 @media (max-width:1080px){
   .s-about.astro-am7g2yfn{--width:38rem}
-  .ab-lead{font-size:3rem}
 }
 @media (max-width:767px){
   .bd-face--wide{display:none}.bd-face--tall{display:block}
   .bd{width:94vw;margin:16vh 0 0 -6vw}.bw-name{font-size:.8rem}.bw--producers .bw-name{font-size:.86rem}
   .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 80px}
-  .ab-win{border-width:7px}
-  .ab-win:after{left:-13px;right:-13px;top:calc(100% + 7px);height:7px}
-  .ab-bar{height:42px;padding:0 1rem;border-bottom-width:7px}
-  .ab-bar .label{font-size:9px;letter-spacing:.12em}
-  .ab-body{padding:1.75rem 1rem 1.1rem}
-  .ab-lead{font-size:2.05rem}
-  .ab-cols{grid-template-columns:1fr;gap:1.1rem;margin-top:1.6rem;font-size:.95rem}
-  .ab-foot{flex-direction:column;align-items:flex-start;gap:1.25rem;margin-top:1.75rem}
-  .ab-foot p{font-size:1.05rem}
 }
 @media (prefers-reduced-motion:reduce){.rm{transition-duration:.01s;transition-delay:0s}}
 
@@ -291,20 +290,15 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
    Body: Regular and Medium only. Labels: Space Mono, capitals, +12%. One marker note, in Gochi Hand.
    Asphalt carries the weight, Dust the information, Street Orange interrupts. */
 .ab-lead,.ct-head h2,.hit-form h3,project-detail.project-detail .project-detail__title.project-detail__title{font-weight:900;letter-spacing:-.055em;line-height:.9}
-.ab-lead{font-size:5.6rem}
-.ab-foot p{font-weight:500;letter-spacing:-.01em}
 .btn{font-weight:500}
 .btn-solid,.hd .hd-cta{background:var(--orange);color:#0a0a0a;font-weight:800;letter-spacing:-.01em}
 .ct-head h2 em{color:var(--orange);font-style:normal}
-.note{display:block;margin-top:.9rem;font:400 1.55rem/1.05 var(--hand);letter-spacing:0;transform:rotate(-3deg);transform-origin:0 50%}
 /* the logo: the CITY/Boys lockup signs the page, and only from 180px up; smaller than 120px it hands over to the CB */
 .hd-wm{display:none}.hd-cb{display:block;width:40px;height:40px}
 .cx-wm{width:max(260px,calc(520*var(--u)))}
-.ab-cb{flex:none;width:3.4rem;height:3.4rem}
 /* a little film grain over everything (4 to 8%) */
 body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opacity:.1;background:url(../images/grain.png) 0 0/180px}
-@media (max-width:1080px){.ab-lead{font-size:4.6rem}}
-@media (max-width:767px){.ab-lead{font-size:3.1rem}.note{font-size:1.4rem}.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
+@media (max-width:767px){.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
 
 /* the name under the gig in front of you (gigs-room.js) */
 .gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;pointer-events:none;will-change:transform,opacity}
@@ -323,3 +317,14 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
   /* an opened gig: its photos fill the two columns, the same gap both ways */
   project-detail.project-detail .project-detail__grid-image{width:100%;max-width:min(13rem,23vh)}
 }
+
+/* the banners on tablets and phones */
+@media (max-width:1080px){.ban{width:min(var(--w),86vw);margin-left:calc(min(var(--w),86vw)/-2)}.ban--text{--w:80vw}.ban--last{--w:74vw}}
+@media (max-width:767px){
+  .ab-win{padding-top:1.6rem}
+  .ban{width:92vw;margin-left:-46vw}.ban--text{width:88vw;margin:2.3rem 0 0 -44vw}.ban--last{width:84vw;margin:2.2rem 0 0 -42vw}
+  .ban--head{padding:2.3rem 1rem 2rem}.ban--head .label{margin-bottom:.8rem}.ab-lead{font-size:14.2vw}
+  .ban--text{grid-template-columns:1fr;gap:1.1rem;padding:1.9rem 1.5rem 1.8rem;font-size:1.32rem;line-height:1.18}
+  .ban--last{gap:1rem;padding:1.35rem 1.4rem 1.3rem}.ban--last p{font-size:1.12rem}.ab-cb{width:2.9rem;height:2.9rem}
+}
+@media (prefers-reduced-motion:reduce){.ban{animation:none}}
