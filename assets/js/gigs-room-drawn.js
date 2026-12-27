@@ -17,11 +17,11 @@
  * is -z. Colours come from the site's variables, so the room follows the contrast toggle.
  */
 
-import { exitLength } from './scroll.js?v=ec27c05e';
+import { exitLength } from './scroll.js?v=de94a1ee';
 const CONFIG = {
   room: { radius: 4.6, height: 3.4, wainscot: 0.95 },
   slots: 12,               // slices of the wall
-  printSlots: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11], // which slices hold the prints, in order
+  printSlots: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // which slices hold the prints, in order
   eye: 1.5,                // camera height
   start: 4.25,             // camera distance from the centre at the window
   pitch: -0.04,            // look slightly down

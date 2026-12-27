@@ -340,6 +340,7 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
 .gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;pointer-events:none;will-change:transform,opacity}
 .gig-cap strong{font-size:clamp(22px,2.3vw,36px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:none}
 .gig-cap .label{opacity:.85}
+.gig-cap.is-label{padding:11px 16px 12px;background:var(--bg);color:var(--ink);text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.28)} /* in front of the bright window */
 /* the arrows beside it, to the next gig and back: one thin light line */
 .gig-go{position:absolute;z-index:3;display:grid;place-items:center;padding:0;border:0;background:none;color:#f2eee6;cursor:pointer;opacity:0;visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s}
 .gig-go:focus-visible{opacity:1!important}

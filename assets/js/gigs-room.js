@@ -16,14 +16,15 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=ec27c05e';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=ec27c05e';
-import { g as gsap } from './gsap.js?v=ec27c05e';
+import { isNight } from './theme.js?v=de94a1ee';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=de94a1ee';
+import { g as gsap } from './gsap.js?v=de94a1ee';
 
 const CONFIG = {
   radius: 4.6,
   slots: 12,                                    // slices of the wall
-  printSlots: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11], // which slices hold the gigs, in order
+  printSlots: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // which slices hold the gigs, in order
+  hung: { slot: 6, out: 0.4, height: 1.22, up: 3.6 }, // this one hangs on two wires in front of the big window: how far from the glass (metres), its size, and where the wires end
   eye: 1.5, start: 4.25, pitch: -0.04,          // the camera, the same as in the renders
   walk: { steps: 14, tan: [0.845, 0.655] },     // WALK_N and WALK_TAN in room.py
   room: { lat: [-42, 42] },
@@ -59,7 +60,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=ec27c05e', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=de94a1ee', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -114,6 +115,9 @@ const QUAD_VS = `#version 300 es
 in vec2 uv; uniform vec3 a, b, c; uniform mat4 view; uniform vec4 lens; uniform float mid; out vec2 v;
 void main() { v = uv; vec4 q = view * vec4(a + b * uv.x + c * uv.y, 1.); gl_Position = vec4(q.x * lens.x, q.y * lens.y + mid * q.z, q.z * lens.z + lens.w, q.z); }`;
 // a framed photo: soft shadow on the wall, black frame, white mount, photo; its edges are smoothed here
+const WIRE_FS = `#version 300 es
+precision highp float; uniform float alpha; in vec2 v; out vec4 color;
+void main() { float a = alpha * smoothstep(0., .4, v.x) * smoothstep(1., .6, v.x); color = vec4(vec3(.05) * a, a); }`;
 const PRINT_FS = `#version 300 es
 precision highp float; uniform sampler2D map; uniform vec2 size; uniform float lit, ready, shadow, frame, mount, base; in vec2 v; out vec4 color;${SHADE}
 float box(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
@@ -147,7 +151,10 @@ class GigsRoom {
       try { const d = JSON.parse(works[i].dataset.project); pr.src = d.src; pr.caption = d.caption; } catch (e) { /* no project data */ }
       pr.normal = [-Math.sin(a), 0, Math.cos(a)];
       pr.right = [Math.cos(a), 0, Math.sin(a)];
-      pr.wall = [Math.sin(a) * (CONFIG.radius - 0.12), CONFIG.print.y, -Math.cos(a) * (CONFIG.radius - 0.12)];
+      pr.hung = k === CONFIG.hung.slot;
+      const r = CONFIG.radius - 0.12 - (pr.hung ? CONFIG.hung.out : 0);
+      pr.wall = [Math.sin(a) * r, CONFIG.print.y, -Math.cos(a) * r];
+      if (pr.hung) pr.less = CONFIG.hung.out; // it has less far to come towards you
       return pr;
     }).filter(pr => pr.work);
 
@@ -191,6 +198,7 @@ class GigsRoom {
     this.turnProg = program(SCREEN_VS, TURN_FS);
     this.walkProg = program(SCREEN_VS, WALK_FS);
     this.printProg = program(QUAD_VS, PRINT_FS);
+    this.wireProg = program(QUAD_VS, WIRE_FS);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
@@ -339,7 +347,7 @@ class GigsRoom {
       pr.map.done.then(pic => {
         if (!pic) return;
         const aspect = pic.w / pic.h;
-        pr.h = CONFIG.print.height; pr.w = pr.h * aspect;
+        pr.h = pr.hung ? CONFIG.hung.height : CONFIG.print.height; pr.w = pr.h * aspect;
         if (pr.w > CONFIG.print.maxWidth) { pr.w = CONFIG.print.maxWidth; pr.h = pr.w / aspect; }
         this.dirty = true;
       });
@@ -621,7 +629,7 @@ class GigsRoom {
     for (const pr of this.prints) {
       pr.focus = smooth(clamp(1 - Math.abs(wrap(c.yaw - pr.angle)) / (SLOT * 0.75), 0, 1)) * inside;
       pr.ready = !pr.map?.tex ? 0 : this.reduced.matches ? 1 : clamp((now - pr.map.born) / 500, 0, 1);
-      pr.center = pr.wall.map((v, i) => v + pr.normal[i] * pr.focus * fwd);
+      pr.center = pr.wall.map((v, i) => v + pr.normal[i] * pr.focus * (fwd - (pr.less || 0)));
       pr.center[1] += (CONFIG.print.focusY - CONFIG.print.y) * pr.focus; // and down a little, to eye level
       const v = this.toView(pr.center);
       pr.depth = v[2];
@@ -645,7 +653,7 @@ class GigsRoom {
     let best = null;
     for (const pr of list) {
       this.bind(0, pr.map?.tex || null, u.map);
-      quad(pr, pr.wall, 0.62 - 0.25 * pr.focus);
+      if (pr.hung) this.wires(pr); else quad(pr, pr.wall, 0.62 - 0.25 * pr.focus);
       quad(pr, pr.center, 0);
       if (pr.focus > 0.55 && (!best || pr.focus > best.focus)) best = pr;
     }
@@ -659,6 +667,21 @@ class GigsRoom {
     this.caption(best, poly);
   }
 
+  /** The two wires the frame at the window hangs on. */
+  wires(pr) {
+    if (!pr.map?.tex) return;
+    const { gl, cameraNow: c } = this, { p, u } = this.wireProg, w = pr.w + 0.146, top = pr.center[1] + (pr.h + 0.146) / 2 - 0.01, thick = 0.014;
+    gl.useProgram(p);
+    gl.uniformMatrix4fv(u.view, false, this.view); gl.uniform4fv(u.lens, c.lens); gl.uniform1f(u.mid, c.mid); gl.uniform1f(u.alpha, 0.85 * pr.ready);
+    for (const side of [-1, 1]) {
+      const x = side * w * 0.36 - thick / 2;
+      gl.uniform3f(u.a, pr.center[0] + pr.right[0] * x, top, pr.center[2] + pr.right[2] * x);
+      gl.uniform3f(u.b, pr.right[0] * thick, 0, pr.right[2] * thick); gl.uniform3f(u.c, 0, CONFIG.hung.up - top, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.useProgram(this.printProg.p);
+  }
+
   /** Number, name and a hint under the gig in front of you. */
   caption(pr, b) {
     const { cap } = this, a = pr ? clamp((pr.focus - 0.5) / 0.25, 0, 1) * clamp((this.state - 0.85) / 0.15, 0, 1) : 0;
@@ -667,7 +690,7 @@ class GigsRoom {
     this.pair?.forEach((b, i) => { if (b.shown !== shown[i]) { b.shown = shown[i]; b.style.opacity = shown[i]; } });
     if (a !== this.capAlpha) { cap.style.opacity = a; cap.style.visibility = a ? '' : 'hidden'; this.capAlpha = a; }
     if (!a) return;
-    if (this.capOf !== pr) { this.capOf = pr; cap.children[0].textContent = `${pad2(this.prints.indexOf(pr) + 1)} / ${pad2(this.prints.length)}`; cap.children[1].textContent = pr.caption || ''; }
+    if (this.capOf !== pr) { this.capOf = pr; cap.children[0].textContent = `${pad2(this.prints.indexOf(pr) + 1)} / ${pad2(this.prints.length)}`; cap.children[1].textContent = pr.caption || ''; cap.classList.toggle('is-label', !!pr.hung); }
     cap.style.transform = `translate(-50%,0) translate(${((b[2][0] + b[3][0]) / 2).toFixed(1)}px,${(Math.max(b[2][1], b[3][1]) + 16).toFixed(1)}px)`;
   }
 
@@ -695,7 +718,7 @@ class GigsRoom {
     const way = (m.yaw - start) / SLOT;
     if (k === at && Math.abs(m.v) > 0.45) k += Math.sign(m.v); // a flick always takes you to the next one
     else if (k === at && Math.abs(way) > 0.2) k += Math.sign(way); // and so does a short push
-    if (!CONFIG.printSlots.includes(k) && k > 0 && k < last) k += (Math.sign(m.v) || Math.sign(m.yaw - start) || 1); // not to the big window: there's no gig
+    if (!CONFIG.printSlots.includes(k) && k > 0 && k < last) k += (Math.sign(m.v) || Math.sign(m.yaw - start) || 1); // only where there is a gig
     m.to = clamp(k, 0, last) * SLOT;
   }
   /** To the next gig, or the one before; nothing before the first or after the last. */
@@ -840,5 +863,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=ec27c05e');
+  else import('./gigs-room-drawn.js?v=de94a1ee');
 }
