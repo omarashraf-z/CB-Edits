@@ -127,7 +127,8 @@
 .ban--head .label{margin-bottom:.9rem;opacity:.55}
 .ab-lead{font-size:min(7.3rem,9.4vw);text-wrap:balance}
 .ban--text{display:grid;grid-template-columns:2fr 3fr;gap:3.4rem;padding:2.3rem 3.8rem 2.1rem;font:800 1.36rem/1.24 var(--display);letter-spacing:-.03em}
-.ban--text em{color:#d63f00;font-style:normal;white-space:normal}
+.ban--text p:first-child{text-wrap:balance}
+.ban--text em{display:block;margin-top:.45rem;color:#d63f00;font:400 1.32em/1.02 var(--hand);letter-spacing:0;transform:rotate(-2deg);transform-origin:0 50%}
 .ban--last{display:flex;align-items:center;justify-content:space-between;gap:2.4rem;padding:1.6rem 3.2rem 1.35rem}
 .ban--last p{font-size:1.6rem;font-weight:800;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
 .ab-cb{flex:none;width:4rem;height:4rem}
