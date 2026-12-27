@@ -11,9 +11,9 @@ import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyli
 import { isNight } from './theme.js';
 
 const CONFIG = {
-  zoom: [0.1, 0.24, 0.5, 1.1, 1.9], // extra size of each layer once you've flown in, far → near
-  sink: [0, 0.01, 0.03, 0.1, 0.2],  // …and how far it drops (share of the screen)
-  haze: 0.8,                        // how much the skyline melts into the sky behind About
+  zoom: [0.05, 0.09, 0.15, 0.24, 0.36], // extra size of each layer once you've flown in, far → near
+  sink: [0, 0.005, 0.015, 0.035, 0.07], // …and how far it drops (share of the screen)
+  drift: [0, 0.008, 0.02, 0.04, 0.065], // how far it comes up again while you go down the street
 };
 
 const root = document.documentElement;
@@ -62,6 +62,7 @@ class City {
     this.canvas = el.querySelector('canvas');
     this.ctx = this.canvas.getContext('2d');
     this.p = 0;
+    this.down = 0; // how far down the street you are: 0 = at the banners, 1 = at the Gigs building
     this.night = isNight() ? 1 : 0;
     this.moon = this.night;
     this.rise = rise && !reduced.matches ? 0 : 1; // the buildings come up when the page opens
@@ -82,9 +83,10 @@ class City {
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
   }
 
-  fly(p) {
-    if (p === this.p) return;
-    this.p = p;
+  fly(p, down) {
+    if (reduced.matches) down = 0;
+    if (p === this.p && down === this.down) return;
+    this.p = p; this.down = down;
     this.draw();
   }
 
@@ -143,7 +145,7 @@ class City {
       set.layers.forEach(({ c, h }, i) => {
         const s = 1 + CONFIG.zoom[i] * e, up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H
           + Math.pow(1 - clamp((this.up - (4 - i) * 0.06) / 0.76, 0, 1), 2.2) * h;
-        const top = oy + (H + drop - h - oy) * s + CONFIG.sink[i] * e * H + up;
+        const top = oy + (H + drop - h - oy) * s + (CONFIG.sink[i] * e - CONFIG.drift[i] * this.down) * H + up;
         if (top < H) ctx.drawImage(c, ox - (W / 2) * s, top, W * s, h * s);
       });
     }
@@ -155,9 +157,6 @@ class City {
       for (const [x, y, z] of BIRDS) { ctx.beginPath(); ctx.moveTo(x - 6 * z, y + 2 * z); ctx.quadraticCurveTo(x, y + 2 * z - 6, x, y + 2 * z); ctx.quadraticCurveTo(x, y + 2 * z - 6, x + 6 * z, y + 2 * z); ctx.stroke(); }
       ctx.restore();
     }
-    // the far city melts into the sky as you fly in
-    const haze = CONFIG.haze * clamp((this.p - 0.25) / 0.75, 0, 1);
-    if (haze > 0) { const m = (a, c) => Math.round(a + (c - a) * night); ctx.globalAlpha = haze; ctx.fillStyle = `rgb(${m(242, 10)},${m(238, 10)},${m(230, 10)})`; ctx.fillRect(0, 0, W, H); }
     ctx.globalAlpha = 1;
   }
 }
@@ -171,14 +170,15 @@ const gigs = document.querySelector('#work');
 const about = document.querySelector('#about');
 
 function frame() {
-  const p = clamp(window.scrollY / hero.offsetHeight, 0, 1.4), vh = window.innerHeight;
-  // behind About and Who We Are the sky only shows above the buildings, near the top
-  first.show(window.scrollY < hero.offsetHeight + vh * 2.2);
-  first.fly(p);
-  hero.style.setProperty('--p', Math.min(p, 1).toFixed(3));
+  const p = clamp(window.scrollY / hero.offsetHeight, 0, 1), vh = window.innerHeight;
+  hero.style.setProperty('--p', p.toFixed(3));
   hero.classList.toggle('is-past', p > 0.7);
   // sections more than a screen away take no graphics memory
   const g = gigs.getBoundingClientRect(), b = about.getBoundingClientRect();
+  // the city stays at the end of the street, behind the banners and Who We Are, until Gigs covers it
+  const street = window.scrollY + g.top - hero.offsetHeight;
+  first.show(g.top > -vh * 0.4);
+  first.fly(p, clamp((window.scrollY - hero.offsetHeight) / street, 0, 1));
   gigs.classList.toggle('is-far', g.top > vh * 2.2);
   about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
   // the last page: its skyline rises in front of the Gigs building and the sky covers the wall

@@ -2,9 +2,9 @@
  * The street on both sides of About and Who We Are: the same buildings as the main page's skyline
  * (flat greys, small square lit windows, water tanks, dishes, antennas, minarets), but now you're between them.
  *
- * It's a real street in perspective: two rows of buildings run from the edges of the screen to the
- * edges of the card, and scrolling lowers the camera down the street, so near buildings move faster
- * than far ones. Near is dark, far is pale, as in the skyline. It ends behind the roof of the Gigs building.
+ * It's a real street in perspective: a row of dark buildings on each side, and scrolling lowers the camera
+ * down the street, so near buildings move faster than far ones. Between them you see the city (main-page.js).
+ * It ends behind the roof of the Gigs building.
  */
 import { DAY, NIGHT } from './cairo-skyline.js';
 import { isNight } from './theme.js';
@@ -14,6 +14,7 @@ const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
   rise: 1.15,         // how far below the buildings start before they rise (screens)
   focal: 950,         // bigger = longer street
+  ends: 0.5,          // where the rows stop (0 = screen edge, 1 = card edge); past them you see the city. Phones: at the card
   cell: 21, win: 9,   // window spacing and size on the nearest building
   // each building, near → far: where it starts along the street (0 = screen edge, 1 = card edge),
   // its roof (screens below the camera at the start; smaller = taller), its tone (index in the
@@ -21,16 +22,10 @@ const CONFIG = {
   left: [
     { at: 0, roof: 0.5, tone: 4, top: ['tank', 'dish'] },
     { at: 0.27, roof: 0.2, tone: 3, top: ['antenna', 'tank'] },
-    { at: 0.5, roof: 0.42, tone: 2, top: ['minaret', 'dish'] },
-    { at: 0.68, roof: -0.02, tone: 1, top: ['tank', 'antenna'] },
-    { at: 0.85, roof: 0.3, tone: 0, top: ['antenna'] },
   ],
   right: [
     { at: 0, roof: 0.36, tone: 4, top: ['antenna', 'tank'] },
     { at: 0.3, roof: 0.58, tone: 3, top: ['dish', 'minaret'] },
-    { at: 0.52, roof: 0.1, tone: 2, top: ['tank', 'dish'] },
-    { at: 0.7, roof: 0.36, tone: 1, top: ['minaret'] },
-    { at: 0.86, roof: 0.02, tone: 0, top: ['tank'] },
   ],
 };
 
@@ -125,15 +120,10 @@ class Street {
     const zFar = 1 / kFar;
     const v = { cam, up, half, kFar, zFar, H, W };
 
-    // the building across the end of the street: seen above and below the cards
-    this.front(tone(1), 90, v, half - (this.cardW / 2) - 2, half + this.cardW / 2 + 2, 0.62 * H + up * 1.6, kFar);
-
-    const compact = W < 768;
     [CONFIG.left, CONFIG.right].forEach((row, side) => {
-      const list = compact ? [row[0], row[1], row[3]].map((b, i) => ({ ...b, at: [0, 0.42, 0.74][i] })) : row;
-      for (let i = list.length - 1; i >= 0; i--) {
-        const b = list[i];
-        const next = list[i + 1]?.at ?? 1;
+      for (let i = row.length - 1; i >= 0; i--) {
+        const b = row[i];
+        const next = row[i + 1]?.at ?? (W < 768 ? 1 : CONFIG.ends);
         this.building(tone(b.tone), side, i, b, this.depth(b.at, v), this.depth(next, v), v);
       }
     });
