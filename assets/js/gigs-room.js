@@ -11,7 +11,7 @@
  *
  * Files in assets/images/room/, for day and night (it follows the switch in the header):
  *   day-room-2k.webp, -4k.webp   the whole room         day-s0..7.webp    its sharp slices, 45 degrees each
- *   day-w00..13.webp             the walk in            w00..13.png       distances for the walk (day and night)
+ *   day-w00..13.webp             the walk in            w00..13.webp      distances for the walk (day and night)
  * On a device without WebGL 2 the old drawn room (gigs-room-drawn.js) takes over.
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
@@ -216,7 +216,10 @@ class GigsRoom {
   load() {
     if (this.loading) return;
     this.loading = true;
-    this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}w${pad2(i)}.png`));
+    this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}w${pad2(i)}.webp`));
+    // worked out in quiet moments, so the walk never waits for them
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 60));
+    this.depths.forEach(pic => pic.done.then(ok => ok && idle(() => { pic.data ||= this.distances(pic.img); })));
     this.loadSet(isNight() ? 'night' : 'day');
     for (const pr of this.prints) {
       if (!pr.src) continue;

@@ -560,7 +560,7 @@ if __name__ == '__main__':
                 if os.path.exists(f'{out}/{n}.png'): continue
                 t.longitude_min, t.longitude_max = math.radians(-180 + n * 45 - pad), math.radians(-135 + n * 45 + pad); S.render.filepath = f'{out}/{n}.png'; bpy.ops.render.render(write_still=True); print('slice', n, flush=True)
         else:
-            cam.lens_unit = 'FOV'; cam.sensor_fit = 'HORIZONTAL'; cam.angle = 2 * math.atan(WALK_TAN[0]); S.render.resolution_x, S.render.resolution_y = (WALK_W, round(WALK_W * WALK_TAN[1] / WALK_TAN[0])) if mode == 'walk' else (560, round(560 * WALK_TAN[1] / WALK_TAN[0]))
+            cam.lens_unit = 'FOV'; cam.sensor_fit = 'HORIZONTAL'; cam.angle = 2 * math.atan(WALK_TAN[0]); S.render.resolution_x, S.render.resolution_y = (WALK_W, round(WALK_W * WALK_TAN[1] / WALK_TAN[0])) if mode == 'walk' else (1120, round(1120 * WALK_TAN[1] / WALK_TAN[0]))
             if mode == 'walkdepth': as_distance()
             for n in only or range(WALK_N):
                 f = f'{out}/{n:02d}' + ('.exr' if mode == 'walkdepth' else '.png')

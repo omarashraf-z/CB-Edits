@@ -15,8 +15,8 @@ if what == 'depth':
     for f in names(a[0], '.exr'):
         im = bpy.data.images.load(os.path.abspath(f'{a[0]}/{f}')); im.colorspace_settings.name = 'Non-Color'; w, h = im.size
         d = np.empty(w * h * im.channels, np.float32); im.pixels.foreach_get(d); d = d.reshape(h, w, im.channels)[::-1, :, 0]
-        d = np.clip(d / 12.75, 0, .9999) * 255; hi = np.floor(d); lo = np.floor((d - hi) * 255)
-        Image.fromarray(np.dstack([hi, lo, hi * 0]).astype(np.uint8)).save(OUT + f'w{f[:2]}.png', optimize=True)
+        d = np.clip(d / 12.75, 0, .9999) * 255; hi = np.floor(d); lo = np.round((d - hi) * 16) * 15.9375  # to 3 mm, which keeps the files small
+        Image.fromarray(np.dstack([hi, lo, hi * 0]).astype(np.uint8)).save(OUT + f'w{f[:2]}.webp', lossless=True, quality=90, method=5)
 elif a[0] == 'room':
     im = Image.open(a[1]).convert('RGB')
     for name, w, q in (('4k', 4096, 84), ('2k', 2048, 72)): im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(OUT + f'{what}-room-{name}.webp', quality=q, method=6)
