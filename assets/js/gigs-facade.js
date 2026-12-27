@@ -8,6 +8,8 @@
  *
  * Colours: the .s__facade rules in assets/css/city.css.
  */
+import { g as gsap } from './gsap.js';
+
 const CONFIG = {
   // in units of the big window: 360 = its width
   brick: [46, 18, 1.9],                       // width, height, joint
@@ -17,9 +19,17 @@ const CONFIG = {
   pane: { w: 112, h: 138, y: 84 },            // a neighbour's window, and how far below its beam it starts
   lit: 0.45,                                  // share of neighbours at home
   seed: 23,
-  open: { from: 0.08, to: 0.5, angle: 1.75 }, // the panes: when they open (share of the zoom in) and how far (radians)
+  open: { from: 0.1, to: 0.58, angle: 1.75 }, // the panes: when they open (share of the zoom in) and how far (radians)
 };
 
+// drawn from back to front: the wall; the big window's frame; its two panes, which move; and what stands in front of
+// them. Each on its own sheet, so opening the window doesn't redraw all the bricks
+const SHEETS = {
+  wall: ['brick1', 'brick2', 'brick3', 'beam', 'beamLo', 'cable', 'wallFrame', 'wallGlass', 'wallLit', 'curtain', 'wallBar', 'acLo', 'ac', 'acFan', 'acLine'],
+  frame: ['shutter', 'slat', 'stone', 'stoneLo', 'glassFrame'],
+  panes: ['paneGlass', 'paneShine', 'paneBars', 'pane'],
+  front: ['key', 'keyLo', 'bracket', 'under', 'slab', 'edge', 'iron', 'rail'],
+};
 const NS = 'http://www.w3.org/2000/svg';
 const r1 = v => Math.round(v * 10) / 10;
 
@@ -46,38 +56,32 @@ class GigsFacade {
     // on top of the panel's outer layer (the wall); the inner layer, which moves a little
     // with the scroll, shows inside the opening as the window's deep frame
     const outer = this.svg.querySelector('.js-mask-path-outer');
-    this.g = document.createElementNS(NS, 'g');
-    this.g.setAttribute('class', 's__facade');
+    const make = (tag, cls, into) => { const e = document.createElementNS(NS, tag); if (cls) e.setAttribute('class', cls); into?.append(e); return e; };
+    this.g = make('g', 's__facade');
     outer.after(this.g);
-    const names = ['brick1', 'brick2', 'brick3', 'beam', 'beamLo', 'cable', 'wallFrame', 'wallGlass', 'wallLit', 'curtain', 'wallBar', 'acLo', 'ac', 'acFan', 'acLine', 'shutter', 'slat', 'stone', 'stoneLo', 'glassFrame', 'paneGlass', 'paneShine', 'paneBars', 'pane', 'key', 'keyLo', 'bracket', 'under', 'slab', 'edge', 'iron', 'rail'];
-    this.paths = {};
-    for (const n of names) {
-      const p = document.createElementNS(NS, 'path');
-      p.setAttribute('class', `s__facade__${n.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}`);
-      this.g.appendChild(p);
-      this.paths[n] = p;
-    }
+    this.sheets = Object.fromEntries(['frame', 'panes', 'front'].map(n => [n, make('svg', 's__facade s__sheet', this.svg.parentNode)]));
     // the panes are cut to the arch
-    const clip = document.createElementNS(NS, 'clipPath');
+    const clip = make('clipPath', '', this.sheets.panes);
     clip.id = 'gigs-arch';
-    this.arch = clip.appendChild(document.createElementNS(NS, 'path'));
-    this.g.prepend(clip);
-    for (const n of ['paneGlass', 'paneShine', 'paneBars', 'pane']) this.paths[n].setAttribute('clip-path', 'url(#gigs-arch)');
+    this.arch = make('path', '', clip);
+    const moving = make('g', '', this.sheets.panes);
+    moving.setAttribute('clip-path', 'url(#gigs-arch)');
+    this.paths = {};
+    for (const [sheet, names] of Object.entries(SHEETS))
+      for (const n of names) this.paths[n] = make('path', `s__facade__${n.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}`, sheet === 'wall' ? this.g : sheet === 'panes' ? moving : this.sheets[sheet]);
     this.scene = section.querySelector('.js-scene');
     this.open = -1;
     section.addEventListener('maskupdate', e => this.draw(e.detail));
     // swing the casements open with the zoom (work.js sets --state on the scene)
     this.tick = this.tick.bind(this);
-    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; if (this.visible) this.tick(); }).observe(section);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) gsap.ticker.add(this.tick); else gsap.ticker.remove(this.tick); }).observe(section);
   }
 
   tick() {
-    if (!this.visible) return;
     const state = clamp(parseFloat(this.scene?.style.getPropertyValue('--state')) || 0, 0, 1);
     // --state follows the zoom with a steep ease-in; its 4th root is roughly how far in you are
     const t = smooth(clamp((Math.pow(state, 0.25) - CONFIG.open.from) / (CONFIG.open.to - CONFIG.open.from), 0, 1));
     if (Math.abs(t - this.open) > 0.001) { this.open = t; this.drawPanes(); }
-    requestAnimationFrame(this.tick);
   }
 
   /** The two casements, hinged at the sides of the opening, swinging inwards. */
@@ -237,6 +241,11 @@ class GigsFacade {
     Object.assign(d, this.window(o, m.rise, t));
     for (const k in d) this.paths[k].setAttribute('d', d[k]);
     this.arch.setAttribute('d', opening(o.x + t - 1, o.y + t - 1, o.w - t * 2 + 2, o.h - t + 1, m.rise));
+    // z: drawn that much larger and shown smaller, so it stays sharp when you fly up to it
+    const place = (svg, z, x, y, w, h) => { svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); svg.style.cssText = `left:${x}px;top:${y}px;width:${w * z}px;height:${h * z}px;transform:scale(${1 / z})`; };
+    place(this.sheets.frame, 2, Math.floor(o.x - o.w * 0.34), Math.floor(o.y - o.w * 0.1), Math.ceil(o.w * 1.68), Math.ceil(o.h + o.w * 0.12));
+    place(this.sheets.panes, 1, Math.floor(o.x), Math.floor(o.y), Math.ceil(o.w) + 1, Math.ceil(o.h) + 1);
+    place(this.sheets.front, 2.5, Math.floor(o.x - o.w * 0.24), Math.floor(o.y - o.w * 0.22), Math.ceil(o.w * 1.48), Math.ceil(o.h + o.w * 0.44));
     this.inner = { x: o.x + t, y: o.y + t, w: o.w - t * 2, h: o.h - t };
     // drawPanes only runs on change: show the panes in the new place now
     this.drawPanes();
