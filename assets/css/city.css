@@ -123,40 +123,42 @@
 .ab-foot p{max-width:27rem;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.35}
 .ab-wm{flex:none;width:7.5rem;height:auto}
 
-/* Who We Are: a downtown Cairo building, a room for every job. The lights come on as you reach it (about.js adds .is-revealed) */
-.bd{margin-top:26vh;--st:#d8d5cf;--hi:#efeeea;--lo:#b7b3ac;--sh:#8f8b84;--tx:#0a0a0a;position:relative}
-[data-theme=night] .bd{--st:#2b2927;--hi:#3c3936;--lo:#1e1c1b;--sh:#121110;--tx:#f2eee6}
-.bd *{transition:background-color var(--theme-time),color var(--theme-time)}
-.bd-top{position:relative;margin:0 -1.75rem}
-.bd-top>span{display:block}
-.bd-crest{position:relative;width:13rem;height:5.2rem;margin:0 auto;background:var(--st);border:solid var(--hi);border-width:.7rem .7rem 0;border-radius:6.5rem 6.5rem 0 0;color:var(--tx)}
-.bd-crest .mono{position:absolute;left:50%;top:.75rem;width:3.1rem;height:3.1rem;margin-left:-1.55rem}
-.bd-corn--1{height:1.1rem;background:var(--hi);box-shadow:inset 0 -.3rem 0 var(--lo)}
-.bd-dent{height:.8rem;margin:0 .9rem;background:repeating-linear-gradient(90deg,var(--hi) 0 .7rem,var(--sh) .7rem 1.25rem)}
-.bd-corn--2{height:.55rem;margin:0 1.1rem;background:var(--lo)}
-.bd-wall{position:relative;padding:0 2.4rem 1rem;background:var(--st);box-shadow:inset 1.1rem 0 0 var(--hi),inset -1.1rem 0 0 var(--hi),inset 1.3rem 0 0 var(--lo),inset -1.3rem 0 0 var(--lo)}
-.bd-sign{margin:0;padding:2.6rem 0 2.4rem;color:var(--tx);font-size:5rem;font-weight:700;letter-spacing:-.05em;line-height:.9;text-align:center}
-.bd-floor{position:relative;display:grid;gap:1.9rem;margin:0 -1.1rem;padding:2.4rem 1.5rem 1.9rem;list-style:none;border-top:.5rem solid var(--hi);box-shadow:inset 0 .22rem 0 var(--lo)}
-.bd-floor--3{grid-template-columns:repeat(3,1fr)}.bd-floor--2{grid-template-columns:1fr 1fr}
-.bw{position:relative;text-align:center}
-.bw-win{position:relative;display:block;height:15rem;overflow:hidden;border:.5rem solid var(--hi);border-bottom-width:0;border-radius:50% 50% 0 0/13% 13% 0 0;background:#1b1a19;box-shadow:0 0 0 .16rem var(--sh)}
-.bd-floor--2 .bw-win{border-radius:50% 50% 0 0/10% 10% 0 0}
-.bw:before{content:"";position:absolute;z-index:3;left:50%;top:-.75rem;width:1.7rem;height:1.6rem;margin-left:-.85rem;background:var(--hi);clip-path:polygon(0 0,100% 0,76% 100%,24% 100%)}
-.bw-win:after{content:"";position:absolute;inset:0;box-shadow:inset 0 .7rem .9rem rgba(0,0,0,.45),inset 0 0 0 .22rem #1b1a19;border-radius:inherit}
-.bw-name{position:relative;display:block;margin:0 -.45rem;padding:.7rem 0 .15rem;border-top:.6rem solid var(--hi);color:var(--tx);font-size:1.3rem;font-weight:700;letter-spacing:-.035em;line-height:1.1;box-shadow:inset 0 .18rem 0 var(--sh)}
-.rl{position:absolute;z-index:2;left:-.45rem;top:11.9rem;width:calc(100% + .9rem);height:3.1rem;overflow:visible}
-.rl path{fill:none;stroke:#141312;stroke-width:1.7;vector-effect:non-scaling-stroke}.rl path:first-child{stroke-width:2.4}
-.bd-base{position:absolute;top:100%;left:0;right:0;height:130vh;margin-top:-1px;background:linear-gradient(transparent,var(--gw) 34vh),linear-gradient(var(--hi) 0 .5rem,var(--lo) .5rem .72rem,var(--st) .72rem)}
+/* Who We Are: a Downtown Cairo corner house, drawn by tools/building.py in the city's flat colours. Its windows are
+   open and the rooms sit behind them (building.css says where). The lights come on as you reach a room (about.js) */
+.bd{position:relative;width:calc(var(--width)*1.32);margin:20vh 0 0 calc(var(--width)*-.16);aspect-ratio:var(--ratio);color:#0a0a0a}
+.only-read{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bd-rooms{margin:0;padding:0;list-style:none}
+.bw{position:absolute}
+.bw-win{position:absolute;inset:0;overflow:hidden;background:#1b1a19}
+.bw-win:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),transparent 24%),linear-gradient(90deg,rgba(0,0,0,.35),transparent 14%,transparent 86%,rgba(0,0,0,.35))}
+.bd{--st:#d3cfc8;--st2:#c6c2ba;--hi:#e9e6e0;--lt:#f7f5f1;--lo:#b3aea6;--sh:#8f8a82;--sd:rgba(60,55,48,.13);--ir:#171615;--wd:#34322f;--slat:#56534e;--tx:#0a0a0a}
+[data-theme=night] .bd{--st:#2d2b29;--st2:#262422;--hi:#3e3b38;--lt:#4b4844;--lo:#1f1d1c;--sh:#141312;--sd:rgba(0,0,0,.22);--ir:#0b0b0a;--wd:#171615;--slat:#33302d;--tx:#f2eee6}
+.bd-face{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;pointer-events:none}
+.bd-face--tall{display:none}
+.bd-face path{transition:fill var(--theme-time),stroke var(--theme-time)}
+.b-st{fill:var(--st)}.b-st2{fill:var(--st2)}.b-hi{fill:var(--hi)}.b-lt{fill:var(--lt)}.b-lo{fill:var(--lo)}.b-sh{fill:var(--sh)}.b-sd{fill:var(--sd)}.b-gl{fill:#121211}.b-wd{fill:var(--wd)}.b-irf{fill:var(--ir)}
+.b-ir,.b-irt,.b-slat,.b-slat2,.b-joint,.b-bar{fill:none;stroke:var(--ir);stroke-width:4.3}.b-irt{stroke-width:2.8;stroke-linecap:round}
+.b-slat{stroke:var(--slat);stroke-width:5}.b-slat2{stroke:var(--lo);stroke-width:4.5}.b-joint{stroke:var(--sh);stroke-opacity:.55;stroke-width:2.7}.b-bar{stroke:var(--slat)}
+.b-sign{fill:var(--tx);font-family:var(--display);font-weight:900;letter-spacing:-.045em;transition:fill var(--theme-time)}
+.bw-name{position:absolute;z-index:2;left:var(--lx);top:var(--ly);color:#0a0a0a;font-size:1.22rem;font-weight:800;letter-spacing:-.035em;line-height:1;white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--turn));transition:color var(--theme-time)}
+[data-theme=night] .bw-name{color:#f2eee6}
+.bw--producers .bw-name{font-size:1.02rem}
+.bw--models .rm{object-position:78% 50%}
+.bd-crest{position:absolute;z-index:2;transform:translate(-50%,-50%);color:#f2eee6}
+.bd-crest .mono{display:block;width:100%;height:auto}
+.bd-base{position:absolute;z-index:0;left:-3%;right:-3%;top:calc(100% - 1px);height:130vh;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.05) 14px,transparent 44px),linear-gradient(var(--hi) 0 10px,var(--lo) 10px 15px,var(--gw) 15px)}
+[data-theme=night] .bd-base{background:linear-gradient(rgba(0,0,0,.4),transparent 40px),linear-gradient(var(--hi) 0 10px,var(--lo) 10px 15px,var(--gw) 15px)}
 /* rooms */
 .rm{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.3);transition:filter 1.4s cubic-bezier(.3,0,.2,1) .15s}
 .is-revealed .rm{filter:none}
-.bd-floor .bw:nth-child(2) .rm{transition-delay:.4s}.bd-floor .bw:nth-child(3) .rm{transition-delay:.65s}
+.bw:nth-child(3n+2) .rm{transition-delay:.35s}.bw:nth-child(3n) .rm{transition-delay:.55s}
 @media (max-width:1080px){
   .s-about.astro-am7g2yfn{--width:38rem}
   .ab-lead{font-size:3rem}
-  .bd-wall{padding-left:1.9rem;padding-right:1.9rem}.bw-win{height:12.5rem}.rl{top:9.4rem}.bw-name{font-size:1.1rem}.bd-floor{gap:1.3rem}.bd-sign{font-size:4.2rem}
 }
 @media (max-width:767px){
+  .bd-face--wide{display:none}.bd-face--tall{display:block}
+  .bd{width:94vw;margin:16vh 0 0 -6vw}.bw-name{font-size:.8rem}.bw--producers .bw-name{font-size:.86rem}
   .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 38vh}
   .ab-win{border-width:7px}
   .ab-win:after{left:-13px;right:-13px;top:calc(100% + 7px);height:7px}
@@ -167,16 +169,6 @@
   .ab-cols{grid-template-columns:1fr;gap:1.1rem;margin-top:1.6rem;font-size:.95rem}
   .ab-foot{flex-direction:column;align-items:flex-start;gap:1.25rem;margin-top:1.75rem}
   .ab-foot p{font-size:1.05rem}
-  .bd{margin-top:20vh}
-  .bd-top{margin:0 -.6rem}.bd-crest{width:9.5rem;height:4rem;border-width:.5rem .5rem 0}.bd-crest .mono{width:2.4rem;height:2.4rem;margin-left:-1.2rem;top:.55rem}
-  .bd-corn--1{height:.8rem}.bd-dent{height:.6rem;margin:0 .5rem}.bd-corn--2{height:.4rem;margin:0 .6rem}
-  .bd-wall{display:grid;grid-template-columns:1fr 1fr;gap:1.9rem 1rem;padding:0 1.15rem 1.5rem;box-shadow:inset .5rem 0 0 var(--hi),inset -.5rem 0 0 var(--hi),inset .62rem 0 0 var(--lo),inset -.62rem 0 0 var(--lo)}
-  .bd-sign{grid-column:1/-1;margin:0 -.55rem .2rem;padding:1.6rem 0 1.5rem;border-bottom:.4rem solid var(--hi);box-shadow:0 .18rem 0 var(--lo);font-size:3rem}
-  .bd-floor{display:contents}
-  .bw--photographers{order:1}.bw--directors{order:2}.bw--producers{order:3}.bw--cinema{order:4}.bw--content{order:5}.bw--models{order:6}.bw--styling{order:7}.bw--makeup{order:8}.bw--designers{order:9}.bw--graffiti{order:10}
-  .bw--producers,.bw--models,.bw--designers,.bw--graffiti{grid-column:1/-1}
-  .bw-win{height:11.5rem;border-width:.4rem .4rem 0}.bd-floor--2 .bw-win{height:13rem}.rl{top:10.4rem;height:2.6rem}
-  .bw-name{font-size:1.05rem;padding-top:.55rem;border-top-width:.45rem}
 }
 @media (prefers-reduced-motion:reduce){.rm{transition-duration:.01s;transition-delay:0s}}
 
@@ -259,21 +251,16 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 /* the window you fly in through: a square in the middle of the wall */
 .s-work.astro-doefkd43 .s__outer .s__ruler.astro-doefkd43{--size:min(40lvh,56vw);left:calc(50% - var(--size)/2);top:calc(50lvh - var(--size)/2);width:var(--size);height:var(--size)}
 
-/* after Gigs the camera pulls back (camera.js): the building stays put on screen and shrinks into the skyline */
+/* after Gigs (camera.js): the wall stays where it is, the skyline rises in front of it, and the sky covers it */
 .s-work.astro-doefkd43,.s-work.astro-doefkd43 .s__outer.astro-doefkd43{height:calc(var(--height) + 100lvh)}
 .s-work.astro-doefkd43{background:none}
-.ct-stage .ct{margin-top:-100vh;margin-top:-100svh}
+.ct-stage{background:var(--sky);transition:background-color var(--theme-time)}
+.ct-stage .ct{z-index:3;margin-top:-100vh;margin-top:-100svh;background:none}
+.ct:before{content:"";position:absolute;inset:0;background:var(--sky);opacity:var(--cover,1);transition:background-color var(--theme-time)}
+.ct[inert]{pointer-events:none}
 .ct-start{position:relative;top:-60vh;height:0;pointer-events:none}
 .s-work.is-leaving{pointer-events:none}
 .s-work.is-gone{visibility:hidden;pointer-events:none}
-.s-work.is-leaving .s__inner.astro-doefkd43{clip-path:inset(0 var(--cut,0))!important;will-change:transform}
-.s-work.is-leaving .s__mask-outer.astro-doefkd43{overflow:visible;clip-path:inset(-60vh calc(var(--cut,0%) - 14px) 0);will-change:transform}
-.s-work.is-leaving .s__mask.astro-doefkd43{clip-path:inset(0 var(--cut,0))}
-.s__roof{display:none;position:absolute;left:50%;bottom:100%;width:300px;margin-left:-150px;fill:#8f8b84}
-.s__mask-outer:after{content:"";display:none;position:absolute;left:calc(var(--cut,0%) - 14px);right:calc(var(--cut,0%) - 14px);top:-14px;height:30px;background:linear-gradient(#efeeea 0 18px,#b7b3ac 18px)}
-.is-leaving .s__roof,.is-leaving .s__mask-outer:after{display:block}
-[data-theme=night] .s__roof{fill:#2b2927}
-[data-theme=night] .s__mask-outer:after{background:linear-gradient(#3c3936 0 18px,#1e1c1b 18px)}
 
 /* the curtain for menu links (curtain.js): a skyline that rises over the page, under the header */
 .curtain{position:fixed;inset:0;z-index:40;overflow:hidden;visibility:hidden}
@@ -286,9 +273,8 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
    Headlines: ZT Nature Black, tracking -4 to -7%, leading 80 to 95%, so the letters stick together.
    Body: Regular and Medium only. Labels: Space Mono, capitals, +12%. One marker note, in Gochi Hand.
    Asphalt carries the weight, Dust the information, Street Orange interrupts. */
-.ab-lead,.bd-sign,.ct-head h2,.hit-form h3,project-detail.project-detail .project-detail__title.project-detail__title{font-weight:900;letter-spacing:-.055em;line-height:.9}
+.ab-lead,.ct-head h2,.hit-form h3,project-detail.project-detail .project-detail__title.project-detail__title{font-weight:900;letter-spacing:-.055em;line-height:.9}
 .ab-lead{font-size:5.6rem}
-.bw-name{font-weight:800;letter-spacing:-.04em}
 .ab-foot p{font-weight:500;letter-spacing:-.01em}
 .btn{font-weight:500}
 .btn-solid,.hd .hd-cta{background:var(--orange);color:#0a0a0a;font-weight:800;letter-spacing:-.01em}

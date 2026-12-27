@@ -15,8 +15,8 @@ const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
   rise: 1.15,         // how far below the buildings start before they rise (screens)
   focal: 950,         // bigger = longer street
-  meetFrom: 1.5,      // the street starts taking the Gigs building's colour this many screens before the end…
-  meetTo: 0.45,       // …and has it fully this many screens before it
+  meetFrom: 1.05,      // the street starts taking the Gigs building's colour this many screens before the end…
+  meetTo: 0.4,       // …and has it fully this many screens before it
   meet: { day: ['#d8d5cf', '#8f8b84'], night: ['#141414', '#f2eee6'] }, // its wall and windows (--gw in city.css)
   cell: 21, win: 9,   // window spacing and size on the nearest building
   // each building, near → far: where it starts along the street (0 = screen edge, 1 = card edge),
