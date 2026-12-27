@@ -65,8 +65,8 @@ def fade(top, bottom, y0, y1):  # two cans, one into the other, with a sprayed e
 def line(pts, w, col, alpha=.9, haze=.35, closed=False, straight=False):  # a thin tag, sprayed
     c = [np.array(p, float) for p in pts] if straight else curve(pts, 18); g = unary_union([LineString([tuple(a), tuple(b)]).buffer(w / 2 * (1 - .35 * abs(2 * i / len(c) - 1) ** 3)) for i, (a, b) in enumerate(zip(c, c[1:]))]); m = px(g); paint(m, col, haze, w * .9); paint(m, col, alpha, .9)
 
-INK, BURNT, ORANGE, GOLD, CREAM = (17, 15, 14), (104, 26, 22), (255, 84, 17), (255, 189, 16), (244, 238, 226)
-TEAL, PINK = (38, 120, 122), (240, 92, 98)
+INK, BURNT, ORANGE, GOLD, CREAM = (10, 10, 10), (114, 34, 12), (255, 84, 17), (255, 189, 16), (242, 238, 230)
+TEAL, PINK = (138, 133, 126), (255, 84, 17)  # Smoke and Street Orange: only the brand's colours
 # 1 ── older tags on the wall behind
 line([(150, 238), (112, 214), (72, 244), (64, 300), (98, 336), (150, 312)], 13, PINK, .8); line([(182, 334), (180, 214)], 13, PINK, .8, straight=True); line([(180, 216), (228, 226), (222, 264), (184, 272)], 13, PINK, .8); line([(184, 272), (240, 284), (232, 328), (180, 334)], 13, PINK, .8)
 line([(1560, 170), (1600, 90), (1640, 165), (1690, 80), (1715, 170), (1770, 95), (1772, 220), (1570, 225), (1560, 170)], 12, CREAM, .85, straight=True)

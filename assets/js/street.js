@@ -16,7 +16,7 @@ const CONFIG = {
   focal: 950,         // bigger = longer street
   meetFrom: 1.5,      // the street starts taking the Gigs building's colour this many screens before the end…
   meetTo: 0.45,       // …and has it fully this many screens before it
-  meet: { day: ['#d8d5cf', '#8f8b84'], night: ['#141414', '#ecebe8'] }, // its wall and windows (--gw in city.css)
+  meet: { day: ['#d8d5cf', '#8f8b84'], night: ['#141414', '#f2eee6'] }, // its wall and windows (--gw in city.css)
   cell: 21, win: 9,   // window spacing and size on the nearest building
   // each building, near → far: where it starts along the street (0 = screen edge, 1 = card edge),
   // its roof (screens below the camera at the start; smaller = taller), its tone (index in the

@@ -390,17 +390,17 @@ class GigsRoom {
     if (a <= 0) return;
     const x = (b[2][0] + b[3][0]) / 2, y = Math.max(b[2][1], b[3][1]) + 18;
     const i = this.prints.indexOf(pr), size = clamp(W * 0.023, 22, 36), pad = n => String(n).padStart(2, '0');
-    const mono = '700 10.5px "Space Mono", ui-monospace, monospace';
+    const mono = '700 11px "Space Mono", ui-monospace, monospace';
     ctx.save();
     ctx.globalAlpha = a;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 14;
-    ctx.letterSpacing = '1.9px';
-    ctx.font = mono; ctx.fillStyle = 'rgba(236,235,232,.75)';
+    ctx.letterSpacing = '1.3px';
+    ctx.font = mono; ctx.fillStyle = 'rgba(242,238,230,.75)';
     ctx.fillText(`${pad(i + 1)} / ${pad(this.prints.length)}`, x, y);
     ctx.fillText('VIEW PROJECT \u2197', x, y + 28 + size);
-    ctx.letterSpacing = `${-size * 0.04}px`;
-    ctx.font = `700 ${size}px "ZT Nature", "Helvetica Neue", Arial, sans-serif`; ctx.fillStyle = '#ecebe8';
+    ctx.letterSpacing = `${-size * 0.05}px`;
+    ctx.font = `900 ${size}px "ZT Nature", "Helvetica Neue", Arial, sans-serif`; ctx.fillStyle = '#f2eee6';
     ctx.fillText(pr.caption || '', x, y + 19);
     ctx.restore();
   }

@@ -1,6 +1,7 @@
 /* City Boys, the merged look: the main page (from City Boys 3), the street, About and Who We Are.
    Loaded after style.css, which still styles everything from Gigs down. Change the look here. */
 @font-face{font-family:"ZT Nature";font-weight:100 900;font-display:swap;src:url(../fonts/zt-nature.woff2) format("woff2")}
+@font-face{font-family:"Gochi Hand";font-weight:400;font-display:swap;src:url(../fonts/gochi-hand.woff2) format("woff2")}
 @font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url(../fonts/space-mono-400.woff2) format("woff2")}
 @font-face{font-family:"Space Mono";font-weight:700;font-display:swap;src:url(../fonts/space-mono-700.woff2) format("woff2")}
 
@@ -8,10 +9,11 @@
   --orange:#ff5411;
   --display:"ZT Nature","Helvetica Neue",Arial,sans-serif;
   --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
+  --hand:"Gochi Hand","Marker Felt",cursive; /* one marker note per piece, an aside */
   /* day */
-  --bg:#ecebe8; --ink:#1b1b1b; --line:rgba(0,0,0,.14); --header:rgba(236,235,232,.996); --sky:#ecebe8; --strip:rgba(236,235,232,.9); --ghost:rgba(0,0,0,.35);
+  --bg:#f2eee6; --ink:#0a0a0a; --line:rgba(0,0,0,.14); --header:rgba(242,238,230,.996); --sky:#f2eee6; --strip:rgba(242,238,230,.9); --ghost:rgba(0,0,0,.35);
   --wall:#1c1b1a; --frame:#121212; --sill:#3b3a38;
-  --pane:#ecebe8; --pane-ink:#1b1b1b; --off:#2f2e2c; --off-ink:#ecebe8;
+  --pane:#f2eee6; --pane-ink:#0a0a0a; --off:#2f2e2c; --off-ink:#f2eee6;
   --glow:0 0 0 rgba(255,186,96,0);
   --gw:#d8d5cf; /* the Gigs building's wall (also in street.js) */
   --theme-time:1.2s;
@@ -20,17 +22,17 @@
   --u:min(1vw / 14.4,1vh / 9);
 }
 [data-theme=night]{
-  --bg:#0e0e0d; --ink:#ecebe8; --line:rgba(255,255,255,.14); --header:rgba(14,14,13,.996); --sky:#0e0e0d; --strip:rgba(11,11,10,.85); --ghost:rgba(242,238,230,.45);
+  --bg:#0a0a0a; --ink:#f2eee6; --line:rgba(255,255,255,.14); --header:rgba(10,10,10,.996); --sky:#0a0a0a; --strip:rgba(11,11,10,.85); --ghost:rgba(242,238,230,.45);
   --wall:#0f0f0e; --frame:#060606; --sill:#1c1b1a;
-  --pane:#f2e4c4; --off:#1f1e1d;
+  --pane:#f2eee6; --off:#1f1e1d;
   --glow:0 0 5rem rgba(255,186,96,.2);
   --gw:#141414;
 }
 /* Gigs and the shopfront keep their design, in the main page's off-white instead of cream */
-.theme-contrasted{--color-primary:#ecebe8;--color-white:#f4f3f0;--color-secondary:#1b1b1b;--color-shadow:#4a4846}
+.theme-contrasted{--color-primary:#f2eee6;--color-white:#f4f3f0;--color-secondary:#0a0a0a;--color-shadow:#4a4846}
 @media (max-width:600px){:root{--header-h:54px}}
 
-.label{margin:0;font:700 10.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+.label{margin:0;font:700 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .dot{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .btn{display:inline-flex;align-items:center;padding:14px 22px;font:600 14px/1 var(--display);letter-spacing:0;white-space:nowrap;text-decoration:none;transition:background-color var(--theme-time),color var(--theme-time),border-color var(--theme-time),transform .2s}
 .btn:active{transform:translateY(1px)}
@@ -101,7 +103,7 @@
 .cx-side{width:max(280px,calc(330*var(--u)));padding-top:calc(22*var(--u))}
 .cx-side p{margin:0;font-size:max(14px,calc(16*var(--u)));line-height:1.6;opacity:.8}
 .cx-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.cx-scroll{position:absolute;right:32px;bottom:24px;padding:8px 12px;background:#1c1b1a;color:#ecebe8;opacity:calc(.9 - var(--p)*12)}
+.cx-scroll{position:absolute;right:32px;bottom:24px;padding:8px 12px;background:#1c1b1a;color:#f2eee6;opacity:calc(.9 - var(--p)*12)}
 @media (max-width:760px),(max-aspect-ratio:9/10){
   .cx-birds{display:none}
   .cx-copy{flex-direction:column;gap:22px;padding:calc(var(--header-h) + 34px) 22px 0}
@@ -133,8 +135,8 @@
 .ab-wm{flex:none;width:7.5rem;height:auto}
 
 /* Who We Are: a downtown Cairo building, a room for every job. The lights come on as you reach it (about.js adds .is-revealed) */
-.bd{margin-top:46vh;--st:#d8d5cf;--hi:#efeeea;--lo:#b7b3ac;--sh:#8f8b84;--tx:#1b1b1b;position:relative}
-[data-theme=night] .bd{--st:#2b2927;--hi:#3c3936;--lo:#1e1c1b;--sh:#121110;--tx:#ecebe8}
+.bd{margin-top:46vh;--st:#d8d5cf;--hi:#efeeea;--lo:#b7b3ac;--sh:#8f8b84;--tx:#0a0a0a;position:relative}
+[data-theme=night] .bd{--st:#2b2927;--hi:#3c3936;--lo:#1e1c1b;--sh:#121110;--tx:#f2eee6}
 .bd *{transition:background-color var(--theme-time),color var(--theme-time)}
 .bd-top{position:relative;margin:0 -1.75rem}
 .bd-top>span{display:block}
@@ -205,7 +207,7 @@
 .s__facade .s__facade__main-sill{fill:#3b3a38;fill-opacity:1}
 [data-theme=night] .s__facade__dark{fill:#1f1e1d}
 [data-theme=night] .s__facade__lit1{fill:#f5e9cc}[data-theme=night] .s__facade__lit2{fill:#a69e8b}[data-theme=night] .s__facade__lit3{fill:#6b665b}
-[data-theme=night] .s__facade .s__facade__main-frame{fill:#ecebe8}
+[data-theme=night] .s__facade .s__facade__main-frame{fill:#f2eee6}
 [data-theme=night] .s__facade .s__facade__main-sill{fill:#a5a29d}
 .s__facade .s__facade__pane{fill:#111010;stroke:none}
 .s__facade .s__facade__pane-bars{stroke:#111010}
@@ -252,7 +254,7 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 /* the form */
 .hit-form{width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--display);letter-spacing:0}
 .hit-form:focus-visible{outline:none}
-.hit-form::backdrop{background:rgba(14,14,13,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.hit-form::backdrop{background:rgba(10,10,10,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .hit-form form{padding:32px 36px 30px}
 .hit-top{display:flex;justify-content:space-between;align-items:center;margin:0}
 .hit-top .label{opacity:.6}
@@ -272,3 +274,24 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .ct-start:before{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(#efeeea 0 9px,#b7b3ac 9px)}
 .ct-start:after{content:"";position:absolute;left:0;right:0;top:0;height:9vh;background:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.08) 40%,transparent)}
 [data-theme=night] .ct-start:before{background:linear-gradient(#3c3936 0 9px,#1e1c1b 9px)}
+
+/* ── Cityboys Identity OS v6.1 ─────────────────────────────────────────────
+   Headlines: ZT Nature Black, tracking -4 to -7%, leading 80 to 95%, so the letters stick together.
+   Body: Regular and Medium only. Labels: Space Mono, capitals, +12%. One marker note, in Gochi Hand.
+   Asphalt carries the weight, Dust the information, Street Orange interrupts. */
+.ab-lead,.bd-sign,.ct-head h2,.hit-form h3,project-detail.project-detail .project-detail__title.project-detail__title{font-weight:900;letter-spacing:-.055em;line-height:.9}
+.ab-lead{font-size:5.6rem}
+.bw-name{font-weight:800;letter-spacing:-.04em}
+.ab-foot p{font-weight:500;letter-spacing:-.01em}
+.btn{font-weight:500}
+.btn-solid,.hd .hd-cta{background:var(--orange);color:#0a0a0a;font-weight:800;letter-spacing:-.01em}
+.ct-head h2 em{color:var(--orange);font-style:normal}
+.note{display:block;margin-top:.9rem;font:400 1.55rem/1.05 var(--hand);letter-spacing:0;transform:rotate(-3deg);transform-origin:0 50%}
+/* the logo: the CITY/Boys lockup signs the page, and only from 180px up; smaller than 120px it hands over to the CB */
+.hd-wm{display:none}.hd-cb{display:block;width:40px;height:40px}
+.cx-wm{width:max(260px,calc(520*var(--u)))}
+.ab-cb{flex:none;width:3.4rem;height:3.4rem}
+/* a little film grain over everything (4 to 8%) */
+body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (max-width:1080px){.ab-lead{font-size:4.6rem}}
+@media (max-width:767px){.ab-lead{font-size:3.1rem}.note{font-size:1.4rem}.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
