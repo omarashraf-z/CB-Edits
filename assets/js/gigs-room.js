@@ -16,9 +16,9 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=418e637f';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=418e637f';
-import { g as gsap } from './gsap.js?v=418e637f';
+import { isNight } from './theme.js?v=c304c991';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=c304c991';
+import { g as gsap } from './gsap.js?v=c304c991';
 
 const CONFIG = {
   radius: 4.6,
@@ -34,8 +34,6 @@ const CONFIG = {
   print: { height: 1.5, maxWidth: 1.24, y: 2.13, focusY: 1.7, forward: 0.95, forwardMobile: 1.35 },
   turnFrom: 0.21,          // share of the section's scroll before the camera starts turning…
   turnTo: 0.71,            // …and when it has turned a full circle
-  // the arrows are dark by day and light at night, except where that would get lost: [gig, 0 = left arrow, 1 = right]
-  arrows: { day: [[5, 1], [6, 1], [7, 0]], night: [[2, 1], [3, 0]] }, // the plant and the books; the white screen
   dwell: touch ? 0.5 : 0.72,             // 0 = turn evenly, towards 1 = pause longer at each slice
   smooth: touch ? 0.2 : 0.12,            // camera smoothing per frame (60 fps)
   maxPixels: 5.2e6,        // the most pixels to draw per frame
@@ -61,7 +59,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=418e637f', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=c304c991', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -456,8 +454,6 @@ class GigsRoom {
     // the first gig has only the arrow onwards, the last one only the arrow back
     const on = (this.slide?.to ?? this.cam.yaw) / SLOT, gigs = CONFIG.printSlots, inside = this.state > 0.97 && on > gigs[0] - 0.5 && on < gigs[gigs.length - 1] + 0.5;
     const beside = !inside ? 0 : (on > gigs[0] + 0.5 ? 1 : 0) + (on < gigs[gigs.length - 1] - 0.5 ? 2 : 0);
-    const gig = gigs.indexOf(Math.round(on)) + 1, tone = `${gig}${isNight()}`;
-    if (gig && tone !== this.tone) { this.tone = tone; this.pair?.forEach((b, i) => b.classList.toggle('is-other', CONFIG.arrows[isNight() ? 'night' : 'day'].some(([g, side]) => g === gig && side === i))); }
     if (beside !== this.beside) { this.beside = beside; this.pair?.forEach((b, i) => b.classList.toggle('is-on', !!(beside & (i + 1)))); }
     this.cam.set = true;
     if (dz || dy || this.lastState !== this.state) this.dirty = true;
@@ -739,8 +735,8 @@ class GigsRoom {
   /** Beside the widest frame, at the height of its middle. */
   placeArrows() {
     if (!this.pair) return;
-    const away = CONFIG.radius - 0.12 - (this.mobile ? CONFIG.print.forwardMobile : CONFIG.print.forward), size = this.mobile ? 48 : 60;
-    const half = (this.f * (CONFIG.print.maxWidth + 0.146)) / 2 / away, x = Math.min(half + (this.mobile ? 8 : 26) + size / 2, this.W / 2 - size / 2 - 8);
+    const away = CONFIG.radius - 0.12 - (this.mobile ? CONFIG.print.forwardMobile : CONFIG.print.forward), size = this.mobile ? 46 : 56;
+    const half = (this.f * (CONFIG.print.maxWidth + 0.146)) / 2 / away, x = Math.min(half + (this.mobile ? 8 : 34) + size / 2, this.W / 2 - size / 2 - 8);
     const y = this.H / 2 - this.f * ((CONFIG.print.focusY - CONFIG.eye) / away - CONFIG.pitch);
     this.pair.forEach((b, i) => { b.style.cssText = `width:${size}px;height:${size}px;left:${(this.W / 2 + (i ? x : -x) - size / 2).toFixed(1)}px;top:${(y - size / 2).toFixed(1)}px`; });
   }
@@ -836,5 +832,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=418e637f');
+  else import('./gigs-room-drawn.js?v=c304c991');
 }

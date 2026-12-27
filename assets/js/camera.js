@@ -6,7 +6,7 @@
  *
  * The flight into the skyline is in main-page.js, the street in street.js, the way into the room in work.js.
  */
-import { aboutDrift, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=418e637f';
+import { aboutDrift, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=c304c991';
 
 const CONFIG = {
   far: 0.84,       // size of a building when it first shows at the bottom of the screen
