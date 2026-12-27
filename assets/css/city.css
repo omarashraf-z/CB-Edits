@@ -340,6 +340,14 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
 .gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;pointer-events:none;will-change:transform,opacity}
 .gig-cap strong{font-size:clamp(22px,2.3vw,36px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:none}
 .gig-cap .label{opacity:.85}
+/* the arrows beside it, to the next gig and back: drawn by hand, like the one on the wall outside */
+.gig-go{position:absolute;z-index:3;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--orange);cursor:pointer;opacity:0;visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .3s,visibility 0s .3s}
+.gig-go.is-on{opacity:1;visibility:visible;transition-delay:0s}
+.gig-go svg{width:88%;height:88%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.gig-go--back svg{scale:-1 1}
+@media (hover:hover){.gig-go:hover svg{transform:translateX(7%) scale(1.08)}}
+.gig-go:active svg{transform:translateX(10%) scale(.94)}
+.gig-go:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 /* phones: a label on the wall, like in a gallery, so it reads over any furniture */
 @media (max-width:767px){
   .gig-cap{padding:11px 16px 12px;background:var(--bg);color:var(--ink);text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.28)}
