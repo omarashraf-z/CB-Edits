@@ -178,6 +178,7 @@ class GigsFacade {
     for (let j = -ny; j < ny; j++) {
       for (let i = -nx; i < nx; i++) {
         const x = cx + (i + 0.5) * cell - win / 2, y = cy + (j + 0.5) * cell - win / 2;
+        if (y < 26) continue; // the roof's edge
         // room for the shutters, the keystone and the balcony
         if (x + win > o.x - o.w * 0.34 - gap && x < o.x + o.w * 1.34 + gap && y + win > o.y - o.h * 0.15 - gap && y < o.y + o.h * 1.2 + gap) continue;
         const floor = hash(j, 7, 3), lit = CONFIG.lit * (floor < 0.15 ? 1.7 : floor > 0.85 ? 0.4 : 1), tone = hash(i, j, 2);
