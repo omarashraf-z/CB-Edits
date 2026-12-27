@@ -40,6 +40,7 @@ export function leaving() {
 function pull() {
   const e = leaving();
   gigs.classList.toggle('is-leaving', e > 0 && e < 1);
+  gigs.classList.toggle('is-covered', e > 0.35);
   gigs.classList.toggle('is-gone', e >= 1);
 }
 
