@@ -70,6 +70,7 @@
 [data-theme=night] .theme-toggle .knob{transform:translateX(22px)}
 @media (max-width:1180px){.hd-clock{display:none}}
 @media (max-width:960px){.hd-nav{display:none}}
+@media (max-width:960px){.hd-logo{border-right:0}} /* no menu next to it, so no lines either */
 @media (max-width:600px){
   .hd-logo{padding:0 16px}.hd-wm{display:none}.hd-cb{display:block}
   .theme-toggle{padding:0 14px}.hd-social{padding:0 14px}
@@ -159,7 +160,7 @@
 @media (max-width:767px){
   .bd-face--wide{display:none}.bd-face--tall{display:block}
   .bd{width:94vw;margin:16vh 0 0 -6vw}.bw-name{font-size:.8rem}.bw--producers .bw-name{font-size:.86rem}
-  .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 38vh}
+  .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 26vh}
   .ab-win{border-width:7px}
   .ab-win:after{left:-13px;right:-13px;top:calc(100% + 7px);height:7px}
   .ab-bar{height:42px;padding:0 1rem;border-bottom-width:7px}
@@ -195,6 +196,14 @@
 .s__facade .s__facade__pane-shine{fill:#fff;fill-opacity:.08}
 
 /* ── a project, opened ── */
+/* in the middle when it fits; on short screens it starts under the close button and scrolls */
+project-detail.project-detail{height:100vh;height:100dvh}
+/* the page behind stays exactly where it is while a gig is open */
+html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{height:auto;overflow:visible}
+project-detail.project-detail .project-detail__content.project-detail__content{height:100%;min-height:0;padding-top:4.75rem;padding-bottom:3rem;justify-content:flex-start;overscroll-behavior:contain}
+project-detail.project-detail .project-detail__content>*{flex:none}
+project-detail.project-detail .project-detail__grid.project-detail__grid{margin-top:auto}
+project-detail.project-detail .project-detail__info.project-detail__info{margin-bottom:auto}
 project-detail.project-detail{background:var(--bg);font-family:var(--display);letter-spacing:0}
 project-detail.project-detail .project-detail__canvas{display:none}
 project-detail.project-detail .project-detail__info.project-detail__info{border-top:1px solid var(--line)}
@@ -290,6 +299,20 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
 @media (max-width:767px){.ab-lead{font-size:3.1rem}.note{font-size:1.4rem}.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
 
 /* the name under the gig in front of you (gigs-room.js) */
-.gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity}
+.gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;pointer-events:none;will-change:transform,opacity}
 .gig-cap strong{font-size:clamp(22px,2.3vw,36px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:none}
 .gig-cap .label{opacity:.85}
+
+/* tablets held upright: the phone layout, but not at phone size */
+@media (min-width:600px) and (max-aspect-ratio:9/10){
+  .cx-copy{gap:32px;padding:calc(var(--header-h) + 56px) 40px 0}.cx-wm{width:min(64vw,620px)}
+  .cx-side,.ct-side{width:min(32rem,100%)}.cx-side p,.ct-side p{font-size:19px}
+  .ct-copy{gap:28px;padding:52px 40px 0}.ct-head h2{font-size:min(11vw,104px)}
+  .s-about.astro-am7g2yfn{padding-bottom:30vh}
+}
+@media (max-width:1080px){.bw--producers .bw-name{font-size:.8rem}}
+@media (max-width:767px){
+  .bw--producers .bw-name{font-size:.86rem}.bw--cinema .bw-name{font-size:.74rem}
+  /* an opened gig: its photos fill the two columns, the same gap both ways */
+  project-detail.project-detail .project-detail__grid-image{width:100%;max-width:min(13rem,23vh)}
+}
