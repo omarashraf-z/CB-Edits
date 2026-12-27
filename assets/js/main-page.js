@@ -6,7 +6,7 @@
  * Last page: the same flight backwards. The skyline waits behind the Gigs building, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { clamp, exitLength, onScroll, reduced, smooth } from './scroll.js';
+import { clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js';
 import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js';
 import { isNight } from './theme.js';
 
@@ -15,6 +15,7 @@ const CONFIG = {
   zoom: [1.5, 1.8, 2.1, 2.4, 2.7],       // size of each layer there, far → near
   stand: [0.48, 0.65, 0.8, 0.99, 1.06],  // …the line it stands on (share of the screen)
   drift: [0, 0.008, 0.02, 0.035, 0.05],  // …and how far it comes up while you go down the street
+  follow: 0.26,                          // phones: how quickly the camera follows your finger, per frame
 };
 
 const root = document.documentElement;
@@ -57,20 +58,25 @@ const art = {
   /** The same layers drawn at the size they have behind About, so they're sharp there: only the part you see. */
   close(name) {
     if (this.near[name]) return this.near[name].done;
+    let turn = Promise.resolve(); // phones: one at a time, and never while you scroll
     const { W, H, k } = this, set = this.near[name] = { layers: [] }, dpr = Math.min(this.dpr, Math.sqrt(4.2e6 / (W * H)));
-    set.done = Promise.all(skylineLayers(NEW[name]).map(([body, top, base], i) => new Promise(res => {
+    set.done = Promise.all(skylineLayers(NEW[name]).map(([body, top, base], i) => (turn = turn.then(touch ? quiet : null)) && new Promise(res => turn.then(() => {
       const s = k * CONFIG.zoom[i], w = (W * 1.08) / s, x = (VIEW[0] - w) / 2;
       const end = Math.min(VIEW[1], base + (H * (1.01 + CONFIG.drift[i] - CONFIG.stand[i])) / s), y = Math.max(top, base - (H * CONFIG.stand[i]) / s), h = end - y;
       const c = document.createElement('canvas');
       c.width = Math.round(w * s * dpr); c.height = Math.round(h * s * dpr);
       const img = new Image();
-      img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); set.layers[i] = { c, w: w * k, h: h * k, up: (base - y) * k }; res(); };
+      img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); set.layers[i] = { c, w: w * k, h: h * k, up: (base - y) * k, born: performance.now() }; res(); };
       img.onerror = res;
       img.src = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="${x} ${y} ${w} ${h}">${body}</svg>`], { type: 'image/svg+xml' }));
-    }))).then(() => { set.ready = set.layers.filter(Boolean).length === CONFIG.zoom.length; });
+    })))).then(() => { set.ready = set.layers.filter(Boolean).length === CONFIG.zoom.length; });
     return set.done;
   },
 };
+/** Resolves once the page has stood still for a moment. */
+let moved = 0;
+window.addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+const quiet = () => new Promise(res => { const look = () => (performance.now() - moved > 180 ? res() : setTimeout(look, 90)); setTimeout(look, 30); });
 const SPECKS = skySpecks();
 
 /** One skyline on the page; fly(p) puts the camera p of the way in. */
@@ -99,7 +105,8 @@ class City {
   show(on) {
     if (on === this.on) return;
     this.on = on;
-    if (on) { this.size(); this.draw(); } else { this.canvas.width = this.canvas.height = 0; }
+    this.sky = '';
+    if (on) { this.size(); this.draw(); } else { this.canvas.width = this.canvas.height = 0; for (const c of [...this.el.children]) if (c !== this.canvas) c.remove(); }
   }
 
   size() {
@@ -109,10 +116,22 @@ class City {
 
   fly(p, down) {
     if (reduced.matches) down = 0;
+    if (touch) { this.to = [p, down]; if (!this.chasing && (p !== this.p || down !== this.down)) { this.chasing = performance.now(); requestAnimationFrame(t => this.chase(t)); } return; }
     if (p === this.p && down === this.down) return;
     this.p = p; this.down = down;
     if (p > 0.05) this.sharpen();
     this.draw();
+  }
+
+  /** Phones: scrolling comes in uneven steps, so the camera follows it softly. */
+  chase(now) {
+    const [p, down] = this.to, k = 1 - Math.pow(1 - CONFIG.follow, clamp(now - this.chasing, 4, 60) / 16.7);
+    const near = (a, b) => Math.abs(a - b) < 0.0004, far = Math.abs(p - this.p) > 0.6; // far: a menu jump
+    this.p = far || near(p, this.p) ? p : this.p + (p - this.p) * k;
+    this.down = far || near(down, this.down) ? down : this.down + (down - this.down) * k;
+    this.draw();
+    this.chasing = this.p === p && this.down === down ? 0 : now;
+    if (this.chasing) requestAnimationFrame(t => this.chase(t));
   }
 
   /** The way in from Gigs: the skyline rises from below the screen, the nearest buildings first. */
@@ -145,35 +164,68 @@ class City {
     });
   }
 
+  /** Size of a layer, and the line it stands on. */
+  where(i, h, foot, H, e, drop) {
+    const up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H
+      + Math.pow(1 - clamp((this.up - (4 - i) * 0.06) / 0.76, 0, 1), 2.2) * h;
+    const from = H + drop - foot;
+    return { s: 1 + (CONFIG.zoom[i] - 1) * e, stands: from + (CONFIG.stand[i] * H - from) * e - CONFIG.drift[i] * this.down * H + up };
+  }
+
+  /** Phones: the layers are sheets that the graphics chip moves and scales; nothing is drawn again. */
+  place(W, H, e, sharp, drop) {
+    const used = new Set(), now = performance.now();
+    const put = (c, w, h, x, y, s, alpha, z) => {
+      used.add(c);
+      if (c.parentNode !== this.el || !c.sheet) { c.sheet = 1; c.className = 'cx-layer'; c.style.width = `${w}px`; c.style.height = `${h}px`; this.el.append(c); }
+      c.style.zIndex = z; c.style.opacity = alpha; c.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;
+    };
+    [['day', this.night < 1 ? 1 : 0], ['night', this.night]].forEach(([name, alpha], n) => {
+      const set = art.sets[name], near = art.near[name]?.layers;
+      if (!alpha || !set?.ready) return;
+      set.layers.forEach(({ c, h, foot }, i) => {
+        const { s, stands } = this.where(i, h, foot, H, e, drop), q = sharp > 0 && near?.[i], z = n * 10 + i * 2 + 1;
+        const seen = q ? sharp * clamp((now - q.born) / 250, 0, 1) : 0;
+        if (seen < 1) put(c, W, h, (W - W * s) / 2, stands - (h - foot) * s, s, alpha, z);
+        if (seen > 0) put(q.c, q.w, q.h, (W - q.w * s) / 2, stands - q.up * s, s, alpha * seen, z + 1);
+        if (q && now - q.born < 250) requestAnimationFrame(() => this.draw());
+      });
+    });
+    for (const c of [...this.el.children]) if (c !== this.canvas && !used.has(c)) c.remove();
+  }
+
   draw() {
     if (!this.on || !this.canvas.width) return;
     const { ctx, night } = this, { dpr, k } = art, W = this.canvas.width / dpr, H = this.canvas.height / dpr;
     const e = reduced.matches ? +(this.p > 0.6) : Math.pow(this.p, 1.25), sharp = smooth(clamp((e - 0.55) / 0.38, 0, 1));
     const drop = H < 560 && W > H ? (VIEW[1] * k - H) * 0.45 : 0; // a phone on its side: the city sits lower, under the words
     const X = x => (x - VIEW[0] / 2) * k + W / 2, Y = y => H + drop - (VIEW[1] - y) * k;
+    if (touch) this.place(W, H, e, sharp, drop);
+    const small = W < 600, moonlight = small ? 1 - smooth(clamp((e - 0.2) / 0.45, 0, 1)) : 1; // on phones the moon is gone before the buildings of About close in
+    const sky = [W, H, night, this.air, this.moon, small ? moonlight.toFixed(2) : e.toFixed(3)].join();
+    if (touch && sky === this.sky) return; // nothing new in the sky
+    this.sky = sky;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = night > 0.5 ? '#d8d4cc' : '#666';
     for (const [x, y, w, h, o] of SPECKS) { ctx.globalAlpha = o * this.air; ctx.fillRect(X(x), Y(y), w * k, h * k); }
     if (this.moon > 0) {
-      const small = W < 600; // on phones: in the corner above the logo, gone before the buildings of About close in
+      // on phones: in the corner above the logo
       const mx = small ? W - 38 : drop ? W * 0.55 : X(930), my = (small ? 90 : Y(318) + (Math.min(Y(318), 128) - Y(318)) * e) + 560 * k * (1 - this.moon), // it rises above the closer buildings
         g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
       g.addColorStop(0, 'rgba(236,232,223,.22)'); g.addColorStop(1, 'rgba(236,232,223,0)');
-      ctx.globalAlpha = night * this.air * (small ? 1 - smooth(clamp((e - 0.2) / 0.45, 0, 1)) : 1);
+      ctx.globalAlpha = night * this.air * moonlight;
       const dot = (x, y, r, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
       dot(mx, my, 110 * k, g); dot(mx, my, 27 * k, '#ece8df'); dot(mx - 8 * k, my - 6 * k, 5 * k, '#d9d4c9'); dot(mx + 9 * k, my + 7 * k, 3.5 * k, '#d9d4c9');
     }
-    for (const [name, alpha] of [['day', night < 1 ? 1 : 0], ['night', night]]) {
+    if (!touch) for (const [name, alpha] of [['day', night < 1 ? 1 : 0], ['night', night]]) {
       const set = art.sets[name];
       if (!alpha || !set?.ready) continue;
       ctx.globalAlpha = alpha;
       const near = art.near[name]?.ready && sharp > 0 ? art.near[name].layers : null;
       set.layers.forEach(({ c, h, foot }, i) => {
-        const s = 1 + (CONFIG.zoom[i] - 1) * e, up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H
-          + Math.pow(1 - clamp((this.up - (4 - i) * 0.06) / 0.76, 0, 1), 2.2) * h;
-        const from = H + drop - foot, stands = from + (CONFIG.stand[i] * H - from) * e - CONFIG.drift[i] * this.down * H + up;
+        const { s, stands } = this.where(i, h, foot, H, e, drop);
         const top = stands - (h - foot) * s;
         if (top >= H) return;
         ctx.globalAlpha = alpha;
@@ -210,7 +262,7 @@ function frame() {
   // the city stays at the end of the street, behind the banners and Who We Are, until Gigs covers it
   const street = window.scrollY + g.top - hero.offsetHeight;
   first.show(g.top > -vh * 0.4);
-  if (!first.on) art.near = {};
+  if (!first.on && !touch) art.near = {};
   first.fly(p, clamp((window.scrollY - hero.offsetHeight) / street, 0, 1));
   gigs.classList.toggle('is-far', g.top > vh * 2.2);
   about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
@@ -232,4 +284,7 @@ function fit() {
 window.addEventListener('resize', fit, { passive: true });
 art.fit();
 frame();
-art.get(isNight() ? 'night' : 'day').then(() => { first.open(); last.draw(); });
+art.get(isNight() ? 'night' : 'day').then(() => {
+  first.open(); last.draw();
+  if (touch) setTimeout(() => first.sharpen(), 2200); // ready before you scroll, not while you do
+});
