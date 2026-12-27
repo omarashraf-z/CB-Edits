@@ -2,12 +2,25 @@
 brackets and garlands, wings that bend away), in the same flat colours as the rest of the city.
   python tools/building.py      writes the drawing into index.html and the places of the windows into assets/css/building.css
 Everything is drawn flat (s along the wall, z up, d out towards the street) and wrapped around the building's plan.
-Colours are the classes b-..., set in assets/css/city.css. Needs numpy and shapely."""
+The jobs are written on the balconies: each name follows the curve of its own balcony and is as big as fits.
+Colours are the classes b-..., set in assets/css/city.css. Needs numpy, shapely and fonttools (with brotli)."""
 import math, os, re
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box as rect
 from shapely.ops import unary_union
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = os.path.dirname(os.path.abspath(__file__)) + '/../'; TILT = math.radians(14); ST, CT = math.sin(TILT), math.cos(TILT); U = 100
+
+JOBS = {'photographers': 'Photographers', 'directors': 'Directors', 'cinema': 'Cinematographers', 'content': 'Content creators', 'producers': 'The best producers in the city',
+        'styling': 'Styling team', 'makeup': 'Make up artists', 'models': 'Models', 'designers': 'Designers', 'graffiti': 'Graffiti artists'}
+class Type:
+    """Measures words in the site's own font. The spacing is .b-name's in city.css."""
+    def __init__(self, spacing=-.03):
+        f = TTFont(ROOT + 'assets/fonts/zt-nature.woff2')
+        if 'fvar' in f: f = instantiateVariableFont(f, {a.axisTag: (800 if a.axisTag == 'wght' else a.defaultValue) for a in f['fvar'].axes})
+        self.f, self.sp, self.em = f, spacing, f['head'].unitsPerEm; self.cap = f['OS/2'].sCapHeight / self.em
+    def width(self, t): m, h = self.f.getBestCmap(), self.f['hmtx']; return sum(h[m[ord(c)]][0] for c in t) / self.em + self.sp * (len(t) - 1)
 
 class Path:
     def __init__(self, pts):
@@ -18,7 +31,7 @@ def arc(r, a0, a1, cx=0, cy=0, n=80): return [(cx + r * math.sin(a), cy - r * ma
 
 class House:
     def __init__(self, phone):
-        self.phone, self.out, self.mark = phone, [], {}
+        self.phone, self.out, self.mark, self.names = phone, [], {}, {}
         self.build()
     # ── drawing ──
     def pr(self, path, s, d, z): x, y = path.at(s, d); return x, z * CT - y * ST
@@ -57,11 +70,12 @@ class House:
             thin += [[(x, z), (x, z + h * .4 - .1)], [(x, z + h * .4 + .1), (x, z + h * .8)]]
         self.strokes(path, thin, 0, 'b-irt'); self.strokes(path, bars, 0, 'b-ir'); e = path.len / 2
         for a, b in ((0, .06), (h * .8, h * .84), (h - .02, h + .08)): self.band(path, -e, e, (0, z + a), (0, z + b), 'b-irf')
-    def balcony(self, path, s, w, z, d=.85, brackets=2, whole=False, h=.86):
+    def balcony(self, path, s, w, z, d=.85, brackets=2, whole=False, h=.86, names=()):
         n = max(brackets, 2); m = .6 if whole else .42; xs = [x for x in np.linspace(s - w / 2 + m, s + w / 2 - m, n)]
         self.band(path, s - w / 2 + .1, s + w / 2 - .1, (0, z - .5), (0, z - .98), 'b-sd')
         for x in xs: self.bracket(path, x, z - .6, d=d * .55)
         e = Path([path.at(x, d) for x in np.linspace(s - w / 2, s + w / 2, 60)]) if whole else Path([path.at(s + w / 2 * math.copysign(abs(math.sin(t)) ** .5, math.sin(t)), d * abs(math.cos(t)) ** .45) for t in np.linspace(-math.pi / 2, math.pi / 2, 50)])
+        for key, x, room in names: self.names[key] = (e, x * e.len / w, room * e.len / w, z - .3)  # written in the middle of its front, .49 high
         a = e.len / 2; self.band(e, -a, a, (-.28, z - .72), (-.02, z - .6), 'b-sh'); self.band(e, -a, a, (0, z - .6), (0, z), 'b-hi'); self.band(e, -a, a, (.03, z - .62), (.03, z - .54), 'b-lo'); self.band(e, -a, a, (.06, z - .05), (.06, z + .03), 'b-lt')
         self.iron(Path([e.at(x, -.08) for x in np.linspace(-a, a, 70)]), z + .04, h)
     def frame(self, path, s, w, z, h, key, rise, crown, shut, door=False):
@@ -137,7 +151,7 @@ class House:
             self.shape(p, hump(1.1), .05, 'b-lt'); self.shape(p, hump(1), .05, 'b-lo'); self.shape(p, hump(.9), 0, 'b-st2'); self.garland(p, 0, zz + .85, 2.2, .35, 0); self.cartouche(p, 0, zz + .85, .4, 0); self.cornice(p, h, top + .75, .95)
             for i, z in enumerate(zs):
                 self.pilaster(p, (h - .24) * (1 if col else -1), z + .1, z + FH - .85); self.frame(p, o, 3.3, z + .02, WH, floors[i][col], .53, 'cartouche', .42)
-            for i, z in reversed(list(enumerate(zs))): self.balcony(p, o, 4.0, z)
+            for i, z in reversed(list(enumerate(zs))): self.balcony(p, o, 4.0, z, names=[(floors[i][col], 0, 3.6) if i else (floors[i][col], .12 if col else -.12, 2.8)])  # the big balcony in the middle covers a corner of the top ones
         gw, gr = (5.1, 1.5) if not ph else (6.6, 1.7); arch = op(0, gw, .5, 4.1, gr)  # the tower
         def cells(names): return [(0, 3.4 if not ph else 6.2, names[1] if not ph else names[0], .54 if not ph else 1.0)] if not ph or len(names) == 1 else [((-1, 1)[j] * 2.13, 3.35, k, .54) for j, k in enumerate(names)]
         holes = [op(s, w, z + .02, WH, rise) for names, z in zip(floors, zs) for s, w, _, rise in cells(names)] + [arch]
@@ -146,9 +160,10 @@ class House:
             for x in ((-2.86, 2.86) if not ph else (-a + .22, a - .22) + ((0,) if len(names) == 2 else ())): self.pilaster(tower, x, z + .1, z + FH - .85, .34 if x else .28)
             for s, w, k, rise in cells(names): self.frame(tower, s, w, z + .02, WH, k, rise, 'shell' if (i == 0 and not ph) or w > 5 else 'cartouche', .42 if not ph or w > 5 else 0)
         for i, (names, z) in reversed(list(enumerate(zip(floors, zs)))):
-            if (i == 0) or (ph and len(names) == 1): self.balcony(tower, 0, 2 * a - (.35 if not ph else .1), z, .95, 6 if not ph else 5, True)
+            if (i == 0) or (ph and len(names) == 1): self.balcony(tower, 0, 2 * a - (.35 if not ph else .1), z, .95, 6 if not ph else 5, True, names=[(k, s, 3.6 if len(names) == 2 else 6) for s, _, k, _ in cells(names)])
             else:
-                for s, w, _, _ in cells(names): self.balcony(tower, s, w + .72, z)
+                for s, w, k, _ in cells(names): self.balcony(tower, s, w + .72, z, names=[(k, 0, w - (.1 if not ph else -.2))])
+        self.names['graffiti'] = (Path([tower.at(x, .25) for x in np.linspace(-a, a, 60)]), 0, 4.4, .25)
         fr = 2.3; self.band(tower, -a, a, (.15, wz - .3), (.15, wz), 'b-lt'); self.band(tower, -a, a, (0, wz - .55), (0, wz - .3), 'b-sd'); self.sign = [self.pr(tower, s, .05, wz + .68) for s in np.linspace(-a, a, 60)]
         for x in ((-3.5, 3.5) if not ph else (-a + .3, a - .3)): self.bracket(tower, x, wz + fr - .1, 1.9, .4, .1)
         z = wz + 3.2; crown = len(self.out); self.cornice(tower, a, z, 1.1); self.balustrade(tower, a, z + .1, (-3.4, -1.75, 0, 1.75, 3.4) if not ph else (-a + .3, -2.2, 0, 2.2, a - .3))
@@ -171,17 +186,21 @@ class House:
             last, buf = cls, d
         o.append(f'<path class="{last}" d="{buf}"/>'); W, H = self.w * U, self.h * U; size = 112 if not self.phone else 140
         o.append(f'<path id="{name}-line" fill="none" d="M{"L".join(self.xy(p) for p in self.sign)}"/><text class="b-sign" font-size="{size}"><textPath href="#{name}-line" startOffset="50%" text-anchor="middle">Who we are</textPath></text>')
+        for key, (e, x, room, z) in self.names.items():
+            t = JOBS[key]; pts = np.array([self.pr(e, s, 0, z) for s in np.linspace(x - room / 2, x + room / 2, 40)]); long = np.hypot(*np.diff(pts, axis=0).T).sum() * U
+            fit = min(35.5, long * .83 / TYPE.width(t)); base = pts - [0, TYPE.cap * fit / 2 / U]  # the middle of the capitals on the middle of the balcony
+            o.append(f'<path id="{name}-{key}" fill="none" d="M{"L".join(self.xy(p) for p in base)}"/><text class="b-name" font-size="{fit:.1f}"><textPath href="#{name}-{key}" startOffset="50%" text-anchor="middle">{t}</textPath></text>'); print(name, key, round(fit, 1))
         return f'<svg class="bd-face bd-face--{name}" viewBox="0 0 {W:.0f} {H:.0f}" aria-hidden="true">{"".join(o)}</svg>'
     def css(self):
         out = [f'.bd{{--ratio:{self.w / self.h:.5f}}}']; X = lambda p: ((p[0] / self.w + .5) * 100, (self.hi - p[1]) / self.h * 100)
         for key, (pts, path, s, z) in self.mark.items():
             b = np.array([X(p) for p in pts]); (x0, y0), (x1, y1) = b.min(0), b.max(0)
             if key == 'crest': out.append(f'.bd-crest{{left:{(x0 + x1) / 2:.2f}%;top:{(y0 + y1) / 2:.2f}%;width:{(x1 - x0) * .78:.2f}%}}'); continue
-            g = key == 'graffiti'; big = key == 'producers' and self.phone or (key == 'directors' and not self.phone) or (self.phone and key in ('photographers', 'directors')); d, zz = (.25, .25) if g else (.95 if big else .85, z - (.42 if key == 'producers' and self.phone else .35))
-            p, q, m = (X(self.pr(path, s + o, d, zz)) for o in (-1, 1, 0)); x, y, w, h = x0 - .4, y0 - .2, x1 - x0 + .8, y1 - y0 + .4; out.append(f'.bw--{key}{{left:{x:.2f}%;top:{y:.2f}%;width:{w:.2f}%;height:{h:.2f}%;--lx:{(m[0] - x) / w * 100:.1f}%;--ly:{(m[1] - y) / h * 100:.1f}%;--turn:{math.degrees(math.atan2((q[1] - p[1]) * self.h, (q[0] - p[0]) * self.w)):.2f}deg}}')
+            x, y, w, h = x0 - .4, y0 - .2, x1 - x0 + .8, y1 - y0 + .4; out.append(f'.bw--{key}{{left:{x:.2f}%;top:{y:.2f}%;width:{w:.2f}%;height:{h:.2f}%}}')
         return out
 
 if __name__ == '__main__':
+    TYPE = Type()
     big, small = House(False), House(True)
     open(ROOT + 'assets/css/building.css', 'w').write('/* Made by tools/building.py: where the windows of the Who We Are building are. Its colours are in city.css. */\n' + '\n'.join(big.css()) + '\n@media (max-width:767px){\n' + '\n'.join('  ' + l for l in small.css()) + '\n}\n')
     f = ROOT + 'index.html'; h = open(f).read(); a, b = '<!--building-->', '<!--/building-->'; art = big.svg('wide') + small.svg('tall')
