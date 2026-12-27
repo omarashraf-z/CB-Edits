@@ -17,7 +17,7 @@
  * is -z. Colours come from the site's variables, so the room follows the contrast toggle.
  */
 
-import { exitLength } from './scroll.js?v=9fe8d621';
+import { exitLength } from './scroll.js?v=59e4b0e9';
 const CONFIG = {
   room: { radius: 4.6, height: 3.4, wainscot: 0.95 },
   slots: 12,               // slices of the wall

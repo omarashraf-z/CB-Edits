@@ -16,10 +16,9 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=9fe8d621';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=9fe8d621';
-import { g as gsap } from './gsap.js?v=9fe8d621';
-import { onSwipe } from './swipe.js?v=9fe8d621';
+import { isNight } from './theme.js?v=59e4b0e9';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=59e4b0e9';
+import { g as gsap } from './gsap.js?v=59e4b0e9';
 
 const CONFIG = {
   radius: 4.6,
@@ -60,7 +59,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=9fe8d621', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=59e4b0e9', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -172,9 +171,8 @@ class GigsRoom {
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.low = null; this.setup(); this.loading = false; if (this.near) this.load(); });
     section.addEventListener('click', e => this.onClick(e));
-    onSwipe(section, way => this.step(way));
-    section.addEventListener('touchmove', e => { if (this.goingTo && !window.lenis?.isScrolling) this.goingTo = 0; }, { passive: true }); // you've taken over
-    section.addEventListener('pointermove', e => { this.el.style.cursor = this.hitTest(e) ? 'pointer' : ''; }, { passive: true });
+    this.sideways(section);
+    section.addEventListener('pointermove', e => { this.el.style.cursor = this.hitTest(e) ? 'pointer' : this.state > 0.95 ? (this.hand ? 'grabbing' : 'grab') : ''; }, { passive: true });
   }
 
   // ── WebGL ──
@@ -430,6 +428,7 @@ class GigsRoom {
 
   /** The camera from the section's scroll: walk in with the zoom, then turn, pausing at every gig. */
   update(dt) {
+    if (this.state < 0.9 && this.slide) this.slide = null; // on your way out
     // the section's place on screen, measured every frame: the page above it and the section's own
     // height (set by work.js) can change after load. Same range as work.js's scroll timeline.
     const vh = steadyHeight(), r = this.el.getBoundingClientRect();
@@ -445,6 +444,14 @@ class GigsRoom {
     let dy = (yaw - this.cam.yaw) * kk;
     if (touch) { this.turn ||= new Glide(CONFIG.smooth, yaw); dy = (this.reduced.matches || !this.cam.set ? this.turn.set(yaw) : this.turn.go(yaw, dt, 0.0002)) - this.cam.yaw; }
     else if (Math.abs(yaw - this.cam.yaw) < 0.0002) dy = yaw - this.cam.yaw;
+    // phones: scrolled up or down and stopped between two gigs: on to the nearest one
+    if (touch && !this.slide && !this.finger && this.state === 1 && performance.now() - moved > 260 && !window.lenis?.isScrolling && s > 0.3 && s < CONFIG.slots - 0.3) {
+      if (Math.abs(this.cam.yaw / SLOT - Math.round(this.cam.yaw / SLOT)) > 0.012) { this.grab(); this.release(this.rest ?? this.cam.yaw); } else this.rest = this.cam.yaw;
+    }
+    const mine = this.slideOn(dt); // you're moving the room sideways yourself
+    if (mine !== null) { dy = mine - this.cam.yaw; this.turn?.set(mine); }
+    const told = !this.knows && this.state > 0.97 && Math.abs(this.cam.yaw) < SLOT * 0.45;
+    if (told !== this.telling) { this.telling = told; this.hint.classList.toggle('is-on', told); }
     this.cam.set = true;
     if (dz || dy || this.lastState !== this.state) this.dirty = true;
     this.lastState = this.state;
@@ -654,19 +661,131 @@ class GigsRoom {
     cap.style.transform = `translate(-50%,0) translate(${((b[2][0] + b[3][0]) / 2).toFixed(1)}px,${(Math.max(b[2][1], b[3][1]) + 16).toFixed(1)}px)`;
   }
 
+  // ── sideways: the room follows your finger (or mouse, or trackpad), glides on, and stops in front of a gig ──
+  /** The section's scroll, as in update(). */
+  span() {
+    const vh = steadyHeight(), r = this.el.getBoundingClientRect();
+    return { from: r.top + window.scrollY - vh * 0.25, len: Math.max(1, r.height - exitLength() - vh * 0.75) };
+  }
+  /** The place in the section's scroll, in slices, where you look this way: the other way round from yawAt(). */
+  slotAt(yaw) {
+    const t = clamp(yaw / SLOT, 0, CONFIG.slots), k = Math.min(CONFIG.slots - 1, Math.floor(t));
+    let a = 0, b = 1;
+    for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (m - (CONFIG.dwell * Math.sin(TAU * m)) / TAU < t - k) a = m; else b = m; }
+    return k + (a + b) / 2;
+  }
+
+  /** Take hold of the room where it is now. */
+  grab() { this.slide = { yaw: this.cam.yaw, v: 0, to: null, live: true, y: window.scrollY }; return this.slide; }
+  /** Let go: glide on with the speed it has, to the gig you'd end up at. */
+  release(start) {
+    const m = this.slide, last = CONFIG.slots;
+    let k = Math.round((m.yaw + m.v * 0.26) / SLOT);
+    const at = Math.round(start / SLOT);
+    const way = (m.yaw - start) / SLOT;
+    if (k === at && Math.abs(m.v) > 0.45) k += Math.sign(m.v); // a flick always takes you to the next one
+    else if (k === at && Math.abs(way) > 0.2) k += Math.sign(way); // and so does a short push
+    if (!CONFIG.printSlots.includes(k) && k > 0 && k < last) k += (Math.sign(m.v) || Math.sign(m.yaw - start) || 1); // not to the big window: there's no gig
+    m.to = clamp(k, 0, last) * SLOT;
+  }
   /** To the next gig, or the one before. */
   step(way) {
     if (this.state < 0.95) return;
-    const vh = steadyHeight(), r = this.el.getBoundingClientRect(), len = r.height - exitLength() - vh * 0.75, from = r.top + window.scrollY - vh * 0.25;
-    const share = CONFIG.turnTo - CONFIG.turnFrom, now = performance.now();
-    // swiping again while it still turns counts from where it's going
-    const at = this.goingTo && now < this.goingTill ? this.goingTo : (((window.scrollY - from) / len - CONFIG.turnFrom) / share) * CONFIG.slots;
-    const to = way > 0 ? CONFIG.printSlots.find(k => k > at + 0.3) : CONFIG.printSlots.findLast(k => k < at - 0.3);
-    if (to === undefined) return;
-    this.goingTo = to; this.goingTill = now + 4000;
-    const y = from + len * (CONFIG.turnFrom + (share * to) / CONFIG.slots);
-    if (window.lenis) window.lenis.scrollTo(y, { duration: 1, easing: smooth, onComplete: () => { if (this.goingTo === to) this.goingTo = 0; } }); else window.scrollTo(0, y);
+    const at = (this.slide?.to ?? this.cam.yaw) / SLOT, stops = [0, ...CONFIG.printSlots, CONFIG.slots];
+    const k = way > 0 ? stops.find(n => n > at + 0.3) : stops.findLast(n => n < at - 0.3);
+    if (k === undefined) return;
+    const v = this.slide?.live ? this.slide.v : 0;
+    Object.assign(this.grab(), { to: k * SLOT, v });
+    this.found();
   }
+
+  /** One frame of it. Returns the way you look, or null when the page's own scroll decides. */
+  slideOn(dt) {
+    const m = this.slide;
+    if (!m) return null;
+    if (!m.live) { if (Math.abs(window.scrollY - m.y) < 3) return m.yaw; this.slide = null; this.turn?.set(this.cam.yaw); return null; } // you're scrolling again
+    if (m.to !== null) { // a soft spring
+      const w = 8.5, h = Math.min(dt, 50) / 1000 / 4;
+      for (let i = 0; i < 4; i++) { m.v += (-2 * w * m.v - w * w * (m.yaw - m.to)) * h; m.yaw += m.v * h; }
+      if (Math.abs(m.yaw - m.to) < 0.0005 && Math.abs(m.v) < 0.004) { m.yaw = m.to; m.v = 0; m.live = false; this.rest = m.yaw; }
+    }
+    // the page goes along, so scrolling up or down carries on from here
+    const { from, len } = this.span(), y = from + len * (CONFIG.turnFrom + ((CONFIG.turnTo - CONFIG.turnFrom) * this.slotAt(m.yaw)) / CONFIG.slots);
+    if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+    m.y = window.scrollY;
+    return m.yaw;
+  }
+
+  sideways(section) {
+    let x0 = 0, y0 = 0, start = 0, on = false, down = false, track = [];
+    const far = CONFIG.slots * SLOT;
+    const begin = (x, y) => { down = this.state > 0.95; on = false; x0 = x; y0 = y; if (down && this.slide?.live) this.slide.live = this.slide.to === null; };
+    /** @returns whether it's a sideways move */
+    const move = (x, y, t) => {
+      if (!down) return false;
+      if (!on) {
+        const dx = Math.abs(x - x0), dy = Math.abs(y - y0);
+        if (dx < 7 && dy < 7) return false;
+        if (dy > dx) { down = false; return false; }
+        on = this.hand = true; x0 = x; start = this.cam.yaw; track = []; this.grab(); this.found();
+      }
+      let yaw = start - (x - x0) / this.f; // the wall moves as far as your finger
+      if (yaw < 0) yaw *= 0.25; else if (yaw > far) yaw = far + (yaw - far) * 0.25;
+      this.slide.yaw = yaw;
+      track.push([t, yaw]);
+      while (track.length > 2 && t - track[0][0] > 90) track.shift();
+      return true;
+    };
+    const end = (t, cancelled) => {
+      this.hand = false;
+      if (on) {
+        const [a, b] = [track[0], track[track.length - 1]];
+        this.slide.v = b && b[0] > a[0] && t - b[0] < 110 ? clamp((b[1] - a[1]) / ((b[0] - a[0]) / 1000), -9, 9) : 0;
+        this.release(start);
+      } else if (!cancelled && down && this.slide && !this.slide.live && Math.abs(this.slide.yaw / SLOT - Math.round(this.slide.yaw / SLOT)) > 0.01) { this.grab(); this.release(this.cam.yaw); } // touched while it was gliding
+      const was = on;
+      on = down = false;
+      return was;
+    };
+    if (touch) {
+      const at = e => e.touches[0];
+      section.addEventListener('touchstart', () => { this.finger = true; }, { passive: true });
+      for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, () => { this.finger = false; }, { passive: true });
+      section.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(at(e).clientX, at(e).clientY); else end(e.timeStamp); }, { passive: true });
+      section.addEventListener('touchmove', e => { if (e.touches.length === 1) move(at(e).clientX, at(e).clientY, e.timeStamp); }, { passive: true });
+      section.addEventListener('touchend', e => end(e.timeStamp), { passive: true });
+      section.addEventListener('touchcancel', e => end(e.timeStamp, true), { passive: true }); // the phone took over: you're scrolling up or down
+    } else {
+      let idle = 0, dragged = false;
+      section.addEventListener('pointerdown', e => { if (e.button === 0) { dragged = false; begin(e.clientX, e.clientY); } });
+      window.addEventListener('pointermove', e => { if (down && move(e.clientX, e.clientY, e.timeStamp)) { dragged = true; this.el.style.cursor = 'grabbing'; } }, { passive: true });
+      window.addEventListener('pointerup', e => { if (down) end(e.timeStamp); });
+      section.addEventListener('click', e => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true); // the end of a drag isn't a click
+      section.addEventListener('dragstart', e => e.preventDefault());
+      // sideways on a trackpad
+      section.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) { if (this.slide?.live && !on) this.slide.live = false; return; }
+        if (this.state < 0.95) return;
+        e.preventDefault(); e.stopPropagation(); // not the browser's "back", not the page
+        if (!this.slide?.live || this.slide.to !== null) { this.grab(); start = this.cam.yaw; }
+        this.found();
+        this.slide.yaw = clamp(this.slide.yaw + e.deltaX / this.f, 0, far);
+        clearTimeout(idle);
+        idle = setTimeout(() => { if (this.slide?.live && this.slide.to === null && !on) this.release(this.slide.yaw); }, 130);
+      }, { passive: false });
+    }
+    window.addEventListener('keydown', e => {
+      if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || !this.visible || document.querySelector('project-detail')?.dataset.state === 'open' || document.querySelector('dialog[open]')) return;
+      this.step(e.key === 'ArrowRight' ? 1 : -1);
+    });
+    // the note that says so, until you've done it once
+    this.hint = document.createElement('p');
+    this.hint.className = 'gig-hint';
+    this.hint.setAttribute('aria-hidden', 'true');
+    this.hint.innerHTML = `${touch ? 'swipe' : 'drag'}<svg viewBox="0 0 64 24"><path d="M3 9C18 20 38 20 59 11M47 3L60 11L50 21"/></svg>`;
+    this.cap.after(this.hint);
+  }
+  found() { if (!this.knows) { this.knows = true; this.hint.classList.add('is-done'); } }
 
   hitTest(e) {
     if (!this.hit) return null;
@@ -695,5 +814,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=9fe8d621');
+  else import('./gigs-room-drawn.js?v=59e4b0e9');
 }
