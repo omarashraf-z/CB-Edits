@@ -19,7 +19,9 @@ const list = [];
 let last = NaN, queued = false;
 const run = () => { queued = false; const y = window.scrollY; if (y !== last) { last = y; for (const fn of list) fn(y); } };
 window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
-const join = () => { if (!window.lenis) return false; window.lenis.on('scroll', run); return true; };
+const join = () => {
+  if (touch) return true; // the phone's own scroll event is all there is
+  if (!window.lenis) return false; window.lenis.on('scroll', run); return true; };
 if (!join()) window.addEventListener('load', join, { once: true });
 
 export function onScroll(fn) { list.push(fn); }

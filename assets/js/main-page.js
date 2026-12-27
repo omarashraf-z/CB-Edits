@@ -6,9 +6,9 @@
  * Last page: the same flight backwards. The skyline waits behind the Gigs building, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js';
-import { isNight } from './theme.js';
+import { clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=dd6547d1';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=dd6547d1';
+import { isNight } from './theme.js?v=dd6547d1';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -92,6 +92,7 @@ class City {
     this.rise = rise && !reduced.matches ? 0 : 1; // the buildings come up when the page opens
     this.up = this.air = 1; // how far the city has risen into place, and how much of the sky (moon, birds) shows
     this.on = false;
+    this.sheets = new Map(); // phones: a drawing → its sheet on this page
     document.addEventListener('themechange', () => this.change());
   }
 
@@ -106,7 +107,7 @@ class City {
     if (on === this.on) return;
     this.on = on;
     this.sky = '';
-    if (on) { this.size(); this.draw(); } else { this.canvas.width = this.canvas.height = 0; for (const c of [...this.el.children]) if (c !== this.canvas) c.remove(); }
+    if (on) { this.size(); this.draw(); } else { this.canvas.width = this.canvas.height = 0; for (const src of [...this.sheets.keys()]) this.toss(src); }
   }
 
   size() {
@@ -115,8 +116,8 @@ class City {
   }
 
   fly(p, down) {
-    if (reduced.matches) down = 0;
-    if (touch) { this.to = [p, down]; if (!this.chasing && (p !== this.p || down !== this.down)) { this.chasing = performance.now(); requestAnimationFrame(t => this.chase(t)); } return; }
+    if (reduced.matches || touch) down = 0;
+    if (touch) { if (p > 0.05) this.sharpen(); this.to = [p, 0]; if (!this.chasing && (p !== this.p || down !== this.down)) { this.chasing = performance.now(); requestAnimationFrame(t => this.chase(t)); } return; }
     if (p === this.p && down === this.down) return;
     this.p = p; this.down = down;
     if (p > 0.05) this.sharpen();
@@ -175,12 +176,22 @@ class City {
   /** Phones: the layers are sheets that the graphics chip moves and scales; nothing is drawn again. */
   place(W, H, e, sharp, drop) {
     const used = new Set(), now = performance.now();
-    const put = (c, w, h, x, y, s, alpha, z) => {
-      used.add(c);
-      if (c.parentNode !== this.el || !c.sheet) { c.sheet = 1; c.className = 'cx-layer'; c.style.width = `${w}px`; c.style.height = `${h}px`; this.el.append(c); }
+    const put = (src, w, h, x, y, s, alpha, z) => {
+      used.add(src);
+      let c = this.sheets.get(src);
+      if (!c) {
+        c = document.createElement('canvas'); c.className = 'cx-layer';
+        c.width = src.width; c.height = src.height; c.style.width = `${w}px`; c.style.height = `${h}px`;
+        this.el.append(c); this.sheets.set(src, c);
+        c.getContext('2d').drawImage(src, 0, 0); // only now: Safari doesn't show what was drawn before the canvas was on the page
+      }
+      if (c.hid) { c.hid = false; c.style.visibility = ''; }
       c.style.zIndex = z; c.style.opacity = alpha; c.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;
     };
-    [['day', this.night < 1 ? 1 : 0], ['night', this.night]].forEach(([name, alpha], n) => {
+    // all the way in, behind About and Who We Are, nothing moves any more: one still picture instead of five see-through ones
+    const name = isNight() ? 'night' : 'day', still = e === 1 && this.night === (isNight() ? 1 : 0) && this.flat(name, W, H, drop);
+    if (still) put(still, W, H, 0, 0, 1, 1, 25);
+    else [['day', this.night < 1 ? 1 : 0], ['night', this.night]].forEach(([name, alpha], n) => {
       const set = art.sets[name], near = art.near[name]?.layers;
       if (!alpha || !set?.ready) return;
       set.layers.forEach(({ c, h, foot }, i) => {
@@ -191,8 +202,24 @@ class City {
         if (q && now - q.born < 250) requestAnimationFrame(() => this.draw());
       });
     });
-    for (const c of [...this.el.children]) if (c !== this.canvas && !used.has(c)) c.remove();
+    // not needed right now: out of sight; not needed any more (day after night has come): gone
+    const live = new Set(['day', 'night'].flatMap(n => (n === (isNight() ? 'night' : 'day') ? [...(art.sets[n]?.layers || []), ...(art.near[n]?.layers || []), art.near[n]?.still].map(l => l?.c) : [])));
+    for (const [src, c] of this.sheets) if (!used.has(src)) { if (!live.has(src)) this.toss(src); else if (!c.hid) { c.hid = true; c.style.visibility = 'hidden'; } }
   }
+  /** The five close layers in one picture, as they stand at the end of the zoom. */
+  flat(name, W, H, drop) {
+    const near = art.near[name], set = art.sets[name];
+    if (!near?.ready || !set?.ready || performance.now() - Math.max(...near.layers.map(q => q.born)) < 260) return null;
+    if (!near.still) {
+      const c = document.createElement('canvas'), dpr = near.layers[0].c.width / near.layers[0].w / CONFIG.zoom[0], g = c.getContext('2d');
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      g.scale(dpr, dpr);
+      near.layers.forEach((q, i) => { const { s, stands } = this.where(i, set.layers[i].h, set.layers[i].foot, H, 1, drop); g.drawImage(q.c, (W - q.w * s) / 2, stands - q.up * s, q.w * s, q.h * s); });
+      near.still = { c };
+    }
+    return near.still.c;
+  }
+  toss(src) { const c = this.sheets.get(src); this.sheets.delete(src); c.remove(); c.width = c.height = 0; }
 
   draw() {
     if (!this.on || !this.canvas.width) return;
@@ -264,8 +291,8 @@ function frame() {
   first.show(g.top > -vh * 0.4);
   if (!first.on && !touch) art.near = {};
   first.fly(p, clamp((window.scrollY - hero.offsetHeight) / street, 0, 1));
-  gigs.classList.toggle('is-far', g.top > vh * 2.2);
-  about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
+  if (!touch) gigs.classList.toggle('is-far', g.top > vh * 2.2); // (switching this in the middle of a scroll costs phones more than it saves)
+  if (!touch) about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
   // the last page: its skyline rises in front of the Gigs building and the sky covers the wall
   const left = (g.bottom - vh) / exitLength(), e = clamp(1 - left, 0, 1);
   end.style.visibility = left < 1 ? '' : 'hidden';

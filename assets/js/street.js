@@ -6,9 +6,9 @@
  * down the street, so near buildings move faster than far ones. Between them you see the city (main-page.js).
  * It ends behind the roof of the Gigs building.
  */
-import { DAY, NIGHT } from './cairo-skyline.js';
-import { isNight } from './theme.js';
-import { onScroll, touch } from './scroll.js';
+import { DAY, NIGHT } from './cairo-skyline.js?v=dd6547d1';
+import { isNight } from './theme.js?v=dd6547d1';
+import { onScroll, touch } from './scroll.js?v=dd6547d1';
 
 const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
@@ -48,9 +48,7 @@ function hash(a, b, c) {
 class Street {
   constructor(canvas) {
     this.canvas = canvas;
-    // phones: two narrow sheets at the sides, instead of one as big as the screen
     this.sheets = [canvas];
-    if (touch) { const other = canvas.cloneNode(); canvas.after(other); this.sheets.push(other); canvas.classList.add('is-left'); other.classList.add('is-right'); }
     this.stage = canvas.closest('.cx-stage');
     this.about = this.stage.querySelector('.s-about');
     this.card = this.about.querySelector('.js-inner');
@@ -261,5 +259,52 @@ class Street {
   }
 }
 
+/**
+ * Phones: the walls beside the banners are only a finger wide, so they are painted once, as tall as the street,
+ * and scroll with the page. Nothing is drawn while you scroll.
+ */
+function still(canvas) {
+  const about = canvas.closest('.cx-stage').querySelector('.s-about'), card = about.querySelector('.js-inner');
+  canvas.remove();
+  const sides = ['left', 'right'].map(side => { const c = document.createElement('canvas'); c.className = `street-still is-${side}`; c.setAttribute('aria-hidden', 'true'); about.prepend(c); return c; });
+  const roofs = [[96, 168], [150, 104]], tops = [['tank', 'antenna'], ['antenna', 'tank']];
+  let size = '';
+  const draw = () => {
+    const w = Math.ceil((document.documentElement.clientWidth - card.offsetWidth) / 2) + 4, h = about.offsetHeight, dpr = Math.min(window.devicePixelRatio || 1, 2, 8000 / h);
+    size = `${w}x${h}`;
+    const P = isNight() ? PAL.night : PAL.day;
+    sides.forEach((c, side) => {
+      c.style.width = `${w}px`; c.style.height = `${h}px`;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      const ctx = c.getContext('2d');
+      if (side) ctx.setTransform(-dpr, 0, 0, dpr, w * dpr, 0); else ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // the right side is mirrored
+      const near = Math.round(w * 0.46), cell = CONFIG.cell, win = CONFIG.win;
+      [[3, near - 1, w, roofs[side][1]], [4, -2, near, roofs[side][0]]].forEach(([tone, x0, x1, roof], n) => {
+        const t = P[tone], slope = (x1 - x0) * 0.3;
+        ctx.globalAlpha = 1; ctx.fillStyle = css(t.wall);
+        ctx.beginPath(); ctx.moveTo(x0, roof - slope); ctx.lineTo(x1, roof); ctx.lineTo(x1, h); ctx.lineTo(x0, h); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x0, roof - slope - 3); ctx.lineTo(x1 + 1.5, roof - 3); ctx.lineTo(x1 + 1.5, roof + 4); ctx.lineTo(x0, roof - slope + 4); ctx.fill();
+        Street.prototype.roofItem.call({ ctx }, tops[side][1 - n], (x0 + x1) / 2 + 1, roof - slope / 2, n ? 1.5 : 1.25);
+        // the windows, seen from the side
+        const cols = Math.max(1, Math.round((x1 - x0) / 7)), step = (x1 - x0) / cols;
+        ctx.fillStyle = css(t.win); ctx.globalAlpha = 0.88; ctx.beginPath();
+        for (let k = 0; k < cols; k++) for (let r = 0; roof + 20 + r * cell < h; r++) {
+          if (hash(side * 40 + n, r, k) > t.lit) continue;
+          ctx.rect(x0 + step * (k + 0.5) - step * 0.2, roof + 20 + r * cell - (slope * (cols - k - 0.5)) / cols, step * 0.4, win);
+        }
+        ctx.fill();
+      });
+    });
+  };
+  draw();
+  new ResizeObserver(() => { const w = Math.ceil((document.documentElement.clientWidth - card.offsetWidth) / 2) + 4; if (`${w}x${about.offsetHeight}` !== size) draw(); }).observe(about);
+  document.addEventListener('themechange', () => {
+    const old = sides.map(c => { const o = c.cloneNode(); c.after(o); o.getContext('2d').drawImage(c, 0, 0); return o; });
+    draw();
+    old.forEach(o => { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, easing: 'ease-in-out' }).onfinish = () => o.remove(); });
+  });
+}
+
 const canvas = document.querySelector('.cx-street');
-if (canvas) window.cityStreet = new Street(canvas);
+if (canvas && touch) still(canvas);
+else if (canvas) window.cityStreet = new Street(canvas);

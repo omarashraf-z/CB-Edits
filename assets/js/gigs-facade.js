@@ -8,8 +8,9 @@
  *
  * Colours: the .s__facade rules in assets/css/city.css.
  */
-import { g as gsap } from './gsap.js';
-import { exitLength, steadyHeight } from './scroll.js';
+import { g as gsap } from './gsap.js?v=dd6547d1';
+import { paint, repaint } from './bitmap.js?v=dd6547d1';
+import { exitLength, steadyHeight, touch } from './scroll.js?v=dd6547d1';
 
 const CONFIG = {
   // in units of the big window: 360 = its width
@@ -70,6 +71,13 @@ class GigsFacade {
     this.paths = {};
     for (const [sheet, names] of Object.entries(SHEETS))
       for (const n of names) this.paths[n] = make('path', `s__facade__${n.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}`, sheet === 'wall' ? this.g : sheet === 'panes' ? moving : this.sheets[sheet]);
+    // phones: the wall, the frame and the balcony are painted into pictures, so flying in only moves pictures
+    if (touch) {
+      this.svg.parentNode.classList.add('is-painted');
+      const sheet = after => { const c = document.createElement('canvas'); c.className = 's__picture'; after.before(c); return c; };
+      this.pictures = { wall: sheet(this.svg), frame: sheet(this.sheets.frame), front: sheet(this.sheets.front) };
+      document.addEventListener('themechange', () => { for (const n in this.pictures) if (this.boxes) repaint(this.pictures[n], () => this.picture(n)); });
+    }
     // the window itself, balcony and all, and the note painted beside it: a click flies you in to the gigs
     this.hit = make('path', 's__hit', this.sheets.front);
     this.hit.addEventListener('click', () => this.enter());
@@ -85,6 +93,12 @@ class GigsFacade {
     new IntersectionObserver(([e]) => { if (e.isIntersecting) gsap.ticker.add(this.tick); else gsap.ticker.remove(this.tick); }).observe(section);
   }
 
+  picture(name) {
+    const { box, z } = this.boxes[name], c = this.pictures[name], dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
+    paint(c, [...(name === 'wall' ? [this.svg.querySelector('.js-mask-path-outer')] : []), ...SHEETS[name].map(n => this.paths[n])], box, Math.min(z * dpr, 3800 / Math.max(box.w, box.h)));
+  }
+
   tick() {
     const state = clamp(parseFloat(this.scene?.style.getPropertyValue('--state')) || 0, 0, 1);
     // --state follows the zoom with a steep ease-in; its 4th root is roughly how far in you are
@@ -92,6 +106,8 @@ class GigsFacade {
     // once you're on your way in, clicks are for the gigs
     const away = state > 0.6;
     if (away !== this.away) { this.away = away; this.el.classList.toggle('is-inside', away); }
+    const gone = state > 0.999;
+    if (gone !== this.gone) { this.gone = gone; this.el.classList.toggle('is-through', gone); }
     if (Math.abs(t - this.open) > 0.001) { this.open = t; this.drawPanes(); }
   }
 
@@ -267,6 +283,11 @@ class GigsFacade {
     place(this.sheets.panes, 1, Math.floor(o.x), Math.floor(o.y), Math.ceil(o.w) + 1, Math.ceil(o.h) + 1);
     place(this.sheets.front, 2.5, Math.floor(o.x - o.w * 0.24), Math.floor(o.y - o.w * 0.22), Math.ceil(o.w * 1.48), Math.ceil(o.h + o.w * 0.44));
     this.hit.setAttribute('d', opening(o.x - o.w * 0.08, o.y - o.w * 0.08, o.w * 1.16, o.h + o.w * 0.08, m.rise) + rect(o.x - o.w * 0.18, o.y + o.h - o.w * 0.22, o.w * 1.36, o.w * 0.32));
+    if (touch) {
+      const box = (x, y, w, h) => ({ x: Math.floor(x), y: Math.floor(y), w: Math.ceil(w), h: Math.ceil(h) });
+      this.boxes = { wall: { z: 1, box: box(0, 0, W, H + under) }, frame: { z: 1.6, box: box(o.x - o.w * 0.34, o.y - o.w * 0.1, o.w * 1.68, o.h + o.w * 0.12) }, front: { z: 1.6, box: box(o.x - o.w * 0.24, o.y - o.w * 0.22, o.w * 1.48, o.h + o.w * 0.44) } };
+      for (const n in this.pictures) this.picture(n);
+    }
     // beside the arch; where there's no room for it (phones), on one line above
     const u = o.w / 360, mid = o.x + o.w / 2, wide = W / 2 / u > 400;
     if (wide) place(this.note, 2.5, mid - 353 * u, o.y - 70 * u, 186 * u, 150 * u); else place(this.note, 2.5, mid - 236 * u, o.y - 106 * u, 224 * u, 118 * u);
