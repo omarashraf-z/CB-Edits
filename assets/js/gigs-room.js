@@ -16,10 +16,10 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=436034d0';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=436034d0';
-import { g as gsap } from './gsap.js?v=436034d0';
-import { onSwipe } from './swipe.js?v=436034d0';
+import { isNight } from './theme.js?v=9fe8d621';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=9fe8d621';
+import { g as gsap } from './gsap.js?v=9fe8d621';
+import { onSwipe } from './swipe.js?v=9fe8d621';
 
 const CONFIG = {
   radius: 4.6,
@@ -60,7 +60,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=436034d0', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=9fe8d621', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -162,7 +162,7 @@ class GigsRoom {
     document.addEventListener('themechange', () => this.change());
     new ResizeObserver(() => this.resize()).observe(canvas);
     // phones: start as soon as you touch the page, so there is time to unpack one picture at a time
-    if (touch) { const go = () => this.load(); window.addEventListener('touchstart', go, { passive: true, once: true }); window.addEventListener('load', () => setTimeout(go, 1800), { once: true }); }
+    if (touch) { const go = () => this.load(); window.addEventListener('touchstart', go, { passive: true, once: true }); window.addEventListener('load', () => setTimeout(go, window.scrollY > window.innerHeight ? 0 : 1200), { once: true }); }
     // start fetching the room a couple of screens before it is reached
     new IntersectionObserver(([e]) => { this.near = e.isIntersecting; if (this.near) { if (!touch) this.load(); this.pump(); } else this.dropAll(); }, { rootMargin: touch ? '3000% 0px' : '250% 0px' }).observe(section);
     // the window's opening on the page (work.js), to draw only what shows through it
@@ -335,7 +335,6 @@ class GigsRoom {
     // phones and small computers get smaller pictures for the walk and the prints
     this.light = window.innerWidth <= 767 || (navigator.deviceMemory || 8) <= 4;
     this.loadSet(isNight() ? 'night' : 'day');
-    this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}${this.light ? 'sm/' : ''}w${pad2(i)}.webp`, { depth: true }));
     for (const pr of this.prints) {
       if (!pr.src) continue;
       pr.map = this.picture(pr.src, { mip: true, light: touch ? 640 : 900 });
@@ -354,7 +353,13 @@ class GigsRoom {
     if (this.sets[name]) return this.sets[name];
     const url = `${CONFIG.images}${name}-`, set = this.sets[name] = { slices: {} }, whole = { mip: true, round: true };
     set.room = this.picture(`${url}room-2k.webp`, whole);
-    set.walk = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}${this.light ? 'sm/' : ''}${name}-w${pad2(i)}.webp`));
+    // step by step from the window, each with its distances: the first two are enough to see the room from outside
+    const from = `${CONFIG.images}${this.light ? 'sm/' : ''}`;
+    set.walk = [];
+    for (let i = 0; i < CONFIG.walk.steps; i++) {
+      set.walk[i] = this.picture(`${from}${name}-w${pad2(i)}.webp`);
+      this.depths[i] ||= this.picture(`${from}w${pad2(i)}.webp`, { depth: true });
+    }
     set.room.done.then(() => { set.big = this.picture(`${url}room-4k.webp`, whole); });
     return set;
   }
@@ -690,5 +695,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=436034d0');
+  else import('./gigs-room-drawn.js?v=9fe8d621');
 }

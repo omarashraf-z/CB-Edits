@@ -411,6 +411,7 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   .s-work:is(.is-inside,.is-covered) .s__press{pointer-events:none}
   .ct:before{display:none}.ct-fade{position:absolute;inset:0;background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
   .ct-fade,.ct-copy,.ct-strip{will-change:opacity,transform}
+  .ct:not([style*=visibility]){visibility:hidden} /* also before the scripts are here */
   .s__picture{position:absolute;pointer-events:none;will-change:transform}
   .is-through .s__mask{visibility:hidden}
   .bd-face path,.s__facade path{transition:none}

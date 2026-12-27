@@ -6,10 +6,10 @@
  * Last page: the same flight backwards. The skyline waits behind the Gigs building, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=436034d0';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=436034d0';
-import { isNight } from './theme.js?v=436034d0';
-import { leaving } from './camera.js?v=436034d0';
+import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=9fe8d621';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=9fe8d621';
+import { isNight } from './theme.js?v=9fe8d621';
+import { leaving } from './camera.js?v=9fe8d621';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -284,7 +284,7 @@ const gigs = document.querySelector('#work');
 const about = document.querySelector('#about');
 // phones: the sky that covers the wall is a sheet of its own, so fading it paints nothing
 const copy = end.querySelector('.ct-copy'), strip = end.querySelector('.ct-strip'), fade = touch ? document.createElement('div') : null;
-if (fade) { fade.className = 'ct-fade'; end.prepend(fade); }
+if (fade) { fade.className = 'ct-fade'; end.prepend(fade); end.style.visibility = 'hidden'; } // out of sight from the very start, until you get there (exit)
 
 function frame() {
   const p = clamp(window.scrollY / hero.offsetHeight, 0, 1), vh = window.innerHeight;
@@ -335,7 +335,7 @@ const exit = {
     if (e !== this.e) {
       this.e = e;
       arrive(e);
-      end.style.visibility = e > 0 ? '' : 'hidden';
+      end.style.visibility = e > 0 ? 'visible' : 'hidden';
       gigs.classList.toggle('is-leaving', e > 0 && e < 1); gigs.classList.toggle('is-covered', e > 0.35); gigs.classList.toggle('is-gone', e >= 1);
     }
     // keep looking while it moves, and while the room is still closing behind you
