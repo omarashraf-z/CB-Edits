@@ -57,24 +57,28 @@ vec2 place(vec3 q, vec3 k) { return vec2(atan(q.x, -q.z) / k.y, -asin(clamp(q.y 
 vec3 pick(sampler2D m, vec2 uv) { // the seam behind you would show without this
   vec2 dx = dFdx(uv), dy = dFdy(uv); dx.x -= round(dx.x); dy.x -= round(dy.x); return textureGrad(m, uv, dx, dy).rgb;
 }
-// returns the place in the render and how far off the match is
-vec3 find(sampler2D depth, vec3 k, vec3 ray, float t) {
+// returns the place in the render, how far off the match is, and how far away it lies
+vec4 find(sampler2D depth, vec3 k, vec3 ray, float t) {
   vec3 o = vec3(0., eye.y, k.x) - eye; vec2 uv; float off = 0.;
-  for (int i = 0; i < 9; i++) {
+  for (int i = 0; i < 18; i++) {
     vec3 q = ray * t - o; uv = place(q, k);
     float d = textureLod(depth, uv, 0.).r; off = d - length(q);
-    float n = dot(o + normalize(q) * d, ray); t = max(.2, mix(t, n, i < 5 ? 1. : .6));
+    float n = dot(o + normalize(q) * d, ray); t = max(.2, mix(t, n, i < 4 ? 1. : i < 11 ? .55 : .3));
   }
-  return vec3(uv, abs(off) / t);
+  return vec4(uv, abs(off) / t, t);
 }
 void main() {
   vec3 ray = normalize(fwd + right * p.x / lens.x + up * p.y / lens.y);
   if (eye.z < .004) { color = vec4(pick(mapA, place(ray, keyA)), 1.) * alpha; return; }
-  vec3 a = find(depthA, keyA, ray, 1.4), a2 = find(depthA, keyA, ray, 6.); if (a.z > .02) a = a2;
-  vec3 b = find(depthB, keyB, ray, 1.4), b2 = find(depthB, keyB, ray, 6.); if (b.z > .02) b = b2;
+  vec4 a = find(depthA, keyA, ray, 1.4), a2 = find(depthA, keyA, ray, 6.); if (a.z > .02) a = a2;
+  vec4 b = find(depthB, keyB, ray, 1.4), b2 = find(depthB, keyB, ray, 6.); if (b.z > .02) b = b2;
   vec2 e = abs(b.xy - .5); float inside = step(max(e.x, e.y), .499);
   float wa = (1. - mixB) * (1. - smoothstep(.012, .05, a.z)) + .0004 / (.002 + a.z);
   float wb = (mixB * (1. - smoothstep(.012, .05, b.z)) + .0004 / (.002 + b.z)) * inside;
+  // where the two disagree, the nearer thing is the one you'd see
+  float okA = 1. - smoothstep(.012, .05, a.z), okB = (1. - smoothstep(.012, .05, b.z)) * inside;
+  wb *= 1. - okA * smoothstep(.04, .12, 1. - a.w / b.w); wa *= 1. - okB * smoothstep(.04, .12, 1. - b.w / a.w);
+  wa += okA * smoothstep(.04, .12, 1. - a.w / b.w); wb += okB * smoothstep(.04, .12, 1. - b.w / a.w);
   color = vec4((pick(mapA, a.xy) * wa + pick(mapB, b.xy) * wb) / (wa + wb), 1.) * alpha;
 }`;
 const QUAD_VS = `
@@ -303,7 +307,7 @@ class GigsRoom {
     const fading = this.prints.some(pr => pr.shown && pr.ready < 1);
     if (!W || this.lost || !this.loading || !(this.dirty || fading)) return;
     this.dirty = false;
-    const { yaw, z: cz } = this.cam;
+    const { yaw } = this.cam, cz = Math.abs(wrap(yaw)) < 0.03 ? this.cam.z : 0; // turning only happens in the middle of the room
     const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(CONFIG.pitch), cp = Math.cos(CONFIG.pitch);
     const R = [cy, 0, sy], U = [-sy * sp, cp, cy * sp], F = [sy * cp, sp, -cy * cp], e = [0, CONFIG.eye, cz];
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -317,7 +321,7 @@ class GigsRoom {
     const bind = (unit, t, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform1i(loc, unit); };
 
     // the room, from the two renders you are standing between
-    const K1 = this.keys[1], walking = cz > 0.004, i = cz < K1.z ? 0 : 1, A = this.keys[i], B = this.keys[i + 1];
+    const K1 = this.keys[1], walking = cz > 0.004 && Math.abs(wrap(yaw)) < 0.03, i = cz < K1.z ? 0 : 1, A = this.keys[i], B = this.keys[i + 1];
     const room = (set, alpha) => {
       const a = set?.[i], b = set?.[i + 1];
       if (alpha <= 0 || !a?.ready || (walking && !(b.ready && A.depth?.ready && B.depth?.ready))) return;

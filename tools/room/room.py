@@ -215,6 +215,7 @@ def lantern(x, y, z, r, h, power=9, hang=None):
     for i in range(18):
         a = i * math.tau / 18; tube([(x + p * math.cos(a + .35 * q / h), y + p * math.sin(a + .35 * q / h), z + q) for p, q in prof], .0035, BRA, res=1); tube([(x + p * math.cos(a - .35 * q / h), y + p * math.sin(a - .35 * q / h), z + q) for p, q in prof], .0035, BRA, res=1)
     for p, q in prof[2:-1:3]: torus(x, y, z + q, p, .005, BRA, seg=40)
+    if 'depth' in sys.argv: lathe(x, y, z, prof, BRA)  # solid for the distance pictures: the holes would shimmer while walking in
     lathe(x, y, z + h - .01, [(r * .34, 0), (r * .36, .015), (r * .2, .05), (r * .1, .09), (r * .12, .1), (0, .12)], BRA); lathe(x, y, z - .035, [(0, 0), (r * .12, .01), (r * .3, .03), (r * .3, .045), (0, .05)], BRA)
     lathe(x, y, z + h * .2, [(p * .5, q * .6) for p, q in prof], GLO, 20); lamp(x, y, z + h * .5, power, r * .5)
     if hang: tube([(x, y, z + h + .1), (x, y, hang)], .004, BRA, res=1); cyl(x, y, hang - .02, .05, .02, BRA)
