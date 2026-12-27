@@ -16,9 +16,9 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=c304c991';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=c304c991';
-import { g as gsap } from './gsap.js?v=c304c991';
+import { isNight } from './theme.js?v=ec27c05e';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=ec27c05e';
+import { g as gsap } from './gsap.js?v=ec27c05e';
 
 const CONFIG = {
   radius: 4.6,
@@ -59,7 +59,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=c304c991', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=ec27c05e', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -451,10 +451,14 @@ class GigsRoom {
     }
     const mine = this.slideOn(dt); // you're moving the room sideways yourself
     if (mine !== null) { dy = mine - this.cam.yaw; this.turn?.set(mine); }
-    // the first gig has only the arrow onwards, the last one only the arrow back
-    const on = (this.slide?.to ?? this.cam.yaw) / SLOT, gigs = CONFIG.printSlots, inside = this.state > 0.97 && on > gigs[0] - 0.5 && on < gigs[gigs.length - 1] + 0.5;
+    // which arrows can be pressed: also while you're on your way to the next gig and they have faded, so you can keep tapping
+    const on = (this.slide?.to ?? this.cam.yaw) / SLOT, gigs = CONFIG.printSlots, inside = this.state > 0.85 && on > gigs[0] - 0.5 && on < gigs[gigs.length - 1] + 0.5;
     const beside = !inside ? 0 : (on > gigs[0] + 0.5 ? 1 : 0) + (on < gigs[gigs.length - 1] - 0.5 ? 2 : 0);
-    if (beside !== this.beside) { this.beside = beside; this.pair?.forEach((b, i) => b.classList.toggle('is-on', !!(beside & (i + 1)))); }
+    this.pair?.forEach((b, i) => {
+      const can = !!(beside & (i + 1)), there = can || b.shown > 0; // still fading out with the name: there, but not to press
+      if (b.can !== can) { b.can = can; b.style.pointerEvents = can ? 'auto' : 'none'; }
+      if (b.there !== there) { b.there = there; b.style.visibility = there ? 'visible' : 'hidden'; }
+    });
     this.cam.set = true;
     if (dz || dy || this.lastState !== this.state) this.dirty = true;
     this.lastState = this.state;
@@ -658,6 +662,9 @@ class GigsRoom {
   /** Number, name and a hint under the gig in front of you. */
   caption(pr, b) {
     const { cap } = this, a = pr ? clamp((pr.focus - 0.5) / 0.25, 0, 1) * clamp((this.state - 0.85) / 0.15, 0, 1) : 0;
+    // its arrows come and go with it: only onwards at the first gig, only back at the last one
+    const n = pr ? this.prints.indexOf(pr) : -1, shown = [n > 0 ? a : 0, n >= 0 && n < this.prints.length - 1 ? a : 0];
+    this.pair?.forEach((b, i) => { if (b.shown !== shown[i]) { b.shown = shown[i]; b.style.opacity = shown[i]; } });
     if (a !== this.capAlpha) { cap.style.opacity = a; cap.style.visibility = a ? '' : 'hidden'; this.capAlpha = a; }
     if (!a) return;
     if (this.capOf !== pr) { this.capOf = pr; cap.children[0].textContent = `${pad2(this.prints.indexOf(pr) + 1)} / ${pad2(this.prints.length)}`; cap.children[1].textContent = pr.caption || ''; }
@@ -706,7 +713,7 @@ class GigsRoom {
     const m = this.slide;
     if (!m) return null;
     if (!m.live) { if (Math.abs(window.scrollY - m.y) < 3) return m.yaw; this.slide = null; this.turn?.set(this.cam.yaw); return null; } // you're scrolling again
-    if (!this.hand && Math.abs(window.scrollY - m.y) > 50) { this.slide = null; return null; } // something else moved the page (the menu): let it
+    if (!this.hand && (Math.abs(window.scrollY - m.y) > 50 || (touch && window.lenis?.isScrolling))) { this.slide = null; return null; } // something else moved the page (the menu): let it
     if (m.to !== null) { // a soft spring
       const w = 8.5, h = Math.min(dt, 50) / 1000 / 4;
       for (let i = 0; i < 4; i++) { m.v += (-2 * w * m.v - w * w * (m.yaw - m.to)) * h; m.yaw += m.v * h; }
@@ -727,7 +734,6 @@ class GigsRoom {
       b.setAttribute('aria-label', way < 0 ? 'Previous gig' : 'Next gig');
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L17 12L8 21"/></svg>';
       b.addEventListener('click', e => { e.stopPropagation(); this.step(way); });
-      for (const n of ['pointerdown', 'touchstart']) b.addEventListener(n, e => e.stopPropagation(), { passive: true }); // not the start of a drag
       this.cap.after(b);
       return b;
     });
@@ -738,14 +744,16 @@ class GigsRoom {
     const away = CONFIG.radius - 0.12 - (this.mobile ? CONFIG.print.forwardMobile : CONFIG.print.forward), size = this.mobile ? 46 : 56;
     const half = (this.f * (CONFIG.print.maxWidth + 0.146)) / 2 / away, x = Math.min(half + (this.mobile ? 8 : 34) + size / 2, this.W / 2 - size / 2 - 8);
     const y = this.H / 2 - this.f * ((CONFIG.print.focusY - CONFIG.eye) / away - CONFIG.pitch);
-    this.pair.forEach((b, i) => { b.style.cssText = `width:${size}px;height:${size}px;left:${(this.W / 2 + (i ? x : -x) - size / 2).toFixed(1)}px;top:${(y - size / 2).toFixed(1)}px`; });
+    this.pair.forEach((b, i) => { Object.assign(b.style, { width: `${size}px`, height: `${size}px`, left: `${(this.W / 2 + (i ? x : -x) - size / 2).toFixed(1)}px`, top: `${(y - size / 2).toFixed(1)}px` }); });
   }
 
   sideways(section) {
     this.arrows();
     let x0 = 0, y0 = 0, start = 0, on = false, down = false, track = [];
     const far = CONFIG.slots * SLOT;
-    const begin = (x, y) => { down = this.state > 0.95; on = false; x0 = x; y0 = y; if (down && this.slide?.live) this.slide.live = this.slide.to === null; };
+    // on an arrow it can still become a swipe; if it stays a tap, the room keeps gliding
+    let arrow = false;
+    const begin = (x, y, e) => { arrow = !!e.target.closest?.('.gig-go'); down = this.state > 0.95; on = false; x0 = x; y0 = y; if (down && !arrow && this.slide?.live) this.slide.live = this.slide.to === null; };
     /** @returns whether it's a sideways move */
     const move = (x, y, t) => {
       if (!down) return false;
@@ -768,7 +776,7 @@ class GigsRoom {
         const [a, b] = [track[0], track[track.length - 1]];
         this.slide.v = b && b[0] > a[0] && t - b[0] < 110 ? clamp((b[1] - a[1]) / ((b[0] - a[0]) / 1000), -9, 9) : 0;
         this.release(start);
-      } else if (!cancelled && down && this.slide && !this.slide.live && Math.abs(this.slide.yaw / SLOT - Math.round(this.slide.yaw / SLOT)) > 0.01) { this.grab(); this.release(this.cam.yaw); } // touched while it was gliding
+      } else if (!cancelled && !arrow && down && this.slide && !this.slide.live && Math.abs(this.slide.yaw / SLOT - Math.round(this.slide.yaw / SLOT)) > 0.01) { this.grab(); this.release(this.cam.yaw); } // touched while it was gliding
       const was = on;
       on = down = false;
       return was;
@@ -777,13 +785,13 @@ class GigsRoom {
       const at = e => e.touches[0];
       section.addEventListener('touchstart', () => { this.finger = true; }, { passive: true });
       for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, () => { this.finger = false; }, { passive: true });
-      section.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(at(e).clientX, at(e).clientY); else end(e.timeStamp); }, { passive: true });
+      section.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(at(e).clientX, at(e).clientY, e); else end(e.timeStamp); }, { passive: true });
       section.addEventListener('touchmove', e => { if (e.touches.length === 1) move(at(e).clientX, at(e).clientY, e.timeStamp); }, { passive: true });
       section.addEventListener('touchend', e => end(e.timeStamp), { passive: true });
       section.addEventListener('touchcancel', e => end(e.timeStamp, true), { passive: true }); // the phone took over: you're scrolling up or down
     } else {
       let idle = 0, dragged = false;
-      section.addEventListener('pointerdown', e => { if (e.button === 0) { dragged = false; begin(e.clientX, e.clientY); } });
+      section.addEventListener('pointerdown', e => { if (e.button === 0) { dragged = false; begin(e.clientX, e.clientY, e); } });
       window.addEventListener('pointermove', e => { if (down && move(e.clientX, e.clientY, e.timeStamp)) { dragged = true; this.el.style.cursor = 'grabbing'; } }, { passive: true });
       window.addEventListener('pointerup', e => { if (down) end(e.timeStamp); });
       section.addEventListener('click', e => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true); // the end of a drag isn't a click
@@ -832,5 +840,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=c304c991');
+  else import('./gigs-room-drawn.js?v=ec27c05e');
 }
