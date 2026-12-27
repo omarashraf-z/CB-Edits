@@ -16,9 +16,9 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=59e4b0e9';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=59e4b0e9';
-import { g as gsap } from './gsap.js?v=59e4b0e9';
+import { isNight } from './theme.js?v=7198307f';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=7198307f';
+import { g as gsap } from './gsap.js?v=7198307f';
 
 const CONFIG = {
   radius: 4.6,
@@ -59,7 +59,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=59e4b0e9', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=7198307f', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -450,8 +450,6 @@ class GigsRoom {
     }
     const mine = this.slideOn(dt); // you're moving the room sideways yourself
     if (mine !== null) { dy = mine - this.cam.yaw; this.turn?.set(mine); }
-    const told = !this.knows && this.state > 0.97 && Math.abs(this.cam.yaw) < SLOT * 0.45;
-    if (told !== this.telling) { this.telling = told; this.hint.classList.toggle('is-on', told); }
     this.cam.set = true;
     if (dz || dy || this.lastState !== this.state) this.dirty = true;
     this.lastState = this.state;
@@ -696,7 +694,6 @@ class GigsRoom {
     if (k === undefined) return;
     const v = this.slide?.live ? this.slide.v : 0;
     Object.assign(this.grab(), { to: k * SLOT, v });
-    this.found();
   }
 
   /** One frame of it. Returns the way you look, or null when the page's own scroll decides. */
@@ -727,7 +724,7 @@ class GigsRoom {
         const dx = Math.abs(x - x0), dy = Math.abs(y - y0);
         if (dx < 7 && dy < 7) return false;
         if (dy > dx) { down = false; return false; }
-        on = this.hand = true; x0 = x; start = this.cam.yaw; track = []; this.grab(); this.found();
+        on = this.hand = true; x0 = x; start = this.cam.yaw; track = []; this.grab();
       }
       let yaw = start - (x - x0) / this.f; // the wall moves as far as your finger
       if (yaw < 0) yaw *= 0.25; else if (yaw > far) yaw = far + (yaw - far) * 0.25;
@@ -768,7 +765,6 @@ class GigsRoom {
         if (this.state < 0.95) return;
         e.preventDefault(); e.stopPropagation(); // not the browser's "back", not the page
         if (!this.slide?.live || this.slide.to !== null) { this.grab(); start = this.cam.yaw; }
-        this.found();
         this.slide.yaw = clamp(this.slide.yaw + e.deltaX / this.f, 0, far);
         clearTimeout(idle);
         idle = setTimeout(() => { if (this.slide?.live && this.slide.to === null && !on) this.release(this.slide.yaw); }, 130);
@@ -778,14 +774,7 @@ class GigsRoom {
       if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || !this.visible || document.querySelector('project-detail')?.dataset.state === 'open' || document.querySelector('dialog[open]')) return;
       this.step(e.key === 'ArrowRight' ? 1 : -1);
     });
-    // the note that says so, until you've done it once
-    this.hint = document.createElement('p');
-    this.hint.className = 'gig-hint';
-    this.hint.setAttribute('aria-hidden', 'true');
-    this.hint.innerHTML = `${touch ? 'swipe' : 'drag'}<svg viewBox="0 0 64 24"><path d="M3 9C18 20 38 20 59 11M47 3L60 11L50 21"/></svg>`;
-    this.cap.after(this.hint);
   }
-  found() { if (!this.knows) { this.knows = true; this.hint.classList.add('is-done'); } }
 
   hitTest(e) {
     if (!this.hit) return null;
@@ -814,5 +803,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=59e4b0e9');
+  else import('./gigs-room-drawn.js?v=7198307f');
 }

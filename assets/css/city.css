@@ -340,12 +340,6 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
 .gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;pointer-events:none;will-change:transform,opacity}
 .gig-cap strong{font-size:clamp(22px,2.3vw,36px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:none}
 .gig-cap .label{opacity:.85}
-/* "swipe": said once */
-.gig-hint{position:absolute;left:50%;top:calc(var(--header-h) + (100% - var(--header-h))*var(--at,.42));z-index:2;display:flex;align-items:center;gap:12px;margin:0;color:var(--orange);font:400 clamp(34px,3vw,44px)/1 var(--hand);letter-spacing:0;text-transform:none;pointer-events:none;opacity:0;transform:translateX(-50%) rotate(-3deg);transition:opacity .4s}
-.gig-hint svg{width:1.7em;height:.64em;overflow:visible;fill:none;stroke:currentColor;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.5s ease-in-out infinite}
-.gig-hint.is-on{opacity:1}.gig-hint.is-done{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}.gig-hint:not(.is-on) svg{animation-play-state:paused}
-@keyframes nudge{50%{transform:translateX(9px)}}
-@media (prefers-reduced-motion:reduce){.gig-hint svg{animation:none}}
 /* phones: a label on the wall, like in a gallery, so it reads over any furniture */
 @media (max-width:767px){
   .gig-cap{padding:11px 16px 12px;background:var(--bg);color:var(--ink);text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.28)}
