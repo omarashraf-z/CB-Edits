@@ -16,10 +16,10 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js';
-import { exitLength, steadyHeight } from './scroll.js';
-import { g as gsap } from './gsap.js';
-import { onSwipe } from './swipe.js';
+import { isNight } from './theme.js?v=dd6547d1';
+import { exitLength, steadyHeight, touch } from './scroll.js?v=dd6547d1';
+import { g as gsap } from './gsap.js?v=dd6547d1';
+import { onSwipe } from './swipe.js?v=dd6547d1';
 
 const CONFIG = {
   radius: 4.6,
@@ -48,6 +48,12 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const pad2 = n => String(n).padStart(2, '0');
 const SP = Math.sin(CONFIG.pitch), CP = Math.cos(CONFIG.pitch);
 
+// phones: one piece of work at a time, with room for the scrolling in between
+let moved = -1e4, line = Promise.resolve();
+window.addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+const scrolling = () => performance.now() - moved < 160;
+const breather = () => (line = line.then(() => new Promise(res => setTimeout(res, scrolling() ? 110 : 16))));
+
 // ── shaders ──
 const SCREEN_VS = `#version 300 es
 in vec2 uv; out vec2 p; void main() { p = uv * 2. - 1.; gl_Position = vec4(p, 0., 1.); }`;
@@ -64,8 +70,9 @@ void main() {
   float lon = atan(r.x, -r.z), mid = (part.x + part.y) * .5; lon = mid + mod(lon - mid + 3.14159265, 6.2831853) - 3.14159265;
   vec2 uv = vec2((lon - part.x) / (part.y - part.x), 1. - (asin(r.y) - part.z) / (part.w - part.z));
   if (part.y - part.x < 6. && (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.)) discard;
-  vec2 dx = dFdx(uv), dy = dFdy(uv); dx.x -= round(dx.x); dy.x -= round(dy.x); // no seam behind you
-  color = vec4(finish(textureGrad(map, uv, dx * .75, dy * .75).rgb), 1.) * alpha;
+  // the picture that goes all the way round has an edge behind you: say how much to shrink it there, rather than have it guessed
+  if (part.y - part.x > 6.) { color = vec4(finish(textureLod(map, uv, max(0., log2(float(textureSize(map, 0).x) * 2. / (6.2831853 * lens.x * screen.x)) - .4)).rgb), 1.) * alpha; return; }
+  color = vec4(finish(textureGrad(map, uv, dFdx(uv) * .75, dFdy(uv) * .75).rgb), 1.) * alpha;
 }`;
 // walking: every pixel looks for the spot it can see in the two pictures you are standing between
 const WALK_FS = `#version 300 es
@@ -139,6 +146,8 @@ class GigsRoom {
     this.resize();
     document.addEventListener('themechange', () => this.change());
     new ResizeObserver(() => this.resize()).observe(canvas);
+    // phones: start as soon as you touch the page, so there is time to unpack one picture at a time
+    if (touch) window.addEventListener('touchstart', () => this.load(), { passive: true, once: true });
     // start fetching the room a couple of screens before it is reached
     new IntersectionObserver(([e]) => { this.near = e.isIntersecting; if (this.near) { this.load(); this.pump(); } else this.dropAll(); }, { rootMargin: '250% 0px' }).observe(section);
     // the window's opening on the page (work.js), to draw only what shows through it
@@ -195,6 +204,7 @@ class GigsRoom {
   need(pic) {
     if (pic.tex || pic.ready) return Promise.resolve(pic);
     return pic.busy ||= (async () => {
+      if (touch) await breather();
       try {
         let img;
         try {
@@ -277,7 +287,7 @@ class GigsRoom {
   /** While the room isn't on screen yet, warm up in the pauses. */
   pump() {
     if (this.pumping || this.visible) return;
-    this.pumping = setTimeout(() => { this.pumping = 0; if (!this.visible && this.warm()) this.pump(); }, 24);
+    this.pumping = setTimeout(() => { this.pumping = 0; if (!this.visible && this.warm()) this.pump(); }, touch && scrolling() ? 110 : 24);
   }
 
   /** The depth pictures back to metres, as 16-bit numbers. */
@@ -598,5 +608,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js');
+  else import('./gigs-room-drawn.js?v=dd6547d1');
 }

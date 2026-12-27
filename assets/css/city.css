@@ -389,16 +389,32 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   /* the banners and the building scroll with the page and nothing else (scroll.js) */
   .s-about.astro-am7g2yfn{padding:56px 0 0}
   .ab-inner{margin-bottom:-3px;will-change:auto}.ab-win,.bd{will-change:auto}
-  .cx-street{width:72px}.cx-street.is-right{margin-left:auto}
-  /* nothing shows above the header, behind the clock */
-  .hd:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:120px;background:var(--header)}
+  .street-still{position:absolute;top:0;left:0;z-index:0;pointer-events:none}.street-still.is-right{left:auto;right:0}
+  /* iPhones colour the part behind the clock like the header, if it is solid and nothing lies on top of it: no film grain here */
+  .hd{background-color:var(--bg)}
+  body:after{display:none}
+  project-detail.project-detail:not([data-state=open]){visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+  /* cutting out shapes makes the phone put the whole page together again for every frame: simple edges only */
+  .site-wrapper.astro-j7pv25f6{clip-path:none;overflow-x:clip}
+  .s-work.astro-doefkd43 .s__outer.astro-doefkd43{clip-path:none}
+  .s-work.astro-doefkd43 .s__inner.astro-doefkd43{position:sticky;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;transform:none}
+  .s-work .s__scene.astro-doefkd43 :is(.s__scene__work,.s__scene__letter),.s-work .s__scene.astro-doefkd43{will-change:auto;perspective:none}
+  .s-work .s__scene.astro-doefkd43 .s__scene__work.js-work{display:none}
+  .s-work .s__canvas,.s-work .s__title{display:none}
+  /* painted into pictures (bitmap.js, gigs-facade.js) */
+  .bd-face.is-painted path:not([id]){display:none}
+  .is-painted .js-mask-svg,.is-painted .s__sheet path:not(.s__hit):not([class*=pane]){display:none}.is-painted .s__note path{display:inline!important}
+  .s__picture{position:absolute;pointer-events:none;will-change:transform}.is-painted .s__sheet{will-change:auto}
+  .is-through .s__mask{visibility:hidden}
+  .bd-face path,.s__facade path{transition:none}
+  /* the rooms' lights: see-through over black instead of a filter */
+  .rm{filter:none;opacity:.3;transition-property:opacity}.is-revealed .rm{opacity:1}
 }
 /* iPhones show the page behind their address bar, below what they call the screen: every pinned scene goes on there */
 @supports (-webkit-touch-callout:none){:root{--under:96px}}
 .s-work .s__room{height:calc(100% + var(--under))}
-.cx-street{height:calc(100lvh + var(--under));margin-bottom:calc(-100lvh - var(--under))}
 @media (pointer:coarse){
-  .cx-stage>.cx-sky,.s-work .s__mask-outer.astro-doefkd43{overflow-x:clip;overflow-y:visible;clip-path:inset(0 0 calc(var(--under)*-1) 0)}
+  .cx-stage>.cx-sky,.s-work .s__mask-outer.astro-doefkd43{overflow-x:clip;overflow-y:visible}
   .ct-stage{overflow:clip}
   .s-work .s__mask__svg.js-mask-svg{overflow:visible}
   .cx-stage>.cx-sky:after{content:"";position:absolute;z-index:30;left:0;right:0;top:calc(100% - 1px);height:calc(var(--under) + 1px);background:var(--near);transition:background-color var(--theme-time)}
