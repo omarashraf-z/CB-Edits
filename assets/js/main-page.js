@@ -11,9 +11,10 @@ import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyli
 import { isNight } from './theme.js';
 
 const CONFIG = {
-  zoom: [0.05, 0.09, 0.15, 0.24, 0.36], // extra size of each layer once you've flown in, far → near
-  sink: [0, 0.005, 0.015, 0.035, 0.07], // …and how far it drops (share of the screen)
-  drift: [0, 0.008, 0.02, 0.04, 0.065], // how far it comes up again while you go down the street
+  // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
+  zoom: [1.5, 1.8, 2.1, 2.4, 2.7],       // size of each layer there, far → near
+  stand: [0.48, 0.65, 0.8, 0.99, 1.06],  // …the line it stands on (share of the screen)
+  drift: [0, 0.008, 0.02, 0.035, 0.05],  // …and how far it comes up while you go down the street
 };
 
 const root = document.documentElement;
@@ -28,28 +29,45 @@ const NEW = { day: DAY, night: NIGHT };
 const art = {
   size: '',
   sets: {},
+  near: {},
   fit() {
     const W = root.clientWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
     const key = `${W}x${H}@${dpr}`;
     // a phone's address bar sliding away only changes the height a little: keep the drawing
     if (this.size && this.W === W && this.dpr === dpr && Math.abs(H - this.H) < 140) return false;
     if (key === this.size) return false;
-    Object.assign(this, { size: key, W, H, dpr, k: Math.max(W / VIEW[0], H / VIEW[1]), sets: {} });
+    Object.assign(this, { size: key, W, H, dpr, k: Math.max(W / VIEW[0], H / VIEW[1]), sets: {}, near: {} });
     return true;
   },
   /** Resolves when the layers for day or night are ready to draw. */
   get(name) {
     if (this.sets[name]) return this.sets[name].done;
     const { W, H, k, dpr } = this, set = this.sets[name] = { layers: [] };
-    set.done = Promise.all(skylineLayers(NEW[name]).map(([body, top], i) => new Promise(res => {
+    set.done = Promise.all(skylineLayers(NEW[name]).map(([body, top, base], i) => new Promise(res => {
       const h = Math.min(VIEW[1] - top, H / k), y = VIEW[1] - h, x = (VIEW[0] - W / k) / 2;
       const c = document.createElement('canvas');
       c.width = Math.round(W * dpr); c.height = Math.round(h * k * dpr);
       const img = new Image();
-      img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); set.layers[i] = { c, h: h * k }; res(); };
+      img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); set.layers[i] = { c, h: h * k, foot: (VIEW[1] - base) * k }; res(); };
       img.onerror = res;
       img.src = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="${x} ${y} ${W / k} ${h}">${body}</svg>`], { type: 'image/svg+xml' }));
     }))).then(() => { set.ready = true; });
+    return set.done;
+  },
+  /** The same layers drawn at the size they have behind About, so they're sharp there: only the part you see. */
+  close(name) {
+    if (this.near[name]) return this.near[name].done;
+    const { W, H, k } = this, set = this.near[name] = { layers: [] }, dpr = Math.min(this.dpr, Math.sqrt(4.2e6 / (W * H)));
+    set.done = Promise.all(skylineLayers(NEW[name]).map(([body, top, base], i) => new Promise(res => {
+      const s = k * CONFIG.zoom[i], w = (W * 1.08) / s, x = (VIEW[0] - w) / 2;
+      const end = Math.min(VIEW[1], base + (H * (1.01 + CONFIG.drift[i] - CONFIG.stand[i])) / s), y = Math.max(top, base - (H * CONFIG.stand[i]) / s), h = end - y;
+      const c = document.createElement('canvas');
+      c.width = Math.round(w * s * dpr); c.height = Math.round(h * s * dpr);
+      const img = new Image();
+      img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); set.layers[i] = { c, w: w * k, h: h * k, up: (base - y) * k }; res(); };
+      img.onerror = res;
+      img.src = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="${x} ${y} ${w} ${h}">${body}</svg>`], { type: 'image/svg+xml' }));
+    }))).then(() => { set.ready = set.layers.filter(Boolean).length === CONFIG.zoom.length; });
     return set.done;
   },
 };
@@ -71,6 +89,12 @@ class City {
     document.addEventListener('themechange', () => this.change());
   }
 
+  /** Get the close drawings for day or night, once. */
+  sharpen() {
+    const name = isNight() ? 'night' : 'day';
+    if (!art.near[name]) art.close(name).then(() => this.draw());
+  }
+
   /** On screen or not: off screen it holds no memory. */
   show(on) {
     if (on === this.on) return;
@@ -87,6 +111,7 @@ class City {
     if (reduced.matches) down = 0;
     if (p === this.p && down === this.down) return;
     this.p = p; this.down = down;
+    if (p > 0.05) this.sharpen();
     this.draw();
   }
 
@@ -105,7 +130,8 @@ class City {
 
   change() {
     const to = isNight() ? 1 : 0;
-    art.get(to ? 'night' : 'day').then(() => {
+    const name = to ? 'night' : 'day';
+    Promise.all([art.get(name), this.on && this.p > 0.05 ? art.close(name) : 0]).then(() => {
       const from = this.night, m0 = this.moon, t0 = performance.now(), quick = reduced.matches || !this.on;
       const step = now => {
         if ((isNight() ? 1 : 0) !== to) return;
@@ -122,7 +148,7 @@ class City {
   draw() {
     if (!this.on || !this.canvas.width) return;
     const { ctx, night } = this, { dpr, k } = art, W = this.canvas.width / dpr, H = this.canvas.height / dpr;
-    const e = reduced.matches ? 0 : Math.pow(this.p, 1.25), ox = W / 2, oy = H * 0.72;
+    const e = reduced.matches ? +(this.p > 0.6) : Math.pow(this.p, 1.25), sharp = smooth(clamp((e - 0.55) / 0.38, 0, 1));
     const drop = H < 560 && W > H ? (VIEW[1] * k - H) * 0.45 : 0; // a phone on its side: the city sits lower, under the words
     const X = x => (x - VIEW[0] / 2) * k + W / 2, Y = y => H + drop - (VIEW[1] - y) * k;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -132,7 +158,8 @@ class City {
     for (const [x, y, w, h, o] of SPECKS) { ctx.globalAlpha = o * this.air; ctx.fillRect(X(x), Y(y), w * k, h * k); }
     if (this.moon > 0) {
       const small = W < 600; // on phones: in the corner beside the logo, where it doesn't sit behind the words
-      const mx = small ? W - 46 : drop ? W * 0.55 : X(930), my = (small ? 106 : Y(318)) + 560 * k * (1 - this.moon), g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
+      const mx = small ? W - 46 : drop ? W * 0.55 : X(930), my = (small ? 106 : Y(318) + (Math.min(Y(318), 128) - Y(318)) * e) + 560 * k * (1 - this.moon), // it rises above the closer buildings
+        g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
       g.addColorStop(0, 'rgba(236,232,223,.22)'); g.addColorStop(1, 'rgba(236,232,223,0)');
       ctx.globalAlpha = night * this.air;
       const dot = (x, y, r, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
@@ -142,11 +169,16 @@ class City {
       const set = art.sets[name];
       if (!alpha || !set?.ready) continue;
       ctx.globalAlpha = alpha;
-      set.layers.forEach(({ c, h }, i) => {
-        const s = 1 + CONFIG.zoom[i] * e, up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H
+      const near = art.near[name]?.ready && sharp > 0 ? art.near[name].layers : null;
+      set.layers.forEach(({ c, h, foot }, i) => {
+        const s = 1 + (CONFIG.zoom[i] - 1) * e, up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H
           + Math.pow(1 - clamp((this.up - (4 - i) * 0.06) / 0.76, 0, 1), 2.2) * h;
-        const top = oy + (H + drop - h - oy) * s + (CONFIG.sink[i] * e - CONFIG.drift[i] * this.down) * H + up;
-        if (top < H) ctx.drawImage(c, ox - (W / 2) * s, top, W * s, h * s);
+        const from = H + drop - foot, stands = from + (CONFIG.stand[i] * H - from) * e - CONFIG.drift[i] * this.down * H + up;
+        const top = stands - (h - foot) * s;
+        if (top >= H) return;
+        ctx.globalAlpha = alpha;
+        if (!near || sharp < 1) ctx.drawImage(c, (W - W * s) / 2, top, W * s, h * s);
+        if (near) { const q = near[i]; ctx.globalAlpha = alpha * sharp; ctx.drawImage(q.c, (W - q.w * s) / 2, stands - q.up * s, q.w * s, q.h * s); }
       });
     }
     // birds, by day, in the open sky (phones have no room for them)
@@ -178,6 +210,7 @@ function frame() {
   // the city stays at the end of the street, behind the banners and Who We Are, until Gigs covers it
   const street = window.scrollY + g.top - hero.offsetHeight;
   first.show(g.top > -vh * 0.4);
+  if (!first.on) art.near = {};
   first.fly(p, clamp((window.scrollY - hero.offsetHeight) / street, 0, 1));
   gigs.classList.toggle('is-far', g.top > vh * 2.2);
   about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);

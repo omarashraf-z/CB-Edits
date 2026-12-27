@@ -189,15 +189,15 @@ const CITY = [
   { mix: { block: 2, brick: 4, dome: 3, modern: 2, mansard: 2, round: 2, deco: 1 }, marks: [['mosque', 980, 92, 60]] },
   { mix: { block: 2, brick: 4, dome: 2, modern: 2, mansard: 1, round: 1 } },
 ];
-/** The five layers, far to near: each one's drawing, and the top edge of what's in it (nothing is above). */
+/** The five layers, far to near: each one's drawing, the top edge of what's in it (nothing is above), and the line it stands on. */
 export function skylineLayers(Q, seed = 60) {
   return [
     [pyramids(900, 700, Q.pyramids) + cairoTower(260, 700, 330, Q.tower)
-      + row(Q, 0, seed * 101 + 17, { base: 700, strip: 2, hMin: 70, hMax: 165, wMin: 28, wMax: 60, ...CITY[0] }), 300],
-    [row(Q, 1, seed * 211 + 53, { base: 760, strip: 63, hMin: 60, hMax: 175, wMin: 38, wMax: 80, ...CITY[1] }), 400],
-    [row(Q, 2, seed * 307 + 89, { base: 820, strip: 63, hMin: 55, hMax: 150, wMin: 48, wMax: 100, ...CITY[2] }), 520],
-    [row(Q, 3, seed * 401 + 131, { base: 870, strip: 53, hMin: 45, hMax: 140, wMin: 56, wMax: 112, ...CITY[3] }), 600],
-    [row(Q, 4, seed * 503 + 173, { base: 900, strip: 33, hMin: 40, hMax: 88, wMin: 62, wMax: 128, ...CITY[4] }), 690],
+      + row(Q, 0, seed * 101 + 17, { base: 700, strip: 2, hMin: 70, hMax: 165, wMin: 28, wMax: 60, ...CITY[0] }), 300, 700],
+    [row(Q, 1, seed * 211 + 53, { base: 760, strip: 63, hMin: 60, hMax: 175, wMin: 38, wMax: 80, ...CITY[1] }), 400, 760],
+    [row(Q, 2, seed * 307 + 89, { base: 820, strip: 63, hMin: 55, hMax: 150, wMin: 48, wMax: 100, ...CITY[2] }), 520, 820],
+    [row(Q, 3, seed * 401 + 131, { base: 870, strip: 53, hMin: 45, hMax: 140, wMin: 56, wMax: 112, ...CITY[3] }), 600, 870],
+    [row(Q, 4, seed * 503 + 173, { base: 900, strip: 33, hMin: 40, hMax: 88, wMin: 62, wMax: 128, ...CITY[4] }), 690, 900],
   ];
 }
 /** The dust in the sky: [x, y, width, height, opacity]. */
