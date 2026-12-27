@@ -13,6 +13,8 @@ from mathutils import Vector, Matrix, noise
 HERE = os.path.dirname(os.path.abspath(__file__)); TEX = HERE + '/tex/'
 R, HT, EYE, SLOT, START = 4.6, 3.4, 1.5, math.tau / 12, 4.25
 LAT = 42; FRONT_LON = 62
+WALK_N, WALK_W, WALK_TAN = 14, 1680, (.845, .655)  # the walk in: steps, picture width, how wide it looks (tangents)
+SLICE_W, SLICE_LAT = 1536, (-37, 33)                # the room from the middle: 8 slices of 45 degrees
 DAY = bool(os.environ.get('DAY'))        # DAY=1: morning sun through the windows instead of lamps
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene; COL = S.collection
@@ -215,7 +217,7 @@ def lantern(x, y, z, r, h, power=9, hang=None):
     for i in range(18):
         a = i * math.tau / 18; tube([(x + p * math.cos(a + .35 * q / h), y + p * math.sin(a + .35 * q / h), z + q) for p, q in prof], .0035, BRA, res=1); tube([(x + p * math.cos(a - .35 * q / h), y + p * math.sin(a - .35 * q / h), z + q) for p, q in prof], .0035, BRA, res=1)
     for p, q in prof[2:-1:3]: torus(x, y, z + q, p, .005, BRA, seg=40)
-    if 'depth' in sys.argv: lathe(x, y, z, prof, BRA)  # solid for the distance pictures: the holes would shimmer while walking in
+    if any('depth' in v for v in sys.argv): lathe(x, y, z, prof, BRA)  # solid for the distance pictures: the holes would shimmer while walking in
     lathe(x, y, z + h - .01, [(r * .34, 0), (r * .36, .015), (r * .2, .05), (r * .1, .09), (r * .12, .1), (0, .12)], BRA); lathe(x, y, z - .035, [(0, 0), (r * .12, .01), (r * .3, .03), (r * .3, .045), (0, .05)], BRA)
     lathe(x, y, z + h * .2, [(p * .5, q * .6) for p, q in prof], GLO, 20); lamp(x, y, z + h * .5, power, r * .5)
     if hang: tube([(x, y, z + h + .1), (x, y, hang)], .004, BRA, res=1); cyl(x, y, hang - .02, .05, .02, BRA)
@@ -533,6 +535,11 @@ S.world = bpy.data.worlds.new('w'); S.world.use_nodes = True
 for n in S.world.node_tree.nodes:
     if n.type == 'BACKGROUND': n.inputs[0].default_value = (.5, .55, .6, 1) if DAY else (.012, .013, .018, 1); n.inputs[1].default_value = 1
 
+def as_distance():
+    dm = bpy.data.materials.new('distance'); dm.use_nodes = True; nt = dm.node_tree; nt.nodes.clear(); cd, em, mo = nt.nodes.new('ShaderNodeCameraData'), nt.nodes.new('ShaderNodeEmission'), nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(cd.outputs['View Distance'], em.inputs[1]); nt.links.new(em.outputs[0], mo.inputs[0])
+    S.view_layers[0].material_override = dm; S.world.node_tree.nodes.clear(); S.cycles.pixel_filter_type = 'BOX'; S.cycles.filter_width = .01; S.view_settings.view_transform = 'Raw'; S.view_settings.look = 'None'; S.view_settings.exposure = 0; S.render.image_settings.file_format = 'OPEN_EXR'; S.render.image_settings.color_depth = '32'
+    S.cycles.samples = 1
+
 # ───────────────────────── pictures ─────────────────────────
 if __name__ == '__main__':
     mode, *a = sys.argv[1:]; S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; c = S.cycles; cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); COL.objects.link(co); S.camera = co; cam.clip_start = .02
@@ -544,14 +551,29 @@ if __name__ == '__main__':
         for y in a[3].split(','):
             yaw = float(y); co.matrix_world = Matrix.Translation(pos) @ Matrix.Rotation(-math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.pi / 2 - .04, 4, 'X'); S.render.filepath = f'{os.path.abspath(out)}-{y}.png'; bpy.ops.render.render(write_still=True)
         sys.exit()
+    if mode in ('walk', 'walkdepth', 'slices'):  # what the site uses: every step of the walk in, then the room from the middle in sharp slices
+        out = os.path.abspath(a[0]); os.makedirs(out, exist_ok=True); spp = int(a[1]) if len(a) > 1 else 16; only = [int(v) for v in a[2].split(',')] if len(a) > 2 else None; c.samples = spp; c.use_denoising = mode != 'walkdepth'; S.render.resolution_percentage = 100
+        if mode == 'slices':
+            cam.type = 'PANO'; t = cam if hasattr(cam, 'panorama_type') else cam.cycles; t.panorama_type = 'EQUIRECTANGULAR'; k = SLICE_W / 45; pad = 16 / k  # 16 pixels of overlap on each side
+            t.latitude_min, t.latitude_max = math.radians(SLICE_LAT[0]), math.radians(SLICE_LAT[1]); S.render.resolution_x, S.render.resolution_y = SLICE_W + 32, round((SLICE_LAT[1] - SLICE_LAT[0]) * k); co.matrix_world = Matrix.Translation((0, 0, EYE)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+            for n in only or [4, 3, 5, 2, 6, 1, 7, 0]:
+                if os.path.exists(f'{out}/{n}.png'): continue
+                t.longitude_min, t.longitude_max = math.radians(-180 + n * 45 - pad), math.radians(-135 + n * 45 + pad); S.render.filepath = f'{out}/{n}.png'; bpy.ops.render.render(write_still=True); print('slice', n, flush=True)
+        else:
+            cam.lens_unit = 'FOV'; cam.sensor_fit = 'HORIZONTAL'; cam.angle = 2 * math.atan(WALK_TAN[0]); S.render.resolution_x, S.render.resolution_y = (WALK_W, round(WALK_W * WALK_TAN[1] / WALK_TAN[0])) if mode == 'walk' else (1120, round(1120 * WALK_TAN[1] / WALK_TAN[0]))
+            if mode == 'walkdepth': as_distance()
+            for n in only or range(WALK_N):
+                f = f'{out}/{n:02d}' + ('.exr' if mode == 'walkdepth' else '.png')
+                if os.path.exists(f): continue
+                co.matrix_world = Matrix.Translation((0, -START * (1 - n / (WALK_N - 1)), EYE)) @ Matrix.Rotation(math.pi / 2 - .04, 4, 'X'); S.render.filepath = f; bpy.ops.render.render(write_still=True); print('step', n, flush=True)
+        sys.exit()
     if mode == 'view':
         yaw, out, W, spp = float(a[0]), a[1], int(a[2]) if len(a) > 2 else 960, int(a[3]) if len(a) > 3 else 32; cam.lens_unit = 'FOV'; cam.angle = math.radians(80); H = round(W * .5625); co.matrix_world = Matrix.Translation(pos) @ Matrix.Rotation(-math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.pi / 2 - .04, 4, 'X')
     else:
         out, W, spp = a[0], int(a[1]) if len(a) > 1 else 2048, int(a[2]) if len(a) > 2 else 32; lon = FRONT_LON if front else 180; H = round(W * LAT / lon); cam.type = 'PANO'
         t = cam if hasattr(cam, 'panorama_type') else cam.cycles; t.panorama_type = 'EQUIRECTANGULAR'; t.latitude_min, t.latitude_max, t.longitude_min, t.longitude_max = -math.radians(LAT), math.radians(LAT), -math.radians(lon), math.radians(lon); co.matrix_world = Matrix.Translation(pos) @ Matrix.Rotation(math.pi / 2, 4, 'X')
     if mode == 'depth':  # paint everything with its distance from the camera, and save the raw numbers
-        dm = bpy.data.materials.new('distance'); dm.use_nodes = True; nt = dm.node_tree; nt.nodes.clear(); cd, em, mo = nt.nodes.new('ShaderNodeCameraData'), nt.nodes.new('ShaderNodeEmission'), nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(cd.outputs['View Distance'], em.inputs[1]); nt.links.new(em.outputs[0], mo.inputs[0])
-        S.view_layers[0].material_override = dm; S.world.node_tree.nodes.clear(); spp = 1; c.pixel_filter_type = 'BOX'; c.filter_width = .01; S.view_settings.view_transform = 'Raw'; S.view_settings.look = 'None'; S.view_settings.exposure = 0; S.render.image_settings.file_format = 'OPEN_EXR'; S.render.image_settings.color_depth = '32'; out = a[0].replace('.npy', '.exr')
+        as_distance(); spp = 1; out = a[0].replace('.npy', '.exr')
     S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = W, H, 100; c.samples = spp; c.use_denoising = mode != 'depth'
     try: c.denoiser = 'OPENIMAGEDENOISE'
     except Exception as e: print('no denoiser', e)
