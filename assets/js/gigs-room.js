@@ -16,9 +16,9 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=7198307f';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=7198307f';
-import { g as gsap } from './gsap.js?v=7198307f';
+import { isNight } from './theme.js?v=9b752064';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=9b752064';
+import { g as gsap } from './gsap.js?v=9b752064';
 
 const CONFIG = {
   radius: 4.6,
@@ -59,7 +59,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=7198307f', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=9b752064', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -390,6 +390,7 @@ class GigsRoom {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(CONFIG.maxPixels / (W * H)));
     this.sharpness(1);
     this.f = Math.max(W * 0.6, H * 0.78); // focal length: ~80 degrees wide on desktop
+    this.placeArrows();
     this.dirty = true;
     this.draw();
   }
@@ -445,11 +446,15 @@ class GigsRoom {
     if (touch) { this.turn ||= new Glide(CONFIG.smooth, yaw); dy = (this.reduced.matches || !this.cam.set ? this.turn.set(yaw) : this.turn.go(yaw, dt, 0.0002)) - this.cam.yaw; }
     else if (Math.abs(yaw - this.cam.yaw) < 0.0002) dy = yaw - this.cam.yaw;
     // phones: scrolled up or down and stopped between two gigs: on to the nearest one
-    if (touch && !this.slide && !this.finger && this.state === 1 && performance.now() - moved > 260 && !window.lenis?.isScrolling && s > 0.3 && s < CONFIG.slots - 0.3) {
+    if (touch && !this.slide && !this.finger && this.state === 1 && performance.now() - moved > 260 && Math.abs(yaw - this.cam.yaw) < 0.004 && !window.lenis?.isScrolling && s > 0.3 && s < CONFIG.slots - 0.3) {
       if (Math.abs(this.cam.yaw / SLOT - Math.round(this.cam.yaw / SLOT)) > 0.012) { this.grab(); this.release(this.rest ?? this.cam.yaw); } else this.rest = this.cam.yaw;
     }
     const mine = this.slideOn(dt); // you're moving the room sideways yourself
     if (mine !== null) { dy = mine - this.cam.yaw; this.turn?.set(mine); }
+    // the first gig has only the arrow onwards, the last one only the arrow back
+    const on = (this.slide?.to ?? this.cam.yaw) / SLOT, gigs = CONFIG.printSlots, inside = this.state > 0.97 && on > gigs[0] - 0.5 && on < gigs[gigs.length - 1] + 0.5;
+    const beside = !inside ? 0 : (on > gigs[0] + 0.5 ? 1 : 0) + (on < gigs[gigs.length - 1] - 0.5 ? 2 : 0);
+    if (beside !== this.beside) { this.beside = beside; this.pair?.forEach((b, i) => b.classList.toggle('is-on', !!(beside & (i + 1)))); }
     this.cam.set = true;
     if (dz || dy || this.lastState !== this.state) this.dirty = true;
     this.lastState = this.state;
@@ -686,11 +691,11 @@ class GigsRoom {
     if (!CONFIG.printSlots.includes(k) && k > 0 && k < last) k += (Math.sign(m.v) || Math.sign(m.yaw - start) || 1); // not to the big window: there's no gig
     m.to = clamp(k, 0, last) * SLOT;
   }
-  /** To the next gig, or the one before. */
+  /** To the next gig, or the one before; nothing before the first or after the last. */
   step(way) {
     if (this.state < 0.95) return;
-    const at = (this.slide?.to ?? this.cam.yaw) / SLOT, stops = [0, ...CONFIG.printSlots, CONFIG.slots];
-    const k = way > 0 ? stops.find(n => n > at + 0.3) : stops.findLast(n => n < at - 0.3);
+    const at = (this.slide?.to ?? this.cam.yaw) / SLOT, gigs = CONFIG.printSlots;
+    const k = way > 0 ? gigs.find(n => n > at + 0.3) : gigs.findLast(n => n < at - 0.3);
     if (k === undefined) return;
     const v = this.slide?.live ? this.slide.v : 0;
     Object.assign(this.grab(), { to: k * SLOT, v });
@@ -701,6 +706,7 @@ class GigsRoom {
     const m = this.slide;
     if (!m) return null;
     if (!m.live) { if (Math.abs(window.scrollY - m.y) < 3) return m.yaw; this.slide = null; this.turn?.set(this.cam.yaw); return null; } // you're scrolling again
+    if (!this.hand && Math.abs(window.scrollY - m.y) > 50) { this.slide = null; return null; } // something else moved the page (the menu): let it
     if (m.to !== null) { // a soft spring
       const w = 8.5, h = Math.min(dt, 50) / 1000 / 4;
       for (let i = 0; i < 4; i++) { m.v += (-2 * w * m.v - w * w * (m.yaw - m.to)) * h; m.yaw += m.v * h; }
@@ -713,7 +719,30 @@ class GigsRoom {
     return m.yaw;
   }
 
+  /** The two arrows beside the gig you're looking at. */
+  arrows() {
+    this.pair = [-1, 1].map(way => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `gig-go gig-go--${way < 0 ? 'back' : 'next'}`;
+      b.setAttribute('aria-label', way < 0 ? 'Previous gig' : 'Next gig');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 10.5C8 14.5 15 14.6 21 11.4M16.2 7.2L21.4 11.2L17.8 16.6"/></svg>';
+      b.addEventListener('click', e => { e.stopPropagation(); this.step(way); });
+      for (const n of ['pointerdown', 'touchstart']) b.addEventListener(n, e => e.stopPropagation(), { passive: true }); // not the start of a drag
+      this.cap.after(b);
+      return b;
+    });
+  }
+  /** Beside the widest frame, at the height of its middle. */
+  placeArrows() {
+    if (!this.pair) return;
+    const away = CONFIG.radius - 0.12 - (this.mobile ? CONFIG.print.forwardMobile : CONFIG.print.forward), size = this.mobile ? 50 : 72;
+    const half = (this.f * (CONFIG.print.maxWidth + 0.146)) / 2 / away, x = Math.min(half + (this.mobile ? 6 : 26) + size / 2, this.W / 2 - size / 2 - 8);
+    const y = this.H / 2 - this.f * ((CONFIG.print.focusY - CONFIG.eye) / away - CONFIG.pitch);
+    this.pair.forEach((b, i) => { b.style.cssText = `width:${size}px;height:${size}px;left:${(this.W / 2 + (i ? x : -x) - size / 2).toFixed(1)}px;top:${(y - size / 2).toFixed(1)}px`; });
+  }
+
   sideways(section) {
+    this.arrows();
     let x0 = 0, y0 = 0, start = 0, on = false, down = false, track = [];
     const far = CONFIG.slots * SLOT;
     const begin = (x, y) => { down = this.state > 0.95; on = false; x0 = x; y0 = y; if (down && this.slide?.live) this.slide.live = this.slide.to === null; };
@@ -803,5 +832,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=7198307f');
+  else import('./gigs-room-drawn.js?v=9b752064');
 }
