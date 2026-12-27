@@ -377,3 +377,32 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
   .ban--last{gap:1rem;padding:1.35rem 1.4rem 1.3rem}.ban--last p{font-size:1.12rem}.ab-cb{width:2.9rem;height:2.9rem}
 }
 @media (prefers-reduced-motion:reduce){.ban{animation:none}}
+
+.arr{flex:none;display:inline-block;width:.8em;height:.8em}.btn .arr{margin-left:.55em}
+
+/* ── phones and tablets ── */
+html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{background-color:var(--sky)}
+.s__facade__ground{fill:var(--gw)}
+.cx-layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
+:root{--under:0px;--near:#1c1b1a}[data-theme=night]{--near:#0b0b0a}
+@media (pointer:coarse){
+  /* the banners and the building scroll with the page and nothing else (scroll.js) */
+  .s-about.astro-am7g2yfn{padding:56px 0 0}
+  .ab-inner{margin-bottom:-3px;will-change:auto}.ab-win,.bd{will-change:auto}
+  .cx-street{width:72px}.cx-street.is-right{margin-left:auto}
+  /* nothing shows above the header, behind the clock */
+  .hd:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:120px;background:var(--header)}
+}
+/* iPhones show the page behind their address bar, below what they call the screen: every pinned scene goes on there */
+@supports (-webkit-touch-callout:none){:root{--under:96px}}
+.s-work .s__room{height:calc(100% + var(--under))}
+.cx-street{height:calc(100lvh + var(--under));margin-bottom:calc(-100lvh - var(--under))}
+@media (pointer:coarse){
+  .cx-stage>.cx-sky,.s-work .s__mask-outer.astro-doefkd43{overflow-x:clip;overflow-y:visible;clip-path:inset(0 0 calc(var(--under)*-1) 0)}
+  .ct-stage{overflow:clip}
+  .s-work .s__mask__svg.js-mask-svg{overflow:visible}
+  .cx-stage>.cx-sky:after{content:"";position:absolute;z-index:30;left:0;right:0;top:calc(100% - 1px);height:calc(var(--under) + 1px);background:var(--near);transition:background-color var(--theme-time)}
+  .hd.is-open .hd-nav{box-shadow:0 var(--under) 0 var(--near)}
+  .curtain{bottom:calc(var(--under)*-1)}
+  project-detail.project-detail[data-state=open]{box-shadow:0 var(--under) 0 var(--bg)}
+}

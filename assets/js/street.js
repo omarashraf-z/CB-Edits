@@ -8,7 +8,7 @@
  */
 import { DAY, NIGHT } from './cairo-skyline.js';
 import { isNight } from './theme.js';
-import { onScroll } from './scroll.js';
+import { onScroll, touch } from './scroll.js';
 
 const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
@@ -48,7 +48,9 @@ function hash(a, b, c) {
 class Street {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    // phones: two narrow sheets at the sides, instead of one as big as the screen
+    this.sheets = [canvas];
+    if (touch) { const other = canvas.cloneNode(); canvas.after(other); this.sheets.push(other); canvas.classList.add('is-left'); other.classList.add('is-right'); }
     this.stage = canvas.closest('.cx-stage');
     this.about = this.stage.querySelector('.s-about');
     this.card = this.about.querySelector('.js-inner');
@@ -68,8 +70,10 @@ class Street {
 
   measure() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.W = this.canvas.clientWidth;
-    this.H = this.canvas.clientHeight;
+    this.W = document.documentElement.clientWidth;
+    this.H = this.stage.querySelector('.cx-sky').clientHeight;
+    this.deep = this.canvas.clientHeight; // on iPhones a bit more, for the part behind the address bar
+    this.wide = this.canvas.clientWidth;
     this.blank = undefined;
     this.dpr = dpr;
     const y = window.scrollY;
@@ -93,15 +97,13 @@ class Street {
 
   draw() {
     this.queued = false;
-    const { ctx, W, H, dpr } = this;
+    const { W, H, dpr, wide, deep } = this;
     const u = clamp(window.scrollY, 0, this.end) - this.start;
     if (u <= 0 || window.scrollY > this.end + H) {
-      if (!this.blank) { this.canvas.width = this.canvas.height = 0; this.blank = true; } // off screen it holds no memory
+      if (!this.blank) { for (const c of this.sheets) c.width = c.height = 0; this.blank = true; } // off screen it holds no memory
       return;
     }
-    if (this.blank !== false) { this.blank = false; this.canvas.width = Math.round(W * dpr); this.canvas.height = Math.round(H * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    if (this.blank !== false) { this.blank = false; for (const c of this.sheets) { c.width = Math.round(wide * dpr); c.height = Math.round(deep * dpr); } }
 
     const cam = u * CONFIG.speed;
     const up = Math.pow(1 - clamp(u / (H * 0.95), 0, 1), 2) * CONFIG.rise * H; // the buildings rise into place
@@ -118,9 +120,15 @@ class Street {
     const half = W / 2;
     const kFar = this.cardW / W;                    // size of things at the card, against the screen's edge
     const zFar = 1 / kFar;
-    const v = { cam, up, half, kFar, zFar, H, W };
+    const v = { cam, up, half, kFar, zFar, H, W, deep };
 
+    this.sheets.forEach((c, i) => {
+      const g = c.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, i ? (wide - W) * dpr : 0, 0);
+      g.clearRect(0, 0, W, deep);
+    });
     [CONFIG.left, CONFIG.right].forEach((row, side) => {
+      this.ctx = this.sheets[side % this.sheets.length].getContext('2d');
       for (let i = row.length - 1; i >= 0; i--) {
         const b = row[i];
         const next = row[i + 1]?.at ?? (W < 768 ? 1 : CONFIG.ends);
@@ -140,7 +148,7 @@ class Street {
 
   building(c, side, id, b, z0, z1, v) {
     const { ctx } = this;
-    const { half, H } = v;
+    const { half, H, deep } = v;
     const dir = side ? 1 : -1;
     const X = z => half + (dir * half) / z;
     const k0 = 1 / z0, k1 = 1 / z1;
@@ -151,23 +159,23 @@ class Street {
     const y0 = this.y(roof, k0, v);
     const y1 = this.y(roof, k1, v);
     // from above you look down on its flat roof
-    if (y1 < y0 - 1 && y1 < H + 40) {
+    if (y1 < y0 - 1 && y1 < deep + 40) {
       const out = side ? v.W + 40 : -40;
       ctx.fillStyle = c.roof;
       ctx.beginPath();
       ctx.moveTo(out, y0 + 1); ctx.lineTo(X(z0), y0 + 1); ctx.lineTo(X(z1), y1); ctx.lineTo(out, y1);
       ctx.fill();
     }
-    if (y0 < H + 60) this.front(c, seed + 20, v, side ? X(z0) : -40, side ? v.W + 40 : X(z0), roof, k0);
+    if (y0 < deep + 60) this.front(c, seed + 20, v, side ? X(z0) : -40, side ? v.W + 40 : X(z0), roof, k0);
 
     // the face along the street
-    if (Math.min(y0, y1) > H + 40) return;
+    if (Math.min(y0, y1) > deep + 40) return;
     ctx.fillStyle = c.wall;
     ctx.beginPath();
     ctx.moveTo(X(z0), y0);
     ctx.lineTo(X(z1), y1);
-    ctx.lineTo(X(z1), H + 2);
-    ctx.lineTo(X(z0), H + 2);
+    ctx.lineTo(X(z1), deep + 2);
+    ctx.lineTo(X(z0), deep + 2);
     ctx.fill();
     // the edge of the roof, a touch wider than the wall
     const lip = 7;
@@ -183,7 +191,7 @@ class Street {
       const z = z0 + (z1 - z0) * (b.top.length === 1 ? 0.5 : 0.22 + 0.56 * n);
       const k = 1 / z;
       const y = this.y(roof, k, v);
-      if (y > -260 && y < H + 20) this.roofItem(kind, X(z), y + 2, k * 2.6);
+      if (y > -260 && y < deep + 20) this.roofItem(kind, X(z), y + 2, k * 2.6);
     });
 
     // windows: squares on the wall, squeezed by the perspective like everything else
@@ -198,7 +206,7 @@ class Street {
       const xa = X(za), xb = X(zb), ka = 1 / za, kb = 1 / zb;
       const oy = roof + cell * 0.9;
       const r0 = Math.max(0, Math.floor(((-H / 2) / kb + v.cam - v.up - oy) / cell) - 1);
-      const r1 = Math.ceil(((H / 2) / kb + v.cam - v.up - oy) / cell) + 1;
+      const r1 = Math.ceil(((deep - H / 2) / kb + v.cam - v.up - oy) / cell) + 1;
       for (let r = r0; r < r1; r++) {
         if (hash(seed, r, col) > c.lit) continue;
         const wy = oy + r * cell;
@@ -216,11 +224,11 @@ class Street {
   /** A wall facing the camera, like the buildings in the skyline. */
   front(c, seed, v, x0, x1, roof, k) {
     const { ctx } = this;
-    const { H } = v;
+    const { deep } = v;
     const top = this.y(roof, k, v);
-    if (top > H) return;
+    if (top > deep) return;
     ctx.fillStyle = c.wall;
-    ctx.fillRect(x0, top, x1 - x0, H - top + 2);
+    ctx.fillRect(x0, top, x1 - x0, deep - top + 2);
     ctx.fillRect(x0 - 3 * k, top - 3 * k, x1 - x0 + 6 * k, 9 * k);
     const cell = CONFIG.cell * k, win = CONFIG.win * k;
     const oy = top + cell * 0.9;
@@ -228,7 +236,7 @@ class Street {
     const ox = x0 + (x1 - x0 - cols * cell) / 2 + (cell - win) / 2;
     ctx.fillStyle = c.win;
     ctx.beginPath();
-    for (let r = Math.max(0, Math.floor(-oy / cell) - 1); oy + r * cell < H; r++)
+    for (let r = Math.max(0, Math.floor(-oy / cell) - 1); oy + r * cell < deep; r++)
       for (let col = 0; col < cols; col++)
         if (hash(seed, r, col) < c.lit) ctx.rect(ox + col * cell, oy + r * cell, win, win);
     ctx.globalAlpha = 0.88;

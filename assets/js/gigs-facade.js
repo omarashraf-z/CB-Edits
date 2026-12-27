@@ -26,7 +26,7 @@ const CONFIG = {
 // drawn from back to front: the wall; the big window's frame; its two panes, which move; and what stands in front of
 // them. Each on its own sheet, so opening the window doesn't redraw all the bricks
 const SHEETS = {
-  wall: ['brick1', 'brick2', 'brick3', 'beam', 'beamLo', 'cable', 'wallFrame', 'wallGlass', 'wallLit', 'curtain', 'wallBar', 'acLo', 'ac', 'acFan', 'acLine'],
+  wall: ['ground', 'brick1', 'brick2', 'brick3', 'beam', 'beamLo', 'cable', 'wallFrame', 'wallGlass', 'wallLit', 'curtain', 'wallBar', 'acLo', 'ac', 'acFan', 'acLine'],
   frame: ['shutter', 'slat', 'stone', 'stoneLo', 'glassFrame'],
   panes: ['paneGlass', 'paneShine', 'paneBars', 'pane'],
   front: ['key', 'keyLo', 'bracket', 'under', 'slab', 'edge', 'iron', 'rail'],
@@ -255,7 +255,9 @@ class GigsFacade {
   draw(m) {
     const { width: W, height: H, outer: o, inset: t } = m;
     if (!W || !H) return;
-    const d = this.wall(W, H, o, m.rise);
+    const under = parseFloat(getComputedStyle(this.el).getPropertyValue('--under')) || 0; // iPhones: the part behind the address bar
+    const d = this.wall(W, H + under, o, m.rise);
+    d.ground = under ? rect(0, H - 1, W, under + 1) : '';
     Object.assign(d, this.window(o, m.rise, t));
     for (const k in d) this.paths[k].setAttribute('d', d[k]);
     this.arch.setAttribute('d', opening(o.x + t - 1, o.y + t - 1, o.w - t * 2 + 2, o.h - t + 1, m.rise));

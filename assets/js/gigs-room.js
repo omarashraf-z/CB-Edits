@@ -57,10 +57,10 @@ vec3 finish(vec3 c) { vec2 q = gl_FragCoord.xy / screen - .5; q.x *= screen.x / 
 // turning: a picture of the room (or a slice of it) from the middle
 const TURN_FS = `#version 300 es
 precision highp float;
-uniform sampler2D map; uniform vec3 right, up, fwd; uniform vec2 lens; uniform vec4 part; // from and to: around, and up
+uniform sampler2D map; uniform vec3 right, up, fwd; uniform vec2 lens; uniform float mid; uniform vec4 part; // from and to: around, and up
 uniform float alpha; in vec2 p; out vec4 color;${SHADE}
 void main() {
-  vec3 r = normalize(fwd + right * p.x / lens.x + up * p.y / lens.y);
+  vec3 r = normalize(fwd + right * p.x / lens.x + up * (p.y - mid) / lens.y);
   float lon = atan(r.x, -r.z), mid = (part.x + part.y) * .5; lon = mid + mod(lon - mid + 3.14159265, 6.2831853) - 3.14159265;
   vec2 uv = vec2((lon - part.x) / (part.y - part.x), 1. - (asin(r.y) - part.z) / (part.w - part.z));
   if (part.y - part.x < 6. && (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.)) discard;
@@ -70,7 +70,7 @@ void main() {
 // walking: every pixel looks for the spot it can see in the two pictures you are standing between
 const WALK_FS = `#version 300 es
 precision highp float;
-uniform sampler2D mapA, mapB, depthA, depthB; uniform vec3 eye, right, up, fwd; uniform vec2 lens, wide; uniform vec3 at; // z of A, z of B, how much B
+uniform sampler2D mapA, mapB, depthA, depthB; uniform vec3 eye, right, up, fwd; uniform vec2 lens, wide; uniform float mid; uniform vec3 at; // z of A, z of B, how much B
 uniform float alpha; in vec2 p; out vec4 color;${SHADE}
 vec2 place(vec3 q) { float z = dot(q, fwd); return vec2(q.x, -dot(q, up)) / (z * wide) * .5 + .5; }
 vec4 find(sampler2D depth, float z, vec3 ray) { // place in the picture, how far off the match is, distance
@@ -82,7 +82,7 @@ vec4 find(sampler2D depth, float z, vec3 ray) { // place in the picture, how far
   return vec4(uv, abs(off) / t, t);
 }
 void main() {
-  vec3 ray = normalize(fwd + right * p.x / lens.x + up * p.y / lens.y);
+  vec3 ray = normalize(fwd + right * p.x / lens.x + up * (p.y - mid) / lens.y);
   vec4 a = find(depthA, at.x, ray), b = find(depthB, at.y, ray);
   float okA = 1. - smoothstep(.015, .06, a.z), okB = 1. - smoothstep(.015, .06, b.z);
   float nearA = okA * smoothstep(.03, .1, 1. - a.w / b.w), nearB = okB * smoothstep(.03, .1, 1. - b.w / a.w);
@@ -90,8 +90,8 @@ void main() {
   color = vec4(finish((texture(mapA, a.xy).rgb * wa + texture(mapB, b.xy).rgb * wb) / (wa + wb)), 1.) * alpha;
 }`;
 const QUAD_VS = `#version 300 es
-in vec2 uv; uniform vec3 a, b, c; uniform mat4 view; uniform vec4 lens; out vec2 v;
-void main() { v = uv; vec4 q = view * vec4(a + b * uv.x + c * uv.y, 1.); gl_Position = vec4(q.xy * lens.xy, q.z * lens.z + lens.w, q.z); }`;
+in vec2 uv; uniform vec3 a, b, c; uniform mat4 view; uniform vec4 lens; uniform float mid; out vec2 v;
+void main() { v = uv; vec4 q = view * vec4(a + b * uv.x + c * uv.y, 1.); gl_Position = vec4(q.x * lens.x, q.y * lens.y + mid * q.z, q.z * lens.z + lens.w, q.z); }`;
 // a framed photo: soft shadow on the wall, black frame, white mount, photo; its edges are smoothed here
 const PRINT_FS = `#version 300 es
 precision highp float; uniform sampler2D map; uniform vec2 size; uniform float lit, ready, shadow, frame, mount, base; in vec2 v; out vec4 color;${SHADE}
@@ -117,7 +117,7 @@ class GigsRoom {
     // the name under the gig in front of you is ordinary text over the room
     this.cap = document.createElement('div');
     this.cap.className = 'gig-cap';
-    this.cap.innerHTML = '<span class="label"></span><strong></strong><span class="label">View project \u2197</span>';
+    this.cap.innerHTML = '<span class="label"></span><strong></strong><span class="label">View project \u2197\uFE0E</span>';
     canvas.after(this.cap);
 
     const works = [...section.querySelectorAll('.js-work')];
@@ -345,9 +345,10 @@ class GigsRoom {
   }
 
   resize() {
-    const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    // iPhones: the canvas goes on below the screen, behind the address bar (deep); the view stays centred on the screen (H)
+    const W = this.canvas.clientWidth, H = this.canvas.parentNode.clientHeight, deep = this.canvas.clientHeight;
     if (!W || !H) return;
-    this.W = W; this.H = H; this.mobile = W <= 767;
+    this.W = W; this.H = H; this.deep = deep; this.mobile = W <= 767;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(CONFIG.maxPixels / (W * H)));
     this.sharpness(1);
     this.f = Math.max(W * 0.6, H * 0.78); // focal length: ~80 degrees wide on desktop
@@ -357,7 +358,7 @@ class GigsRoom {
 
   /** The size it is drawn at: 1 = every pixel. */
   sharpness(q) {
-    const w = Math.round(this.W * this.dpr * q), h = Math.round(this.H * this.dpr * q);
+    const w = Math.round(this.W * this.dpr * q), h = Math.round(this.deep * this.dpr * q);
     if (this.canvas.width === w && this.canvas.height === h) return;
     this.canvas.width = w; this.canvas.height = h; this.dirty = true;
   }
@@ -408,8 +409,8 @@ class GigsRoom {
     let hole = '';
     if (this.state < 1 && this.hole) {
       const m = this.mask.getBoundingClientRect(), c = this.canvas.getBoundingClientRect(), k = m.width / this.hole.width, o = this.hole.outer;
-      const x0 = clamp(m.left - c.left + o.x * k - 3, 0, this.W), y0 = clamp(m.top - c.top + o.y * k - 3, 0, this.H);
-      const x1 = clamp(m.left - c.left + (o.x + o.w) * k + 3, 0, this.W), y1 = clamp(m.top - c.top + (o.y + o.h) * k + 3, 0, this.H);
+      const x0 = clamp(m.left - c.left + o.x * k - 3, 0, this.W), y0 = clamp(m.top - c.top + o.y * k - 3, 0, this.deep);
+      const x1 = clamp(m.left - c.left + (o.x + o.w) * k + 3, 0, this.W), y1 = clamp(m.top - c.top + (o.y + o.h) * k + 3, 0, this.deep);
       this.seen = [x0, y0, x1, y1]; hole = this.seen.map(Math.round).join();
     } else this.seen = null;
     if (hole !== this.lastHole) { this.lastHole = hole; this.dirty = true; }
@@ -422,7 +423,7 @@ class GigsRoom {
   bind(unit, tex, loc) { const { gl } = this; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc, unit); }
 
   draw() {
-    const { gl, W, H } = this, now = performance.now();
+    const { gl, W, deep: H } = this, now = performance.now();
     if (!W || this.lost || !this.loading || !(this.dirty || this.fading)) return;
     this.dirty = false;
     this.fading = this.prints.some(pr => pr.map?.tex && pr.ready < 1);
@@ -431,7 +432,7 @@ class GigsRoom {
     const R = [cy, 0, sy], U = [-sy * SP, CP, cy * SP], F = [sy * CP, SP, -cy * CP], e = [0, CONFIG.eye, cz];
     this.view = new Float32Array([R[0], U[0], F[0], 0, R[1], U[1], F[1], 0, R[2], U[2], F[2], 0, -dot(R, e), -dot(U, e), -dot(F, e), 1]);
     const near = 0.05, far = 30;
-    this.cameraNow = { R, U, F, e, yaw, cz, lens: [(2 * this.f) / W, (2 * this.f) / H, (far + near) / (far - near), (-2 * far * near) / (far - near)] };
+    this.cameraNow = { R, U, F, e, yaw, cz, mid: 1 - this.H / H, lens: [(2 * this.f) / W, (2 * this.f) / H, (far + near) / (far - near), (-2 * far * near) / (far - near)] };
     this.shade = lerp(0.3, 0.52, this.night);
 
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -451,7 +452,7 @@ class GigsRoom {
 
   common(u, alpha) {
     const { gl, cameraNow: c } = this;
-    gl.uniform3fv(u.right, c.R); gl.uniform3fv(u.up, c.U); gl.uniform3fv(u.fwd, c.F); gl.uniform2f(u.lens, c.lens[0], c.lens[1]);
+    gl.uniform3fv(u.right, c.R); gl.uniform3fv(u.up, c.U); gl.uniform3fv(u.fwd, c.F); gl.uniform2f(u.lens, c.lens[0], c.lens[1]); gl.uniform1f(u.mid, c.mid);
     gl.uniform1f(u.alpha, alpha); gl.uniform1f(u.shade, this.shade); gl.uniform2f(u.screen, this.canvas.width, this.canvas.height);
   }
 
@@ -519,7 +520,7 @@ class GigsRoom {
     list.sort((a, b) => b.depth - a.depth);
     const { p, u } = this.printProg;
     gl.useProgram(p);
-    gl.uniformMatrix4fv(u.view, false, this.view); gl.uniform4fv(u.lens, c.lens);
+    gl.uniformMatrix4fv(u.view, false, this.view); gl.uniform4fv(u.lens, c.lens); gl.uniform1f(u.mid, c.mid);
     gl.uniform1f(u.shade, this.shade); gl.uniform2f(u.screen, this.canvas.width, this.canvas.height);
     gl.uniform1f(u.base, lerp(0.82, 0.5, this.night)); gl.uniform1f(u.frame, 0.028); gl.uniform1f(u.mount, 0.045);
     const quad = (pr, at, shadow) => {
@@ -575,7 +576,7 @@ class GigsRoom {
     if (this.mobile) { const c = this.cap.getBoundingClientRect(); if (e.clientX > c.left && e.clientX < c.right && e.clientY > c.top && e.clientY < c.bottom) return this.hit.print; } // its label too
     const r = this.canvas.getBoundingClientRect();
     if (!r.width || !r.height) return null;
-    const x = ((e.clientX - r.left) / r.width) * this.W, y = ((e.clientY - r.top) / r.height) * this.H, q = this.hit.quad;
+    const x = ((e.clientX - r.left) / r.width) * this.W, y = ((e.clientY - r.top) / r.height) * this.deep, q = this.hit.quad;
     let inside = false;
     for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
       if ((q[i][1] > y) !== (q[j][1] > y) && x < ((q[j][0] - q[i][0]) * (y - q[i][1])) / (q[j][1] - q[i][1]) + q[i][0]) inside = !inside;

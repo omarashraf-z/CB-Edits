@@ -9,6 +9,12 @@ export const smooth = t => t * t * (3 - 2 * t);
 export const outCubic = t => 1 - Math.pow(1 - t, 3);
 export const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+/**
+ * Phones and tablets scroll on their own, ahead of any script: something a script moves against the page arrives a
+ * frame late, and shakes. So there the page's words and buildings simply scroll; only what is behind them moves.
+ */
+export const touch = window.matchMedia('(pointer:coarse)').matches;
+
 const list = [];
 let last = NaN, queued = false;
 const run = () => { queued = false; const y = window.scrollY; if (y !== last) { last = y; for (const fn of list) fn(y); } };
@@ -35,6 +41,7 @@ export const exitLength = () => document.querySelector('.s-work .s__mask-outer')
  */
 const sky = document.querySelector('.cx-sky');
 export function aboutDrift(y) {
+  if (touch) return 0; // they stand still on the page (city.css)
   const s = document.querySelector('.s-about'), css = getComputedStyle(s), vh = sky?.clientHeight || window.innerHeight; // the sky is as tall as the screen without its address bar
   const up = parseFloat(css.paddingTop), on = parseFloat(css.paddingBottom) + 3, range = window.innerWidth > 767 ? 400 : 200;
   const top = s.getBoundingClientRect().top + window.scrollY, left = 1 - clamp((y + vh - top) / s.offsetHeight, 0, 1); // 1 = About shows up, 0 = the roof does
