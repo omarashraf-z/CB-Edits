@@ -18,6 +18,14 @@ if (!join()) window.addEventListener('load', join, { once: true });
 
 export function onScroll(fn) { list.push(fn); }
 
+/** The screen's height for anything that moves with the scroll: a phone's address bar sliding away doesn't change it. */
+let size = [0, 0];
+export function steadyHeight() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (w !== size[0] || Math.abs(h - size[1]) >= 140 || window.matchMedia('(pointer:fine)').matches) size = [w, h];
+  return size[1];
+}
+
 /** How long the camera pulls back from the Gigs building, in pixels (.s-work is this much taller in city.css). */
 export const exitLength = () => document.querySelector('.s-work .s__mask-outer')?.clientHeight || window.innerHeight;
 
@@ -25,8 +33,9 @@ export const exitLength = () => document.querySelector('.s-work .s__mask-outer')
  * How far the banners and the Who We Are building are shifted down at scroll position y: they drift a little against
  * the scroll, and from the moment the Gigs roof shows, the building stands on it and moves with it exactly.
  */
+const sky = document.querySelector('.cx-sky');
 export function aboutDrift(y) {
-  const s = document.querySelector('.s-about'), css = getComputedStyle(s), vh = window.innerHeight;
+  const s = document.querySelector('.s-about'), css = getComputedStyle(s), vh = sky?.clientHeight || window.innerHeight; // the sky is as tall as the screen without its address bar
   const up = parseFloat(css.paddingTop), on = parseFloat(css.paddingBottom) + 3, range = window.innerWidth > 767 ? 400 : 200;
   const top = s.getBoundingClientRect().top + window.scrollY, left = 1 - clamp((y + vh - top) / s.offsetHeight, 0, 1); // 1 = About shows up, 0 = the roof does
   const d = on - (range + on) * ((left * left * 1.15) / (left + 0.15)), min = -0.95 * up; // slows down before it lands

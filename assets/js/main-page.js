@@ -157,11 +157,11 @@ class City {
     ctx.fillStyle = night > 0.5 ? '#d8d4cc' : '#666';
     for (const [x, y, w, h, o] of SPECKS) { ctx.globalAlpha = o * this.air; ctx.fillRect(X(x), Y(y), w * k, h * k); }
     if (this.moon > 0) {
-      const small = W < 600; // on phones: in the corner beside the logo, where it doesn't sit behind the words
-      const mx = small ? W - 46 : drop ? W * 0.55 : X(930), my = (small ? 106 : Y(318) + (Math.min(Y(318), 128) - Y(318)) * e) + 560 * k * (1 - this.moon), // it rises above the closer buildings
+      const small = W < 600; // on phones: in the corner above the logo, gone before the buildings of About close in
+      const mx = small ? W - 38 : drop ? W * 0.55 : X(930), my = (small ? 90 : Y(318) + (Math.min(Y(318), 128) - Y(318)) * e) + 560 * k * (1 - this.moon), // it rises above the closer buildings
         g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
       g.addColorStop(0, 'rgba(236,232,223,.22)'); g.addColorStop(1, 'rgba(236,232,223,0)');
-      ctx.globalAlpha = night * this.air;
+      ctx.globalAlpha = night * this.air * (small ? 1 - smooth(clamp((e - 0.2) / 0.45, 0, 1)) : 1);
       const dot = (x, y, r, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
       dot(mx, my, 110 * k, g); dot(mx, my, 27 * k, '#ece8df'); dot(mx - 8 * k, my - 6 * k, 5 * k, '#d9d4c9'); dot(mx + 9 * k, my + 7 * k, 3.5 * k, '#d9d4c9');
     }

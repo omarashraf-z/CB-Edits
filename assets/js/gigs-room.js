@@ -17,8 +17,9 @@
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
 import { isNight } from './theme.js';
-import { exitLength } from './scroll.js';
+import { exitLength, steadyHeight } from './scroll.js';
 import { g as gsap } from './gsap.js';
+import { onSwipe } from './swipe.js';
 
 const CONFIG = {
   radius: 4.6,
@@ -147,6 +148,7 @@ class GigsRoom {
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.loading = false; if (this.near) this.load(); });
     section.addEventListener('click', e => this.onClick(e));
+    onSwipe(section, way => this.step(way));
     section.addEventListener('pointermove', e => { this.el.style.cursor = this.hitTest(e) ? 'pointer' : ''; }, { passive: true });
   }
 
@@ -297,7 +299,7 @@ class GigsRoom {
     // phones and small computers get smaller pictures for the walk and the prints
     this.light = window.innerWidth <= 767 || (navigator.deviceMemory || 8) <= 4;
     this.loadSet(isNight() ? 'night' : 'day');
-    this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}w${pad2(i)}.webp`, { depth: true }));
+    this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}${this.light ? 'sm/' : ''}w${pad2(i)}.webp`, { depth: true }));
     for (const pr of this.prints) {
       if (!pr.src) continue;
       pr.map = this.picture(pr.src, { mip: true, light: 900 });
@@ -316,7 +318,7 @@ class GigsRoom {
     if (this.sets[name]) return this.sets[name];
     const url = `${CONFIG.images}${name}-`, set = this.sets[name] = { slices: {} }, whole = { mip: true, round: true };
     set.room = this.picture(`${url}room-2k.webp`, whole);
-    set.walk = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${url}w${pad2(i)}.webp`, { light: 1120 }));
+    set.walk = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}${this.light ? 'sm/' : ''}${name}-w${pad2(i)}.webp`));
     set.room.done.then(() => { set.big = this.picture(`${url}room-4k.webp`, whole); });
     return set;
   }
@@ -385,7 +387,7 @@ class GigsRoom {
   update(dt) {
     // the section's place on screen, measured every frame: the page above it and the section's own
     // height (set by work.js) can change after load. Same range as work.js's scroll timeline.
-    const vh = window.innerHeight, r = this.el.getBoundingClientRect();
+    const vh = steadyHeight(), r = this.el.getBoundingClientRect();
     const p = clamp((vh * 0.25 - r.top) / Math.max(1, r.height - exitLength() - vh * 0.75), 0, 1);
     this.state = clamp(parseFloat(this.scene?.style.getPropertyValue('--state')) || 0, 0, 1);
     const u = clamp((p - CONFIG.turnFrom) / (CONFIG.turnTo - CONFIG.turnFrom), 0, 1);
@@ -553,8 +555,23 @@ class GigsRoom {
     cap.style.transform = `translate(-50%,0) translate(${((b[2][0] + b[3][0]) / 2).toFixed(1)}px,${(Math.max(b[2][1], b[3][1]) + 16).toFixed(1)}px)`;
   }
 
+  /** To the next gig, or the one before. */
+  step(way) {
+    if (this.state < 0.95) return;
+    const vh = steadyHeight(), r = this.el.getBoundingClientRect(), len = r.height - exitLength() - vh * 0.75, from = r.top + window.scrollY - vh * 0.25;
+    const share = CONFIG.turnTo - CONFIG.turnFrom, now = performance.now();
+    // swiping again while it still turns counts from where it's going
+    const at = now < this.goingTill ? this.goingTo : (((window.scrollY - from) / len - CONFIG.turnFrom) / share) * CONFIG.slots;
+    const to = way > 0 ? CONFIG.printSlots.find(k => k > at + 0.3) : CONFIG.printSlots.findLast(k => k < at - 0.3);
+    if (to === undefined) return;
+    this.goingTo = to; this.goingTill = now + 1000;
+    const y = from + len * (CONFIG.turnFrom + (share * to) / CONFIG.slots);
+    if (window.lenis) window.lenis.scrollTo(y, { duration: 1, easing: smooth }); else window.scrollTo(0, y);
+  }
+
   hitTest(e) {
     if (!this.hit) return null;
+    if (this.mobile) { const c = this.cap.getBoundingClientRect(); if (e.clientX > c.left && e.clientX < c.right && e.clientY > c.top && e.clientY < c.bottom) return this.hit.print; } // its label too
     const r = this.canvas.getBoundingClientRect();
     if (!r.width || !r.height) return null;
     const x = ((e.clientX - r.left) / r.width) * this.W, y = ((e.clientY - r.top) / r.height) * this.H, q = this.hit.quad;

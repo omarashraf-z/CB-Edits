@@ -1,6 +1,6 @@
 // The header: Cairo's time, section links, the night switch. ("Hit up the boys" opens the form: contact.js).
 import { isNight, setNight } from './theme.js';
-import { goTo } from './curtain.js';
+import { goTo, rooftops } from './curtain.js';
 import { aboutDrift, onScroll } from './scroll.js';
 
 const el = document.querySelector('.hd');
@@ -13,6 +13,24 @@ setInterval(tick, 15000);
 const toggle = el.querySelector('.theme-toggle');
 toggle.setAttribute('aria-checked', isNight());
 toggle.addEventListener('click', () => { setNight(!isNight()); toggle.setAttribute('aria-checked', isNight()); });
+
+// phones and tablets: the section links in a menu that opens under the header, with the city along the bottom
+const menu = el.querySelector('.hd-menu'), nav = el.querySelector('.hd-nav');
+const skyline = () => { nav.style.setProperty('--back', rooftops(2, 812)); nav.style.setProperty('--front', rooftops(4, 898)); };
+function openMenu(on) {
+  if (on === el.classList.contains('is-open')) return;
+  if (on) skyline();
+  el.classList.toggle('is-open', on);
+  document.documentElement.classList.toggle('is-scroll-blocked', on);
+  if (on) window.lenis?.stop(); else window.lenis?.start();
+  menu.setAttribute('aria-expanded', on);
+  menu.setAttribute('aria-label', on ? 'Close the menu' : 'Menu');
+}
+menu.addEventListener('click', () => openMenu(!el.classList.contains('is-open')));
+el.addEventListener('click', e => { if (e.target.closest('a')) openMenu(false); }, true); // before the link itself runs
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('is-open')) { openMenu(false); menu.focus(); } });
+window.matchMedia('(min-width:961px)').addEventListener('change', () => openMenu(false));
+document.addEventListener('themechange', () => { if (el.classList.contains('is-open')) skyline(); });
 
 document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
@@ -30,7 +48,7 @@ function aboutStop() {
 }
 
 // underline the section you're in
-const links = [...el.querySelectorAll('.hd-nav a')];
+const links = [...el.querySelectorAll('.hd-nav [data-goto]')];
 const sections = links.map(a => document.querySelector(a.getAttribute('href')));
 let current = -2;
 function mark() {

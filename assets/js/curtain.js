@@ -36,12 +36,16 @@ function windows(color, seed) {
   for (let i = 0; i < n * n; i++) { v = (v * 16807) % 2147483647; if (v / 2147483647 < lit) d += `M${(i % n) * cell} ${Math.floor(i / n) * cell}h${win}v${win}h-${win}z`; }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${n * cell}" height="${n * cell}"><path fill="${color}" d="${d}"/></svg>`;
 }
+/** One of the skyline's layers as a picture, standing on `foot`. */
+export function rooftops(n, foot) {
+  const [body, top] = skylineLayers(isNight() ? NIGHT : DAY)[n];
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${VIEW[0]} ${foot - top}" preserveAspectRatio="xMidYMax slice">${body}</svg>`)}")`;
+}
 function paint() {
-  const night = isNight(), P = night ? NIGHT : DAY, all = skylineLayers(P);
+  const night = isNight(), P = night ? NIGHT : DAY;
   CONFIG.layers.forEach(([n, foot], i) => {
-    const [body, top] = all[n], h = foot - top;
     parts[i].style.setProperty('--wall', P.layers[n][0]);
-    parts[i].firstChild.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${VIEW[0]} ${h}" preserveAspectRatio="xMidYMax slice">${body}</svg>`)}")`;
+    parts[i].firstChild.style.backgroundImage = rooftops(n, foot);
     parts[i].style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(windows(P.layers[n][1], i))}")`;
   });
 }
