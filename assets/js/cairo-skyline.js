@@ -18,15 +18,18 @@ export function rng(seed) {
 const n = (v) => Math.round(v * 10) / 10
 
 
+// share of lit windows per layer. The same by day and night: the windows are part of the random recipe, so other
+// numbers here would build a different city
+const LIT = [0.04, 0.1, 0.14, 0.32, 0.38];
 export const DAY = {
   speck: '#666', bird: '#555', tower: '#dcdad6', citadel: '#d6d4d0',
   layers: [['#dcdad6', '#f2f1ee'], ['#c5c2bd', '#ecebe7'], ['#a5a29d', '#e6e4e0'], ['#2b2a29', '#f1efe9'], ['#1c1b1a', '#f1efe9']],
-  lit: [0.04, 0.1, 0.14, 0.32, 0.38],
+  lit: LIT,
 }
 export const NIGHT = {
   speck: '#d8d4cc', bird: 'none', tower: '#1d1d1c', citadel: '#1b1b1a',
   layers: [['#1b1b1a', '#57534d'], ['#222120', '#7c776f'], ['#2a2928', '#b3ab9d'], ['#141413', '#f0e2c2'], ['#0b0b0a', '#f5e9cc']],
-  lit: [0.08, 0.14, 0.2, 0.34, 0.42],
+  lit: LIT,
 }
 
 function windows(r, x, top, w, base, color, p) {
