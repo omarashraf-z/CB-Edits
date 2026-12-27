@@ -4,10 +4,12 @@
  */
 
 /** Paint SVG paths (in their CSS colours) into a canvas showing `box`, `scale` pixels per unit. */
-export function paint(canvas, paths, box, scale) {
-  canvas.width = Math.round(box.w * scale); canvas.height = Math.round(box.h * scale);
-  const ctx = canvas.getContext('2d'), looks = {};
+export function paint(canvas, paths, box, scale, inside) {
+  const w = Math.round(box.w * scale), h = Math.round(box.h * scale), ctx = canvas.getContext('2d'), looks = {};
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); }
+  ctx.save();
   ctx.setTransform(scale, 0, 0, scale, -box.x * scale, -box.y * scale);
+  if (inside) ctx.clip(new Path2D(inside)); // cut to this shape
   for (const path of paths) {
     const d = path.getAttribute('d');
     if (!d) continue;
@@ -20,6 +22,7 @@ export function paint(canvas, paths, box, scale) {
     if (s.fill !== 'none') { ctx.globalAlpha = s.fa; ctx.fillStyle = s.fill; ctx.fill(p, s.rule); }
     if (s.stroke !== 'none' && s.width) { ctx.globalAlpha = s.sa; ctx.strokeStyle = s.stroke; ctx.lineWidth = s.width; ctx.lineCap = s.cap; ctx.stroke(p); }
   }
+  ctx.restore();
 }
 
 /** Paint it again (day to night and back), the old picture fading out over the new one. */
@@ -32,7 +35,7 @@ export function repaint(canvas, draw) {
 }
 
 // Who We Are: the building
-import { touch } from './scroll.js?v=dd6547d1';
+import { touch } from './scroll.js?v=436034d0';
 const faces = touch ? [...document.querySelectorAll('.bd-face')] : [];
 for (const svg of faces) {
   const canvas = document.createElement('canvas'), { width: w, height: h } = svg.viewBox.baseVal, paths = [...svg.querySelectorAll('path:not([id])')];

@@ -43,5 +43,6 @@ if (banners.length) {
   const seen = new ResizeObserver(draw);
   banners.forEach(b => seen.observe(b));
   document.fonts?.ready.then(draw);
-  window.addEventListener('resize', draw, { passive: true });
+  let wide = window.innerWidth; // (a phone's address bar sliding away is a resize too)
+  window.addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; draw(); } }, { passive: true });
 }

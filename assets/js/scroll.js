@@ -15,6 +15,21 @@ export const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
  */
 export const touch = window.matchMedia('(pointer:coarse)').matches;
 
+/**
+ * Something that follows a target softly: it picks up speed and slows down, whatever steps the target takes.
+ * go(to, ms) moves it on by one frame and returns where it is.
+ */
+export class Glide {
+  constructor(pace, at = 0) { this.pace = pace; this.set(at); }
+  set(at) { this.at = this.lead = at; return at; }
+  go(to, ms, tiny = 0.0004) {
+    const k = 1 - Math.pow(1 - this.pace, clamp(ms, 4, 34) / 16.7); // after a hiccup it glides on instead of jumping
+    this.lead += (to - this.lead) * k; this.at += (this.lead - this.at) * k;
+    if (Math.abs(to - this.at) < tiny && Math.abs(to - this.lead) < tiny) this.set(to);
+    return this.at;
+  }
+}
+
 const list = [];
 let last = NaN, queued = false;
 const run = () => { queued = false; const y = window.scrollY; if (y !== last) { last = y; for (const fn of list) fn(y); } };

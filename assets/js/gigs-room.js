@@ -16,10 +16,10 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=dd6547d1';
-import { exitLength, steadyHeight, touch } from './scroll.js?v=dd6547d1';
-import { g as gsap } from './gsap.js?v=dd6547d1';
-import { onSwipe } from './swipe.js?v=dd6547d1';
+import { isNight } from './theme.js?v=436034d0';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=436034d0';
+import { g as gsap } from './gsap.js?v=436034d0';
+import { onSwipe } from './swipe.js?v=436034d0';
 
 const CONFIG = {
   radius: 4.6,
@@ -28,13 +28,15 @@ const CONFIG = {
   eye: 1.5, start: 4.25, pitch: -0.04,          // the camera, the same as in the renders
   walk: { steps: 14, tan: [0.845, 0.655] },     // WALK_N and WALK_TAN in room.py
   room: { lat: [-42, 42] },
+  still: 140,              // phones: walking is drawn with fewer pixels; this long (ms) after it stops, once more with all of them
+  walkPixels: 1.2,         // phones: pixels per point while walking
   slices: { n: 8, width: 1568, pad: 16, lat: [-37, 33] }, // SLICE_W + 32 and SLICE_LAT in room.py
   maxDepth: 12.75,         // the largest distance in the depth pictures (red = coarse, green = fine)
   print: { height: 1.5, maxWidth: 1.24, y: 2.13, focusY: 1.7, forward: 0.95, forwardMobile: 1.35 },
   turnFrom: 0.21,          // share of the section's scroll before the camera starts turning…
   turnTo: 0.71,            // …and when it has turned a full circle
-  dwell: 0.72,             // 0 = turn evenly, towards 1 = pause longer at each slice
-  smooth: 0.12,            // camera smoothing per frame (60 fps)
+  dwell: touch ? 0.5 : 0.72,             // 0 = turn evenly, towards 1 = pause longer at each slice
+  smooth: touch ? 0.2 : 0.12,            // camera smoothing per frame (60 fps)
   maxPixels: 5.2e6,        // the most pixels to draw per frame
   slow: 22,                // a frame longer than this (ms) counts as slow: after a few, movement is drawn a bit smaller
   images: 'assets/images/room/',
@@ -53,6 +55,19 @@ let moved = -1e4, line = Promise.resolve();
 window.addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
 const scrolling = () => performance.now() - moved < 160;
 const breather = () => (line = line.then(() => new Promise(res => setTimeout(res, scrolling() ? 110 : 16))));
+
+// …and the unpacking itself happens beside the page (unpack.js), where the phone can do that
+const helper = (() => {
+  if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
+  try {
+    const worker = new Worker(new URL('./unpack.js?v=436034d0', import.meta.url)), waiting = new Map();
+    let n = 0;
+    const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
+    worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
+    worker.onerror = () => { for (const id of [...waiting.keys()]) finish(id, null); };
+    return { ask: (src, depth, width) => new Promise(res => { waiting.set(++n, res); worker.postMessage({ id: n, src: new URL(src, document.baseURI).href, depth, width }); }) };
+  } catch (e) { return null; }
+})();
 
 // ── shaders ──
 const SCREEN_VS = `#version 300 es
@@ -147,15 +162,15 @@ class GigsRoom {
     document.addEventListener('themechange', () => this.change());
     new ResizeObserver(() => this.resize()).observe(canvas);
     // phones: start as soon as you touch the page, so there is time to unpack one picture at a time
-    if (touch) window.addEventListener('touchstart', () => this.load(), { passive: true, once: true });
+    if (touch) { const go = () => this.load(); window.addEventListener('touchstart', go, { passive: true, once: true }); window.addEventListener('load', () => setTimeout(go, 1800), { once: true }); }
     // start fetching the room a couple of screens before it is reached
-    new IntersectionObserver(([e]) => { this.near = e.isIntersecting; if (this.near) { this.load(); this.pump(); } else this.dropAll(); }, { rootMargin: '250% 0px' }).observe(section);
+    new IntersectionObserver(([e]) => { this.near = e.isIntersecting; if (this.near) { if (!touch) this.load(); this.pump(); } else this.dropAll(); }, { rootMargin: touch ? '3000% 0px' : '250% 0px' }).observe(section);
     // the window's opening on the page (work.js), to draw only what shows through it
     this.mask = section.querySelector('.js-mask');
     section.addEventListener('maskupdate', e => { this.hole = e.detail; this.dirty = true; });
     new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.dirty = true; this.play(); }).observe(section);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.loading = false; if (this.near) this.load(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.low = null; this.setup(); this.loading = false; if (this.near) this.load(); });
     section.addEventListener('click', e => this.onClick(e));
     onSwipe(section, way => this.step(way));
     section.addEventListener('touchmove', e => { if (this.goingTo && !window.lenis?.isScrolling) this.goingTo = 0; }, { passive: true }); // you've taken over
@@ -204,6 +219,10 @@ class GigsRoom {
   need(pic) {
     if (pic.tex || pic.ready) return Promise.resolve(pic);
     return pic.busy ||= (async () => {
+      if (helper) {
+        const done = await helper.ask(pic.src, pic.how.depth ? CONFIG.maxDepth : 0, this.light && pic.how.light);
+        if (done) { pic.w = done.w; pic.h = done.h; pic.ready = done.ready; pic.busy = null; this.pump(); return pic; }
+      }
       if (touch) await breather();
       try {
         let img;
@@ -227,6 +246,7 @@ class GigsRoom {
     pic.tex = gl.createTexture(); pic.born = performance.now();
     gl.bindTexture(gl.TEXTURE_2D, pic.tex);
     if (how.depth) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.HALF_FLOAT, pic.ready);
+    else if (pic.ready instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, pic.ready);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic.ready);
     if (how.mip) gl.generateMipmap(gl.TEXTURE_2D);
     const aniso = how.mip && gl.getExtension('EXT_texture_filter_anisotropic');
@@ -268,7 +288,8 @@ class GigsRoom {
     const S = CONFIG.slices, half = Math.atan(this.W / 2 / this.f) / RAD, step = 360 / S.n, near = [];
     for (let k = 0; k < S.n; k++) {
       const mid = -180 + (k + 0.5) * step, off = Math.abs(wrap(mid * RAD - this.cam.yaw)) / RAD - step / 2;
-      if (off < half + 40) near.push([off, set.slices[k] ||= this.picture(`${CONFIG.images}${name}-s${k}.webp`, { mip: true })]);
+      // phones have smaller ones, all of them ready before you come in, so nothing has to be handed over while you turn
+      if (touch || off < half + 40) near.push([off, set.slices[k] ||= this.picture(`${CONFIG.images}${touch ? 'sm/' : ''}${name}-s${k}.webp`, { mip: true })]);
       else if (off > half + 75) this.drop(set.slices[k]);
     }
     return near.sort((a, b) => a[0] - b[0]).map(n => n[1]);
@@ -277,9 +298,13 @@ class GigsRoom {
   /** Hand one picture over. Returns whether there may be more. */
   warm() {
     if (!this.loading || !this.near || this.lost) return false;
+    const now = performance.now();
+    if (touch && this.visible && now - (this.warmed || 0) < (this.settled ? 700 : scrolling() ? 90 : 0)) return true;
+    this.warmed = now;
     let next = null;
+    this.settled = false;
     for (const pic of this.wanted()) { if (pic.tex) continue; if (pic.ready) { next = pic; break; } this.need(pic); }
-    if (!next) return false;
+    if (!next) { this.settled = this.wanted().every(pic => pic.tex); return false; }
     this.upload(next);
     for (const set of Object.values(this.sets)) if (set.big?.tex && set.room !== set.big) { this.drop(set.room); set.room = set.big; }
     return true;
@@ -313,7 +338,7 @@ class GigsRoom {
     this.depths = Array.from({ length: CONFIG.walk.steps }, (_, i) => this.picture(`${CONFIG.images}${this.light ? 'sm/' : ''}w${pad2(i)}.webp`, { depth: true }));
     for (const pr of this.prints) {
       if (!pr.src) continue;
-      pr.map = this.picture(pr.src, { mip: true, light: 900 });
+      pr.map = this.picture(pr.src, { mip: true, light: touch ? 640 : 900 });
       pr.map.done.then(pic => {
         if (!pic) return;
         const aspect = pic.w / pic.h;
@@ -386,7 +411,10 @@ class GigsRoom {
     this.warm();
     // when the computer can't keep up, movement is drawn with fewer pixels; standing still it is always sharp
     const moving = this.dirty;
-    if (moving) {
+    if (touch) {
+      this.still = moving ? 0 : (this.still || 0) + dt;
+      if (this.rough && this.still > CONFIG.still) this.fine = this.dirty = true;
+    } else if (moving) {
       this.still = 0;
       this.lag = clamp((this.lag || 0) + (dt > CONFIG.slow ? 1 : -0.5), 0, 8);
       if (this.lag === 8 && (this.quality ||= 1) > 0.5) { this.quality = Math.max(0.5, this.quality * 0.8); this.lag = 0; }
@@ -410,7 +438,8 @@ class GigsRoom {
     const kk = this.reduced.matches || !this.cam.set ? 1 : 1 - Math.pow(1 - CONFIG.smooth, dt / 16.7);
     const dz = z - this.cam.z;
     let dy = (yaw - this.cam.yaw) * kk;
-    if (Math.abs(yaw - this.cam.yaw) < 0.0002) dy = yaw - this.cam.yaw;
+    if (touch) { this.turn ||= new Glide(CONFIG.smooth, yaw); dy = (this.reduced.matches || !this.cam.set ? this.turn.set(yaw) : this.turn.go(yaw, dt, 0.0002)) - this.cam.yaw; }
+    else if (Math.abs(yaw - this.cam.yaw) < 0.0002) dy = yaw - this.cam.yaw;
     this.cam.set = true;
     if (dz || dy || this.lastState !== this.state) this.dirty = true;
     this.lastState = this.state;
@@ -445,25 +474,59 @@ class GigsRoom {
     this.cameraNow = { R, U, F, e, yaw, cz, mid: 1 - this.H / H, lens: [(2 * this.f) / W, (2 * this.f) / H, (far + near) / (far - near), (-2 * far * near) / (far - near)] };
     this.shade = lerp(0.3, 0.52, this.night);
 
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    // phones: the walk is worked out for fewer pixels while it moves, and stretched
+    const rough = touch && cz > 0 && !this.fine;
+    this.rough = rough; this.fine = false;
+    this.target = rough ? this.small() : this.canvas;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, rough ? this.target.fb : null);
+    gl.viewport(0, 0, this.target.width, this.target.height);
     const bg = lerp(0.72, 0.13, this.night);
     gl.clearColor(bg, bg * 0.96, bg * 0.9, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (this.seen) {
-      const [x0, y0, x1, y1] = this.seen, k = this.canvas.width / W;
-      if (x1 <= x0 || y1 <= y0) return;
-      gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(x0 * k), Math.floor((H - y1) * k), Math.ceil((x1 - x0) * k), Math.ceil((y1 - y0) * k));
-    }
+    if (!this.clip()) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return; }
     if (this.night < 1) this.drawRoom(this.sets.day, 1, now);
     if (this.night > 0) this.drawRoom(this.sets.night, this.night, now);
+    if (rough) {
+      const { fb, width: w, height: h } = this.target, { width: cw, height: ch } = this.canvas;
+      this.target = this.canvas;
+      this.clip(); // only the part that shows is stretched
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, cw, ch, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, cw, ch);
+    }
     this.drawPrints(now);
     gl.disable(gl.SCISSOR_TEST);
+  }
+
+  /** Draw only inside this part of the screen (and only what shows through the window). Returns whether there is anything. */
+  clip(x0 = 0, y0 = 0, x1 = this.W, y1 = this.deep) {
+    const { gl, seen } = this, k = this.target.width / this.W;
+    if (seen) { x0 = Math.max(x0, seen[0]); y0 = Math.max(y0, seen[1]); x1 = Math.min(x1, seen[2]); y1 = Math.min(y1, seen[3]); }
+    if (x1 <= x0 || y1 <= y0) return false;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(Math.floor(x0 * k), Math.floor((this.deep - y1) * k), Math.ceil((x1 - x0) * k) + 1, Math.ceil((y1 - y0) * k) + 1);
+    return true;
+  }
+
+  /** The smaller picture the walk is drawn into. */
+  small() {
+    const { gl } = this, width = Math.round(this.W * CONFIG.walkPixels), height = Math.round(this.deep * CONFIG.walkPixels);
+    if (this.low?.width === width && this.low.height === height) return this.low;
+    if (this.low) { gl.deleteFramebuffer(this.low.fb); gl.deleteTexture(this.low.tex); }
+    const tex = gl.createTexture(), fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return (this.low = { fb, tex, width, height });
   }
 
   common(u, alpha) {
     const { gl, cameraNow: c } = this;
     gl.uniform3fv(u.right, c.R); gl.uniform3fv(u.up, c.U); gl.uniform3fv(u.fwd, c.F); gl.uniform2f(u.lens, c.lens[0], c.lens[1]); gl.uniform1f(u.mid, c.mid);
-    gl.uniform1f(u.alpha, alpha); gl.uniform1f(u.shade, this.shade); gl.uniform2f(u.screen, this.canvas.width, this.canvas.height);
+    gl.uniform1f(u.alpha, alpha); gl.uniform1f(u.shade, this.shade); gl.uniform2f(u.screen, this.target.width, this.target.height);
   }
 
   drawRoom(set, alpha, now) {
@@ -499,6 +562,7 @@ class GigsRoom {
       gl.uniform4f(u.part, lon[0] * RAD, lon[1] * RAD, lat[0] * RAD, lat[1] * RAD);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
+    if (touch && inMiddle === 1 && this.f * this.dpr >= 720 && this.drawSlices(set, part, alpha, now)) return;
     part(set.room, [-180, 180], CONFIG.room.lat, alpha * inMiddle);
     if (this.f * this.dpr < 720) return;
     const S = CONFIG.slices, half = Math.atan(this.W / 2 / this.f) / RAD, step = 360 / S.n, over = (S.pad / (S.width - 2 * S.pad)) * step;
@@ -509,6 +573,24 @@ class GigsRoom {
       if (t < 1) this.dirty = true;
       part(pic, [mid - step / 2 - over, mid + step / 2 + over], S.lat, alpha * inMiddle * t);
     }
+  }
+
+  /** Phones, once all the sharp slices are there: each only where it shows, so every pixel is worked out once. */
+  drawSlices(set, part, alpha, now) {
+    const S = CONFIG.slices, { W, f, deep } = this, step = 360 / S.n, over = (S.pad / (S.width - 2 * S.pad)) * step, half = Math.atan(W / 2 / f) / RAD, list = [];
+    for (let k = 0; k < S.n; k++) {
+      const mid = -180 + (k + 0.5) * step, off = wrap(mid * RAD - this.cameraNow.yaw) / RAD, pic = set.slices[k];
+      if (Math.abs(off) - step / 2 - over > half + 1) continue;
+      if (!pic?.tex || now - pic.born < 260) return false;
+      list.push([pic, mid, off]);
+    }
+    const x = deg => W / 2 + f * Math.tan(clamp(deg, -80, 80) * RAD);
+    // below the slices: the floor right in front of you
+    const floor = this.H / 2 + f * Math.tan((-S.lat[0] - 4) * RAD);
+    if (this.clip(0, floor, W, deep)) part(set.room, [-180, 180], CONFIG.room.lat, alpha);
+    for (const [pic, mid, off] of list) if (this.clip(x(off - step / 2 - over) - 16, 0, x(off + step / 2 + over) + 16, deep)) part(pic, [mid - step / 2 - over, mid + step / 2 + over], S.lat, alpha);
+    this.clip();
+    return true;
   }
 
   drawPrints(now) {
@@ -608,5 +690,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=dd6547d1');
+  else import('./gigs-room-drawn.js?v=436034d0');
 }

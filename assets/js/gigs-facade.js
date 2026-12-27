@@ -8,9 +8,9 @@
  *
  * Colours: the .s__facade rules in assets/css/city.css.
  */
-import { g as gsap } from './gsap.js?v=dd6547d1';
-import { paint, repaint } from './bitmap.js?v=dd6547d1';
-import { exitLength, steadyHeight, touch } from './scroll.js?v=dd6547d1';
+import { g as gsap } from './gsap.js?v=436034d0';
+import { paint, repaint } from './bitmap.js?v=436034d0';
+import { exitLength, steadyHeight, touch } from './scroll.js?v=436034d0';
 
 const CONFIG = {
   // in units of the big window: 360 = its width
@@ -75,7 +75,7 @@ class GigsFacade {
     if (touch) {
       this.svg.parentNode.classList.add('is-painted');
       const sheet = after => { const c = document.createElement('canvas'); c.className = 's__picture'; after.before(c); return c; };
-      this.pictures = { wall: sheet(this.svg), frame: sheet(this.sheets.frame), front: sheet(this.sheets.front) };
+      this.pictures = { wall: sheet(this.svg), frame: sheet(this.sheets.frame), panes: sheet(this.sheets.panes), front: sheet(this.sheets.front) };
       document.addEventListener('themechange', () => { for (const n in this.pictures) if (this.boxes) repaint(this.pictures[n], () => this.picture(n)); });
     }
     // the window itself, balcony and all, and the note painted beside it: a click flies you in to the gigs
@@ -85,6 +85,16 @@ class GigsFacade {
     for (const [k, v] of Object.entries({ role: 'link', tabindex: '0', 'aria-label': 'See campaigns' })) this.note.setAttribute(k, v);
     this.note.addEventListener('click', () => this.enter());
     this.note.addEventListener('keydown', e => { if (e.key === 'Enter') this.enter(); });
+    if (touch) { // what you press: a plain box over the window, and the painted note
+      this.press = document.createElement('div'); this.press.className = 's__press';
+      this.press.addEventListener('click', () => this.enter());
+      const note = document.createElement('canvas'); note.className = 's__picture s__note';
+      for (const n of ['role', 'tabindex', 'aria-label']) note.setAttribute(n, this.note.getAttribute(n));
+      note.addEventListener('click', () => this.enter());
+      this.svg.parentNode.append(this.press, note);
+      this.pictures.note = note;
+      document.fonts?.load("50px 'Gochi Hand'").then(() => { if (this.boxes) this.picture('note'); }, () => {});
+    }
     this.scene = section.querySelector('.js-scene');
     this.open = -1;
     section.addEventListener('maskupdate', e => this.draw(e.detail));
@@ -93,10 +103,27 @@ class GigsFacade {
     new IntersectionObserver(([e]) => { if (e.isIntersecting) gsap.ticker.add(this.tick); else gsap.ticker.remove(this.tick); }).observe(section);
   }
 
+  /** The painted note: the same words and arrow as the drawn one. */
+  scribble(c, { x, y, w, h }, scale, wide) {
+    const g = c.getContext('2d'), css = getComputedStyle(this.el), u = (w / (wide ? 214 : 224)) * scale;
+    c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+    g.scale(u, u);
+    g.fillStyle = g.strokeStyle = css.getPropertyValue('--orange').trim() || '#ff5411';
+    const turn = (deg, cx, cy, fn) => { g.save(); g.translate(cx, cy); g.rotate((deg * Math.PI) / 180); g.translate(-cx, -cy); fn(); g.restore(); };
+    const font = css.getPropertyValue('--hand').trim() || "'Gochi Hand',cursive";
+    g.font = `400 ${wide ? 50 : 37}px ${font}`;
+    if (wide) turn(-5, 100, 90, () => { g.fillText('see', 4, 50); g.fillText('campaigns', 4, 93); }); else turn(-3, 100, 40, () => g.fillText('see campaigns', 5, 42));
+    g.lineWidth = 4.6; g.lineCap = g.lineJoin = 'round';
+    g.stroke(new Path2D(wide ? 'M44 112C48 144 82 158 128 147M107 133L129 147L113 167' : 'M32 58C32 80 52 96 88 98M71 84L89 98L73 112'));
+  }
+
   picture(name) {
     const { box, z } = this.boxes[name], c = this.pictures[name], dpr = Math.min(window.devicePixelRatio || 1, 2);
     c.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
-    paint(c, [...(name === 'wall' ? [this.svg.querySelector('.js-mask-path-outer')] : []), ...SHEETS[name].map(n => this.paths[n])], box, Math.min(z * dpr, 3800 / Math.max(box.w, box.h)));
+    const scale = Math.min(z * dpr, 3800 / Math.max(box.w, box.h));
+    if (name === 'note') { this.scribble(c, box, scale, this.wide); return; }
+    if (name === 'panes') { this.glass = { c, box, scale }; this.drawPanes(); return; }
+    paint(c, [...(name === 'wall' ? [this.svg.querySelector('.js-mask-path-outer')] : []), ...SHEETS[name].map(n => this.paths[n])], box, scale);
   }
 
   tick() {
@@ -150,6 +177,7 @@ class GigsFacade {
       }
     }
     for (const n in d) this.paths[n].setAttribute('d', d[n]);
+    if (this.glass) paint(this.glass.c, SHEETS.panes.map(n => this.paths[n]), this.glass.box, this.glass.scale, this.arch.getAttribute('d'));
   }
 
   /** The wall itself; o = the big window's opening. */
@@ -286,6 +314,11 @@ class GigsFacade {
     if (touch) {
       const box = (x, y, w, h) => ({ x: Math.floor(x), y: Math.floor(y), w: Math.ceil(w), h: Math.ceil(h) });
       this.boxes = { wall: { z: 1, box: box(0, 0, W, H + under) }, frame: { z: 1.6, box: box(o.x - o.w * 0.34, o.y - o.w * 0.1, o.w * 1.68, o.h + o.w * 0.12) }, front: { z: 1.6, box: box(o.x - o.w * 0.24, o.y - o.w * 0.22, o.w * 1.48, o.h + o.w * 0.44) } };
+      const u = o.w / 360, mid = o.x + o.w / 2, wide = this.wide = W / 2 / u > 400;
+      this.boxes.panes = { z: 1.6, box: box(o.x, o.y, o.w + 1, o.h + 1) };
+      this.boxes.note = { z: 2, box: wide ? box(mid - 353 * u, o.y - 70 * u, 186 * u, 150 * u) : box(mid - 236 * u, o.y - 106 * u, 224 * u, 118 * u) };
+      this.press.style.cssText = `left:${o.x - o.w * 0.12}px;top:${o.y - o.w * 0.06}px;width:${o.w * 1.24}px;height:${o.h + o.w * 0.18}px`;
+      this.inner = { x: o.x + t, y: o.y + t, w: o.w - t * 2, h: o.h - t };
       for (const n in this.pictures) this.picture(n);
     }
     // beside the arch; where there's no room for it (phones), on one line above
