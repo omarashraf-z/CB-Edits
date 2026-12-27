@@ -23,7 +23,7 @@ document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click'
 }));
 /** The scroll position where the About window sits just under the header. Its card drifts as you scroll
  *  (the same move as in about.js), so look for the spot instead of measuring it from here. */
-export function aboutStop() {
+function aboutStop() {
   const s = document.querySelector('.s-about');
   const top = s.getBoundingClientRect().top + window.scrollY, h = s.offsetHeight, vh = window.innerHeight;
   const pad = parseFloat(getComputedStyle(s).paddingTop), range = window.innerWidth > 767 ? 400 : 200, min = -0.95 * pad;
