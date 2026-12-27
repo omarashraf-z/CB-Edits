@@ -9,6 +9,7 @@
  */
 import { DAY, NIGHT } from './cairo-skyline.js';
 import { isNight } from './theme.js';
+import { onScroll } from './scroll.js';
 
 const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
@@ -67,7 +68,7 @@ class Street {
     this.draw = this.draw.bind(this);
     const queue = () => { if (!this.queued) { this.queued = true; requestAnimationFrame(this.draw); } };
     this.queue = queue;
-    window.addEventListener('scroll', queue, { passive: true });
+    onScroll(this.draw);
     window.addEventListener('resize', this.measure, { passive: true });
     window.addEventListener('load', this.measure, { once: true });
     document.fonts?.ready.then(this.measure);

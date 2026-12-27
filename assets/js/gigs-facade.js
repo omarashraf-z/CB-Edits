@@ -14,7 +14,7 @@ const CONFIG = {
   lit: 0.36,             // share of lit windows
   seed: 23,
   open: { from: 0.08, to: 0.5, angle: 1.75 }, // the panes: when they open (share of the zoom in) and how far (radians)
-  dusk: 0.7,             // how far the plain wall reaches down, per pixel of the section's top still below the screen's top
+  dusk: 0.3,             // how far the plain wall reaches down, per pixel of the section's top still below the screen's top
 };
 
 const NS = 'http://www.w3.org/2000/svg';
