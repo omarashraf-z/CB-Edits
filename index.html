@@ -16,11 +16,7 @@
 </header>    <script type="module" src="assets/js/header.js"></script>  <div class="cx-stage">
 <!-- the main page (assets/js/main-page.js): the Cairo skyline, pinned behind the first two scenes -->
 <div class="cx-sky" aria-hidden="true">
- <svg class="cx-moon" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="cx-halo"><stop offset="0" stop-color="#ece8df" stop-opacity=".22"/><stop offset="1" stop-color="#ece8df" stop-opacity="0"/></radialGradient></defs><g><circle cx="930" cy="318" r="110" fill="url(#cx-halo)"/><circle cx="930" cy="318" r="27" fill="#ece8df"/><circle cx="922" cy="312" r="5" fill="#d9d4c9"/><circle cx="939" cy="325" r="3.5" fill="#d9d4c9"/></g></svg>
- <div class="cx-stack cx-stack--night"></div>
- <div class="cx-stack cx-stack--day"></div>
- <svg class="cx-birds" viewBox="0 -2 60 32"><path d="M2 18q6 -6 6 0q0 -6 6 0M27.2 5.6q4.8 -6 4.8 0q0 -6 4.8 0M46.6 23.8q5.4 -6 5.4 0q0 -6 5.4 0" fill="none" stroke="#555" stroke-width="1.2"/></svg>
- <div class="cx-haze"></div>
+ <canvas></canvas>
 </div>
 <canvas class="cx-street" aria-hidden="true"></canvas>
 <section id="city" class="cx-hero" aria-labelledby="city-title">
@@ -85,11 +81,8 @@
 </button> <button class="project-detail__lightbox-prev js-lightbox-prev astro-ovdrvj3f">‹</button> <button class="project-detail__lightbox-next js-lightbox-next astro-ovdrvj3f">›</button> <div class="project-detail__lightbox-image-container astro-ovdrvj3f"> <img class="project-detail__lightbox-image js-lightbox-image astro-ovdrvj3f" src="" alt=""> </div> </div> </div> </project-detail> <script type="module" src="assets/js/project-detail.js"></script>  <script type="module" src="assets/js/work.js"></script> <script type="module" src="assets/js/gigs-facade.js"></script> <script type="module" src="assets/js/gigs-room.js?v=8"></script>  <div id="contact" class="ct-start"></div>
 <!-- the last page (assets/js/contact.js, main-page.js): back out over the city. It waits behind the Gigs building, which slides up off it -->
 <section class="ct" aria-labelledby="ct-title">
- <div class="cx-sky ct-sky" aria-hidden="true"><svg class="cx-moon" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="ct-halo"><stop offset="0" stop-color="#ece8df" stop-opacity=".22"/><stop offset="1" stop-color="#ece8df" stop-opacity="0"/></radialGradient></defs><g><circle cx="930" cy="318" r="110" fill="url(#ct-halo)"/><circle cx="930" cy="318" r="27" fill="#ece8df"/><circle cx="922" cy="312" r="5" fill="#d9d4c9"/><circle cx="939" cy="325" r="3.5" fill="#d9d4c9"/></g></svg>
- <div class="cx-stack cx-stack--night"></div>
- <div class="cx-stack cx-stack--day"></div>
- <svg class="cx-birds" viewBox="0 -2 60 32"><path d="M2 18q6 -6 6 0q0 -6 6 0M27.2 5.6q4.8 -6 4.8 0q0 -6 4.8 0M46.6 23.8q5.4 -6 5.4 0q0 -6 5.4 0" fill="none" stroke="#555" stroke-width="1.2"/></svg>
- <div class="cx-haze"></div></div>
+ <div class="cx-sky ct-sky" aria-hidden="true">
+ <canvas></canvas></div>
  <div class="ct-copy">
   <div class="ct-head"><p class="label">Work with us</p><h2 id="ct-title">Out of ideas?<br><em>We know a guy.</em></h2></div>
   <div class="ct-side">

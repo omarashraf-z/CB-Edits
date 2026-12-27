@@ -79,8 +79,7 @@ class Street {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.W = this.canvas.clientWidth;
     this.H = this.canvas.clientHeight;
-    this.canvas.width = Math.round(this.W * dpr);
-    this.canvas.height = Math.round(this.H * dpr);
+    this.blank = undefined;
     this.dpr = dpr;
     const y = window.scrollY;
     this.start = this.about.getBoundingClientRect().top + y - this.H; // About's top reaches the bottom of the screen
@@ -106,10 +105,10 @@ class Street {
     const { ctx, W, H, dpr } = this;
     const u = clamp(window.scrollY, 0, this.end) - this.start;
     if (u <= 0 || window.scrollY > this.end + H) {
-      if (!this.blank) { ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); this.blank = true; }
+      if (!this.blank) { this.canvas.width = this.canvas.height = 0; this.blank = true; } // off screen it holds no memory
       return;
     }
-    this.blank = false;
+    if (this.blank !== false) { this.blank = false; this.canvas.width = Math.round(W * dpr); this.canvas.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 

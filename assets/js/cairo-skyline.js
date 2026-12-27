@@ -106,12 +106,6 @@ function cairoRow(seed, o) {
   }
   return out
 }
-function specks(seed, color) {
-  const r = rng(seed)
-  let s = ''
-  for (let i = 0; i < 30; i++) s += `<rect x="${n(r() * 1440)}" y="${n(90 + r() * 300)}" width="${n(1 + r() * 1.6)}" height="${n(1 + r() * 1.6)}" fill="${color}" opacity="${n(0.3 + r() * 0.4)}"/>`
-  return s
-}
 /**
  * Three birds (x, y, size). Drawn apart from the skyline image and placed on the screen
  * (src/city/skyline.css → .sky-birds), so they sit at the same spot, in the open sky between the
@@ -121,21 +115,23 @@ export const BIRDS = [[8, 16, 1], [32, 4, 0.8], [52, 22, 0.9]]
 export const BIRDS_BOX = '0 -2 60 32'
 export const birdPath = ([x, y, k]) => `M${x - 6 * k} ${y + 2 * k} q${6 * k} -6 ${6 * k} 0 q0 -6 ${6 * k} 0`
 
-/** The drawing space every skyline layer shares: 1440 × 900, anchored to the bottom of the screen. */
-export const VIEWBOX = '0 0 1440 900'
-export const ASPECT = 'xMidYMax slice'
-
+/** The drawing space: 1440 x 900, filling the screen and anchored to its bottom. */
+export const VIEW = [1440, 900]
 
 const row = (P, i, seed, o) => cairoRow(seed, { ...o, fill: P.layers[i][0], win: P.layers[i][1], lit: P.lit[i] })
-/** The five layers, far to near, as SVG strings. */
+/** The five layers, far to near: each one's drawing, and the top edge of what's in it (nothing is above). */
 export function skylineLayers(P, seed = 60) {
-  const wrap = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}" preserveAspectRatio="${ASPECT}">${body}</svg>`
   return [
-    specks(seed, P.speck) + cairoTower(260, 700, 330, P.tower) + citadel(1150, 690, P.citadel)
-      + row(P, 0, seed * 101 + 17, { base: 700, hMin: 80, hMax: 190, wMin: 26, wMax: 64, mosques: 0.08, towers: 0.16, gap: [1130, 1280] }),
-    row(P, 1, seed * 211 + 53, { base: 760, hMin: 60, hMax: 200, wMin: 34, wMax: 82, mosques: 0.16, towers: 0.1 }),
-    row(P, 2, seed * 307 + 89, { base: 820, hMin: 50, hMax: 160, wMin: 44, wMax: 104, mosques: 0.1, towers: 0.07 }),
-    row(P, 3, seed * 401 + 131, { base: 870, hMin: 40, hMax: 150, wMin: 52, wMax: 118, mosques: 0.12, towers: 0.04 }),
-    row(P, 4, seed * 503 + 173, { base: 900, hMin: 22, hMax: 86, wMin: 60, wMax: 140, mosques: 0.05, towers: 0 }),
-  ].map(wrap)
+    [cairoTower(260, 700, 330, P.tower) + citadel(1150, 690, P.citadel)
+      + row(P, 0, seed * 101 + 17, { base: 700, hMin: 80, hMax: 190, wMin: 26, wMax: 64, mosques: 0.08, towers: 0.16, gap: [1130, 1280] }), 320],
+    [row(P, 1, seed * 211 + 53, { base: 760, hMin: 60, hMax: 200, wMin: 34, wMax: 82, mosques: 0.16, towers: 0.1 }), 420],
+    [row(P, 2, seed * 307 + 89, { base: 820, hMin: 50, hMax: 160, wMin: 44, wMax: 104, mosques: 0.1, towers: 0.07 }), 540],
+    [row(P, 3, seed * 401 + 131, { base: 870, hMin: 40, hMax: 150, wMin: 52, wMax: 118, mosques: 0.12, towers: 0.04 }), 610],
+    [row(P, 4, seed * 503 + 173, { base: 900, hMin: 22, hMax: 86, wMin: 60, wMax: 140, mosques: 0.05, towers: 0 }), 700],
+  ];
+}
+/** The dust in the sky: [x, y, width, height, opacity]. */
+export function skySpecks(seed = 60) {
+  const r = rng(seed);
+  return Array.from({ length: 30 }, () => [r() * 1440, 90 + r() * 300, 1 + r() * 1.6, 1 + r() * 1.6, 0.3 + r() * 0.4]);
 }

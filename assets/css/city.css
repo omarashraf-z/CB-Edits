@@ -80,23 +80,11 @@
 .cx-stage{position:relative;background:var(--sky);transition:background-color var(--theme-time)}
 .cx-sky,.cx-street{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;pointer-events:none}
 .cx-sky{z-index:0;overflow:hidden}
+.cx-sky canvas{position:absolute;inset:0;width:100%;height:100%}
 .cx-street{z-index:1}
-.cx-stack,.cx-stack img,.cx-moon,.cx-haze{position:absolute;inset:0;width:100%;height:100%;user-select:none}
-.cx-stack{transition:opacity var(--theme-time)}
-.cx-stack img{transform-origin:50% 72%;will-change:transform;translate:0 calc(12% + var(--i)*7%);transition:translate 1.5s cubic-bezier(.16,1,.3,1) calc(var(--i)*.09s)}
-.is-city-in .cx-stack img{translate:0 0}
-.cx-stack--night,.cx-moon{opacity:0}
-.cx-moon{transition:opacity var(--theme-time)}
-[data-theme=night] :is(.cx-stack--night,.cx-moon){opacity:1}
-[data-theme=night] .cx-stack--day{opacity:0}
-.cx-moon g{transform:translateY(560px);transition:transform 2.8s cubic-bezier(.16,.8,.24,1) .45s}
-[data-theme=night] .cx-moon g{transform:none}
-.cx-haze{background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
-.cx-birds{position:absolute;left:calc(50% + 120*var(--u));top:calc(var(--header-h) + 176*var(--u));width:calc(60*var(--u));height:calc(32*var(--u));min-width:44px;min-height:23px;overflow:visible;transition:opacity var(--theme-time)}
-[data-theme=night] .cx-birds{opacity:0}
 
 .cx-hero{--p:0;position:relative;z-index:2;height:100vh;height:100svh;color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
-.cx-copy{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(var(--header-h) + 68*var(--u)) calc(56*var(--u)) 0;opacity:calc(1 - var(--p)*2.2)}
+.cx-copy{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(var(--header-h) + 68*var(--u)) calc(56*var(--u)) 0;opacity:calc(1 - var(--p)*2.2);will-change:opacity}
 .cx-head .label{margin-bottom:calc(22*var(--u));opacity:.6}
 .cx-head h1{margin:0}
 .cx-wm{display:block;width:calc(560*var(--u));height:auto}
@@ -105,7 +93,6 @@
 .cx-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .cx-scroll{position:absolute;right:32px;bottom:24px;padding:8px 12px;background:#1c1b1a;color:#f2eee6;opacity:calc(.9 - var(--p)*12)}
 @media (max-width:760px),(max-aspect-ratio:9/10){
-  .cx-birds{display:none}
   .cx-copy{flex-direction:column;gap:22px;padding:calc(var(--header-h) + 34px) 22px 0}
   .cx-wm{width:min(100%,420px)}
   .cx-head .label{margin-bottom:16px}
@@ -189,7 +176,13 @@
   .bw-win{height:11.5rem;border-width:.4rem .4rem 0}.bd-floor--2 .bw-win{height:13rem}.rl{top:10.4rem;height:2.6rem}
   .bw-name{font-size:1.05rem;padding-top:.55rem;border-top-width:.45rem}
 }
-@media (prefers-reduced-motion:reduce){.rm,.cx-stack img,.cx-moon g{transition-duration:.01s;transition-delay:0s}}
+@media (prefers-reduced-motion:reduce){.rm{transition-duration:.01s;transition-delay:0s}}
+
+/* nothing of the Gigs building is kept in graphics memory while it's off screen */
+.s-work.is-out-of-view .s__inner{visibility:hidden}
+.s-work.is-out-of-view :is(.s__mask,.s__mask *,.s__dusk){will-change:auto!important}
+.is-far{visibility:hidden}
+.is-far *{will-change:auto!important}
 
 /* ── the Gigs building: the main page's buildings, close up (gigs-facade.js). Stone by day, dark by night ── */
 .s-work.astro-doefkd43{--color-building:var(--gw)}
@@ -222,7 +215,6 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .ct-stage{position:relative}
 .ct{--in:1;position:sticky;bottom:0;z-index:1;height:100vh;height:100svh;overflow:hidden;background:var(--sky);color:var(--ink);font-family:var(--display);letter-spacing:0;transition:background-color var(--theme-time),color var(--theme-time)}
 .ct .ct-sky{position:absolute;inset:0;height:100%;margin:0}
-.ct .cx-stack img{translate:none}
 .ct-copy{position:absolute;inset:var(--header-h) 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(68*var(--u)) calc(56*var(--u)) 0;opacity:var(--in);transform:translateY(calc((1 - var(--in))*32px))}
 .ct-head .label{opacity:.6}
 .ct-head h2{margin:calc(20*var(--u)) 0 0;font-size:calc(96*var(--u));font-weight:700;letter-spacing:-.045em;line-height:.95}
@@ -285,6 +277,11 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .cx-wm{width:max(260px,calc(520*var(--u)))}
 .ab-cb{flex:none;width:3.4rem;height:3.4rem}
 /* a little film grain over everything (4 to 8%) */
-body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opacity:.1;background:url(../images/grain.png) 0 0/180px}
 @media (max-width:1080px){.ab-lead{font-size:4.6rem}}
 @media (max-width:767px){.ab-lead{font-size:3.1rem}.note{font-size:1.4rem}.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
+
+/* the name under the gig in front of you (gigs-room.js) */
+.gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity}
+.gig-cap strong{font-size:clamp(22px,2.3vw,36px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:none}
+.gig-cap .label{opacity:.85}
