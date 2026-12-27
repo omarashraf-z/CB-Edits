@@ -181,12 +181,14 @@
 .s-work .s__mask__path-outer,.s-work .s__inner,.s__facade path{transition:fill var(--theme-time),background-color var(--theme-time)}
 .s__facade__dark{fill:#c8c4bd}
 .s__facade__lit1{fill:#2b2a29}.s__facade__lit2{fill:#8f8b84}.s__facade__lit3{fill:#f4f3f0}
-.s__facade .s__facade__main-frame{fill:#121212;stroke:none}
-.s__facade .s__facade__main-sill{fill:#3b3a38;fill-opacity:1}
 [data-theme=night] .s__facade__dark{fill:#1f1e1d}
 [data-theme=night] .s__facade__lit1{fill:#f5e9cc}[data-theme=night] .s__facade__lit2{fill:#a69e8b}[data-theme=night] .s__facade__lit3{fill:#6b665b}
-[data-theme=night] .s__facade .s__facade__main-frame{fill:#f2eee6}
-[data-theme=night] .s__facade .s__facade__main-sill{fill:#a5a29d}
+.s__facade{--hi:#e9e6e0;--lt:#f9f8f5;--lo:#aaa59c;--sh:#8f8a82;--ir:#171615;--wd:#34322f;--slat:#56534e}
+[data-theme=night] .s__facade{--hi:#5d5851;--lt:#78716a;--lo:#2d2a26;--sh:#0f0e0d;--ir:#0a0a09;--wd:#2c2825;--slat:#4a443e}
+.s__facade :is(.s__facade__stone,.s__facade__glass-frame,.s__facade__stone-lo){fill-rule:evenodd}
+.s__facade__stone,.s__facade__key,.s__facade__slab{fill:var(--hi)}.s__facade__edge{fill:var(--lt)}.s__facade__stone-lo,.s__facade__key-lo,.s__facade__bracket{fill:var(--lo)}.s__facade__under{fill:var(--sh)}
+.s__facade__glass-frame{fill:#111010}.s__facade__shutter{fill:var(--wd)}.s__facade__rail{fill:var(--ir)}
+.s__facade__slat,.s__facade__iron{fill:none;stroke:var(--slat);stroke-width:1.6}.s__facade__iron{stroke:var(--ir);stroke-width:1.5}
 .s__facade .s__facade__pane{fill:#111010;stroke:none}
 .s__facade .s__facade__pane-bars{stroke:#111010}
 .s__facade .s__facade__pane-glass{fill:#141312;fill-opacity:.34}
