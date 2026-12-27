@@ -28,7 +28,7 @@ const CONFIG = {
   room: { lat: [-42, 42] },
   slices: { n: 8, width: 1568, pad: 16, lat: [-37, 33] }, // SLICE_W + 32 and SLICE_LAT in room.py
   maxDepth: 12.75,         // the largest distance in the depth pictures (red = coarse, green = fine)
-  print: { height: 1.5, maxWidth: 1.44, y: 2.13, focusY: 1.7, forward: 0.95, forwardMobile: 1.35 },
+  print: { height: 1.5, maxWidth: 1.24, y: 2.13, focusY: 1.7, forward: 0.95, forwardMobile: 1.35 },
   turnFrom: 0.21,          // share of the section's scroll before the camera starts turning…
   turnTo: 0.71,            // …and when it has turned a full circle
   dwell: 0.72,             // 0 = turn evenly, towards 1 = pause longer at each slice
