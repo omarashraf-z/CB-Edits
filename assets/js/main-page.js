@@ -6,16 +6,19 @@
  * Last page: the same flight backwards. The skyline waits behind the Gigs building, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=dd6547d1';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=dd6547d1';
-import { isNight } from './theme.js?v=dd6547d1';
+import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=436034d0';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=436034d0';
+import { isNight } from './theme.js?v=436034d0';
+import { leaving } from './camera.js?v=436034d0';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
   zoom: [1.5, 1.8, 2.1, 2.4, 2.7],       // size of each layer there, far → near
   stand: [0.48, 0.65, 0.8, 0.99, 1.06],  // …the line it stands on (share of the screen)
   drift: [0, 0.008, 0.02, 0.035, 0.05],  // …and how far it comes up while you go down the street
-  follow: 0.26,                          // phones: how quickly the camera follows your finger, per frame
+  // phones tell a page only now and then how far it has scrolled (about ten times a second while the address bar
+  // moves), so everything follows softly instead of jumping from one report to the next: this much per frame
+  follow: 0.24,
 };
 
 const root = document.documentElement;
@@ -104,6 +107,7 @@ class City {
 
   /** On screen or not: off screen it holds no memory. */
   show(on) {
+    if (touch) on = this.keep || (on && (this.keep = true)); // phones keep it: building it again in the middle of a scroll costs more
     if (on === this.on) return;
     this.on = on;
     this.sky = '';
@@ -126,12 +130,11 @@ class City {
 
   /** Phones: scrolling comes in uneven steps, so the camera follows it softly. */
   chase(now) {
-    const [p, down] = this.to, k = 1 - Math.pow(1 - CONFIG.follow, clamp(now - this.chasing, 4, 60) / 16.7);
-    const near = (a, b) => Math.abs(a - b) < 0.0004, far = Math.abs(p - this.p) > 0.6; // far: a menu jump
-    this.p = far || near(p, this.p) ? p : this.p + (p - this.p) * k;
-    this.down = far || near(down, this.down) ? down : this.down + (down - this.down) * k;
+    const [p] = this.to, glide = this.glide ||= new Glide(CONFIG.follow, this.p);
+    this.p = document.querySelector('.curtain.is-on') ? glide.set(p) : glide.go(p, now - this.chasing); // behind the curtain: straight there
     this.draw();
-    this.chasing = this.p === p && this.down === down ? 0 : now;
+    greet(this.p);
+    this.chasing = this.p === p ? 0 : now;
     if (this.chasing) requestAnimationFrame(t => this.chase(t));
   }
 
@@ -279,11 +282,13 @@ const end = document.querySelector('.ct');
 const last = new City(end.querySelector('.cx-sky'));
 const gigs = document.querySelector('#work');
 const about = document.querySelector('#about');
+// phones: the sky that covers the wall is a sheet of its own, so fading it paints nothing
+const copy = end.querySelector('.ct-copy'), strip = end.querySelector('.ct-strip'), fade = touch ? document.createElement('div') : null;
+if (fade) { fade.className = 'ct-fade'; end.prepend(fade); }
 
 function frame() {
   const p = clamp(window.scrollY / hero.offsetHeight, 0, 1), vh = window.innerHeight;
-  hero.style.setProperty('--p', p.toFixed(3));
-  hero.classList.toggle('is-past', p > 0.7);
+  if (!touch) greet(p);
   // sections more than a screen away take no graphics memory
   const g = gigs.getBoundingClientRect(), b = about.getBoundingClientRect();
   // the city stays at the end of the street, behind the banners and Who We Are, until Gigs covers it
@@ -295,10 +300,49 @@ function frame() {
   if (!touch) about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
   // the last page: its skyline rises in front of the Gigs building and the sky covers the wall
   const left = (g.bottom - vh) / exitLength(), e = clamp(1 - left, 0, 1);
-  end.style.visibility = left < 1 ? '' : 'hidden';
+  if (!touch) end.style.visibility = left < 1 ? '' : 'hidden';
   last.show(left < 1.7);
-  if (left < 1.7) { last.climb(e); end.style.setProperty('--cover', smooth(clamp((e - 0.3) / 0.42, 0, 1)).toFixed(3)); end.style.setProperty('--in', smooth(clamp((e - 0.66) / 0.3, 0, 1)).toFixed(3)); end.inert = e < 0.8; }
+  if (touch) { if (left < 1.7 || exit.e > 0) exit.start(); }
+  else if (left < 1.7 && e !== frame.e) { frame.e = e; arrive(e); }
 }
+
+/** The words on the main page fade as you leave it. */
+function greet(p) {
+  if (greet.p === p) return;
+  greet.p = p;
+  hero.style.setProperty('--p', p.toFixed(3));
+  hero.classList.toggle('is-past', p > 0.7);
+}
+
+/** The last page: 0 = you stand in front of the wall, 1 = you're there. */
+function arrive(e) {
+  last.climb(e);
+  const [from, over] = touch ? [0.16, 0.64] : [0.3, 0.42]; // a longer, softer fade on phones
+  const cover = smooth(clamp((e - from) / over, 0, 1)).toFixed(3), words = smooth(clamp((e - 0.66) / 0.3, 0, 1));
+  if (fade) { fade.style.opacity = cover; copy.style.opacity = strip.style.opacity = words; copy.style.transform = `translate3d(0,${((1 - words) * 32).toFixed(1)}px,0)`; }
+  else { end.style.setProperty('--cover', cover); end.style.setProperty('--in', words.toFixed(3)); }
+  if (end.inert !== e < 0.8) end.inert = e < 0.8;
+}
+
+/** Phones: the way to the last page follows your finger softly too, and the wall leaves with it. */
+const exit = {
+  e: -1, on: 0, glide: new Glide(CONFIG.follow),
+  start() { if (!this.on) { this.on = performance.now(); requestAnimationFrame(t => this.step(t)); } },
+  step(now) {
+    const to = leaving(), dt = now - this.on;
+    this.on = now;
+    const e = this.e < 0 || document.querySelector('.curtain.is-on') ? this.glide.set(to) : this.glide.go(to, dt);
+    if (e !== this.e) {
+      this.e = e;
+      arrive(e);
+      end.style.visibility = e > 0 ? '' : 'hidden';
+      gigs.classList.toggle('is-leaving', e > 0 && e < 1); gigs.classList.toggle('is-covered', e > 0.35); gigs.classList.toggle('is-gone', e >= 1);
+    }
+    // keep looking while it moves, and while the room is still closing behind you
+    const near = gigs.getBoundingClientRect().bottom - window.innerHeight < exitLength();
+    if (e !== to || (near && e < 1 && now - moved < 1500)) requestAnimationFrame(t => this.step(t)); else this.on = 0;
+  },
+};
 onScroll(frame);
 
 function fit() {
@@ -313,5 +357,5 @@ art.fit();
 frame();
 art.get(isNight() ? 'night' : 'day').then(() => {
   first.open(); last.draw();
-  if (touch) setTimeout(() => first.sharpen(), 2200); // ready before you scroll, not while you do
+  if (touch) setTimeout(() => quiet().then(() => { last.show(true); exit.e = -1; exit.start(); first.sharpen(); }), 2200); // ready before you scroll, not while you do
 });

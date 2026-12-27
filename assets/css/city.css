@@ -77,8 +77,8 @@
   .hd-menu i{display:block;width:22px;height:2px;background:currentColor;transition:transform .35s cubic-bezier(.3,1.2,.5,1)}
   .hd.is-open .hd-menu i:first-child{transform:translateY(4.5px) rotate(45deg)}
   .hd.is-open .hd-menu i:last-child{transform:translateY(-4.5px) rotate(-45deg)}
-  .hd-nav{position:absolute;inset:100% 0 auto;flex-direction:column;height:calc(100vh - var(--header-h));height:calc(100dvh - var(--header-h));padding:10px 0 0;overflow-y:auto;overscroll-behavior:contain;background:var(--front) 50% 100%/auto min(21vh,150px) repeat-x,var(--back) 50% 100%/auto min(34vh,250px) repeat-x,var(--bg);visibility:hidden;opacity:0;transform:translateY(-14px);transition:opacity .28s,transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
-  .hd.is-open .hd-nav{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+  .hd-nav{position:absolute;inset:100% 0 auto;flex-direction:column;height:calc(100vh - var(--header-h));height:calc(100svh - var(--header-h));padding:10px 0 0;overflow-y:auto;overscroll-behavior:contain;background:var(--front) 50% 100%/auto min(21vh,150px) repeat-x,var(--back) 50% 100%/auto min(34vh,250px) repeat-x,var(--bg);visibility:hidden;opacity:0;transform:translateY(-14px);transition:opacity .28s,transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+  .hd.is-open .hd-nav{height:calc(100dvh - var(--header-h));visibility:visible;opacity:1;transform:none;transition-delay:0s}
   .hd .hd-nav a.hd-cell{padding:16px 22px 14px;border-right:0;border-bottom:1px solid var(--line);opacity:1;box-shadow:none;font:900 clamp(40px,13vw,64px)/.95 var(--display);letter-spacing:-.055em;text-transform:none}
   .hd .hd-nav a[aria-current]{color:var(--orange)}
   .hd-more{display:flex;gap:10px;margin:18px 22px}
@@ -393,6 +393,8 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   /* iPhones colour the part behind the clock like the header, if it is solid and nothing lies on top of it: no film grain here */
   .hd{background-color:var(--bg)}
   body:after{display:none}
+  /* nothing that isn't open may depend on the address bar: the phone would lay out the page again for every step it moves */
+  project-detail.project-detail:not([data-state=open]),project-detail.project-detail .js-lightbox:not([data-state=open]){height:100svh}
   project-detail.project-detail:not([data-state=open]){visibility:hidden;transition:opacity .4s,visibility 0s .4s}
   /* cutting out shapes makes the phone put the whole page together again for every frame: simple edges only */
   .site-wrapper.astro-j7pv25f6{clip-path:none;overflow-x:clip}
@@ -403,8 +405,13 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   .s-work .s__canvas,.s-work .s__title{display:none}
   /* painted into pictures (bitmap.js, gigs-facade.js) */
   .bd-face.is-painted path:not([id]){display:none}
-  .is-painted .js-mask-svg,.is-painted .s__sheet path:not(.s__hit):not([class*=pane]){display:none}.is-painted .s__note path{display:inline!important}
-  .s__picture{position:absolute;pointer-events:none;will-change:transform}.is-painted .s__sheet{will-change:auto}
+  .is-painted svg{display:none}
+  .s__picture.s__note{pointer-events:auto}
+  .s__press{position:absolute;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .s-work:is(.is-inside,.is-covered) .s__press{pointer-events:none}
+  .ct:before{display:none}.ct-fade{position:absolute;inset:0;background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
+  .ct-fade,.ct-copy,.ct-strip{will-change:opacity,transform}
+  .s__picture{position:absolute;pointer-events:none;will-change:transform}
   .is-through .s__mask{visibility:hidden}
   .bd-face path,.s__facade path{transition:none}
   /* the rooms' lights: see-through over black instead of a filter */
