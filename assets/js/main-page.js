@@ -121,14 +121,16 @@ class City {
     if (!this.on || !this.canvas.width) return;
     const { ctx, night } = this, { dpr, k } = art, W = this.canvas.width / dpr, H = this.canvas.height / dpr;
     const e = reduced.matches ? 0 : Math.pow(this.p, 1.25), ox = W / 2, oy = H * 0.72;
-    const X = x => (x - VIEW[0] / 2) * k + W / 2, Y = y => H - (VIEW[1] - y) * k;
+    const drop = H < 560 && W > H ? (VIEW[1] * k - H) * 0.45 : 0; // a phone on its side: the city sits lower, under the words
+    const X = x => (x - VIEW[0] / 2) * k + W / 2, Y = y => H + drop - (VIEW[1] - y) * k;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = night > 0.5 ? '#d8d4cc' : '#666';
     for (const [x, y, w, h, o] of SPECKS) { ctx.globalAlpha = o * this.air; ctx.fillRect(X(x), Y(y), w * k, h * k); }
     if (this.moon > 0) {
-      const mx = X(930), my = Y(318 + 560 * (1 - this.moon)), g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
+      const small = W < 600; // on phones: in the corner beside the logo, where it doesn't sit behind the words
+      const mx = small ? W - 46 : drop ? W * 0.55 : X(930), my = (small ? 106 : Y(318)) + 560 * k * (1 - this.moon), g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
       g.addColorStop(0, 'rgba(236,232,223,.22)'); g.addColorStop(1, 'rgba(236,232,223,0)');
       ctx.globalAlpha = night * this.air;
       const dot = (x, y, r, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
@@ -141,7 +143,7 @@ class City {
       set.layers.forEach(({ c, h }, i) => {
         const s = 1 + CONFIG.zoom[i] * e, up = (1 - outExpo(clamp((this.rise * 1900 - i * 90) / 1500, 0, 1))) * (0.12 + i * 0.07) * H
           + Math.pow(1 - clamp((this.up - (4 - i) * 0.06) / 0.76, 0, 1), 2.2) * h;
-        const top = oy + (H - h - oy) * s + CONFIG.sink[i] * e * H + up;
+        const top = oy + (H + drop - h - oy) * s + CONFIG.sink[i] * e * H + up;
         if (top < H) ctx.drawImage(c, ox - (W / 2) * s, top, W * s, h * s);
       });
     }
