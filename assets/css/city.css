@@ -83,8 +83,9 @@
 .cx-sky canvas{position:absolute;inset:0;width:100%;height:100%}
 .cx-street{z-index:1}
 
-.cx-hero{--p:0;position:relative;z-index:2;height:100vh;height:100svh;color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
-.cx-copy{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(var(--header-h) + 68*var(--u)) calc(56*var(--u)) 0;opacity:calc(1 - var(--p)*2.2);will-change:opacity}
+.cx-hero{--p:0;overflow:hidden;overflow:clip;position:sticky;top:0;z-index:2;margin-bottom:16vh;height:100vh;height:100svh;color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
+.cx-copy{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(var(--header-h) + 68*var(--u)) calc(56*var(--u)) 0;opacity:calc(1 - var(--p)*2.6);transform:translateY(calc(var(--p)*-26px)) scale(calc(1 + var(--p)*.16));transform-origin:50% 40%;will-change:opacity,transform}
+.cx-hero.is-past{visibility:hidden}
 .cx-head .label{margin-bottom:calc(22*var(--u));opacity:.6}
 .cx-head h1{margin:0}
 .cx-wm{display:block;width:calc(560*var(--u));height:auto}
@@ -101,8 +102,9 @@
 }
 
 /* ── the street: About and Who We Are ── */
-.s-about.astro-am7g2yfn{--width:46rem;z-index:3;padding:34vh 0 64vh;overflow:visible;overflow:clip;color:var(--pane-ink);font-family:var(--display);letter-spacing:0}
-.ab-inner{position:relative;z-index:2;width:var(--width);margin:0 auto;transform:translate3d(0,var(--offset-y,0),0);will-change:transform}
+.s-about.astro-am7g2yfn{--width:46rem;z-index:3;padding:34vh 0 44vh;overflow:visible;overflow:clip;color:var(--pane-ink);font-family:var(--display);letter-spacing:0}
+.ab-inner{position:relative;z-index:2;width:var(--width);margin:0 auto;will-change:transform}
+.ab-win,.bd{will-change:transform}
 .s-about :is(.s__grid,.s__canvas){display:none}
 
 /* the street's last windows melt into the wall of the Gigs building */
@@ -122,7 +124,7 @@
 .ab-wm{flex:none;width:7.5rem;height:auto}
 
 /* Who We Are: a downtown Cairo building, a room for every job. The lights come on as you reach it (about.js adds .is-revealed) */
-.bd{margin-top:46vh;--st:#d8d5cf;--hi:#efeeea;--lo:#b7b3ac;--sh:#8f8b84;--tx:#0a0a0a;position:relative}
+.bd{margin-top:26vh;--st:#d8d5cf;--hi:#efeeea;--lo:#b7b3ac;--sh:#8f8b84;--tx:#0a0a0a;position:relative}
 [data-theme=night] .bd{--st:#2b2927;--hi:#3c3936;--lo:#1e1c1b;--sh:#121110;--tx:#f2eee6}
 .bd *{transition:background-color var(--theme-time),color var(--theme-time)}
 .bd-top{position:relative;margin:0 -1.75rem}
@@ -155,7 +157,7 @@
   .bd-wall{padding-left:1.9rem;padding-right:1.9rem}.bw-win{height:12.5rem}.rl{top:9.4rem}.bw-name{font-size:1.1rem}.bd-floor{gap:1.3rem}.bd-sign{font-size:4.2rem}
 }
 @media (max-width:767px){
-  .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 52vh}
+  .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 38vh}
   .ab-win{border-width:7px}
   .ab-win:after{left:-13px;right:-13px;top:calc(100% + 7px);height:7px}
   .ab-bar{height:42px;padding:0 1rem;border-bottom-width:7px}
@@ -165,7 +167,7 @@
   .ab-cols{grid-template-columns:1fr;gap:1.1rem;margin-top:1.6rem;font-size:.95rem}
   .ab-foot{flex-direction:column;align-items:flex-start;gap:1.25rem;margin-top:1.75rem}
   .ab-foot p{font-size:1.05rem}
-  .bd{margin-top:34vh}
+  .bd{margin-top:20vh}
   .bd-top{margin:0 -.6rem}.bd-crest{width:9.5rem;height:4rem;border-width:.5rem .5rem 0}.bd-crest .mono{width:2.4rem;height:2.4rem;margin-left:-1.2rem;top:.55rem}
   .bd-corn--1{height:.8rem}.bd-dent{height:.6rem;margin:0 .5rem}.bd-corn--2{height:.4rem;margin:0 .6rem}
   .bd-wall{display:grid;grid-template-columns:1fr 1fr;gap:1.9rem 1rem;padding:0 1.15rem 1.5rem;box-shadow:inset .5rem 0 0 var(--hi),inset -.5rem 0 0 var(--hi),inset .62rem 0 0 var(--lo),inset -.62rem 0 0 var(--lo)}
@@ -254,11 +256,28 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .hit-alt{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5;opacity:.6}
 .hit-alt a{color:inherit}
 @media (max-width:600px){.hit-form form{padding:24px 20px}.hit-form h3{font-size:30px}}
-/* the foot of the Gigs building: a ledge, and its shadow on the city behind it as it slides away */
-.ct-start{position:relative;z-index:3;height:0;pointer-events:none}
-.ct-start:before{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(#efeeea 0 9px,#b7b3ac 9px)}
-.ct-start:after{content:"";position:absolute;left:0;right:0;top:0;height:9vh;background:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.08) 40%,transparent)}
-[data-theme=night] .ct-start:before{background:linear-gradient(#3c3936 0 9px,#1e1c1b 9px)}
+/* after Gigs the camera pulls back (camera.js): the building stays put on screen and shrinks into the skyline */
+.s-work.astro-doefkd43,.s-work.astro-doefkd43 .s__outer.astro-doefkd43{height:calc(var(--height) + 100lvh)}
+.s-work.astro-doefkd43{background:none}
+.ct-stage .ct{margin-top:-100vh;margin-top:-100svh}
+.ct-start{position:relative;top:-60vh;height:0;pointer-events:none}
+.s-work.is-leaving{pointer-events:none}
+.s-work.is-gone{visibility:hidden;pointer-events:none}
+.s-work.is-leaving .s__inner.astro-doefkd43{clip-path:inset(0 var(--cut,0))!important;will-change:transform}
+.s-work.is-leaving .s__mask-outer.astro-doefkd43{overflow:visible;clip-path:inset(-60vh calc(var(--cut,0%) - 14px) 0);will-change:transform}
+.s-work.is-leaving .s__mask.astro-doefkd43{clip-path:inset(0 var(--cut,0))}
+.s__roof{display:none;position:absolute;left:50%;bottom:100%;width:300px;margin-left:-150px;fill:#8f8b84}
+.s__mask-outer:after{content:"";display:none;position:absolute;left:calc(var(--cut,0%) - 14px);right:calc(var(--cut,0%) - 14px);top:-14px;height:30px;background:linear-gradient(#efeeea 0 18px,#b7b3ac 18px)}
+.is-leaving .s__roof,.is-leaving .s__mask-outer:after{display:block}
+[data-theme=night] .s__roof{fill:#2b2927}
+[data-theme=night] .s__mask-outer:after{background:linear-gradient(#3c3936 0 18px,#1e1c1b 18px)}
+
+/* the curtain for menu links (curtain.js): a skyline that rises over the page, under the header */
+.curtain{position:fixed;inset:0;z-index:40;overflow:hidden;visibility:hidden}
+.curtain.is-on{visibility:visible}
+.curtain-row{position:absolute;left:0;right:0;top:200%;height:calc(100% + 1px);background-color:var(--wall);will-change:transform}
+.curtain-row i{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:min(46vh,34vw);min-height:200px;background:50% 100%/cover no-repeat}
+.curtain-mark{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-62px;padding:20px;box-sizing:content-box;background:var(--wall);color:#f2eee6}
 
 /* ── Cityboys Identity OS v6.1 ─────────────────────────────────────────────
    Headlines: ZT Nature Black, tracking -4 to -7%, leading 80 to 95%, so the letters stick together.

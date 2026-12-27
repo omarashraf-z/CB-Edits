@@ -17,6 +17,7 @@
  * is -z. Colours come from the site's variables, so the room follows the contrast toggle.
  */
 
+import { exitLength } from './scroll.js';
 const CONFIG = {
   room: { radius: 4.6, height: 3.4, wainscot: 0.95 },
   slots: 12,               // slices of the wall
@@ -631,7 +632,7 @@ class GigsRoom {
     // scroll timeline: from the section's top at 25% of the screen to its bottom at 75%.
     const vh = window.innerHeight;
     const r = this.el.getBoundingClientRect();
-    const p = clamp((vh * 0.25 - r.top) / Math.max(1, r.height - vh * 0.5), 0, 1);
+    const p = clamp((vh * 0.25 - r.top) / Math.max(1, r.height - exitLength() - vh * 0.75), 0, 1);
     this.state = clamp(parseFloat(this.scene?.style.getPropertyValue('--state')) || 0, 0, 1);
     const u = clamp((p - CONFIG.turnFrom) / (CONFIG.turnTo - CONFIG.turnFrom), 0, 1);
     const s = u * CONFIG.slots, k = Math.floor(s), fr = s - k;

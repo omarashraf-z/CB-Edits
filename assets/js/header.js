@@ -1,5 +1,7 @@
 // The header: Cairo's time, section links, the night switch. ("Hit up the boys" opens the form: contact.js).
 import { isNight, setNight } from './theme.js';
+import { goTo } from './curtain.js';
+import { onScroll } from './scroll.js';
 
 const el = document.querySelector('.hd');
 const time = el.querySelector('time');
@@ -12,15 +14,12 @@ const toggle = el.querySelector('.theme-toggle');
 toggle.setAttribute('aria-checked', isNight());
 toggle.addEventListener('click', () => { setNight(!isNight()); toggle.setAttribute('aria-checked', isNight()); });
 
-const ease = s => (s < 0.5 ? 16 * s ** 5 : 1 + 16 * (s - 1) ** 5);
 document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
   const target = document.querySelector(a.getAttribute('href') || a.dataset.goto);
   if (!target) return;
   // About: land on the card itself, past the flight in from the skyline
-  const y = a.dataset.card !== undefined ? aboutStop() : target.getBoundingClientRect().top + window.scrollY;
-  if (window.lenis) window.lenis.scrollTo(y, { duration: 1.6, easing: ease });
-  else window.scrollTo(0, y);
+  goTo(a.dataset.card !== undefined ? aboutStop() : target.id === 'contact' ? Infinity : target.id === 'city' ? 0 : target.getBoundingClientRect().top + window.scrollY);
 }));
 /** The scroll position where the About window sits just under the header. Its card drifts as you scroll
  *  (the same move as in about.js), so look for the spot instead of measuring it from here. */
@@ -49,5 +48,5 @@ function mark() {
   current = i;
   links.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
 }
-window.addEventListener('scroll', mark, { passive: true });
+onScroll(mark);
 mark();

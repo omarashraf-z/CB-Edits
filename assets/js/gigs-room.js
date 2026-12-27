@@ -16,6 +16,7 @@
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
 import { isNight } from './theme.js';
+import { exitLength } from './scroll.js';
 
 const CONFIG = {
   radius: 4.6,
@@ -284,7 +285,7 @@ class GigsRoom {
     // the section's place on screen, measured every frame: the page above it and the section's own
     // height (set by work.js) can change after load. Same range as work.js's scroll timeline.
     const vh = window.innerHeight, r = this.el.getBoundingClientRect();
-    const p = clamp((vh * 0.25 - r.top) / Math.max(1, r.height - vh * 0.5), 0, 1);
+    const p = clamp((vh * 0.25 - r.top) / Math.max(1, r.height - exitLength() - vh * 0.75), 0, 1);
     this.state = clamp(parseFloat(this.scene?.style.getPropertyValue('--state')) || 0, 0, 1);
     const u = clamp((p - CONFIG.turnFrom) / (CONFIG.turnTo - CONFIG.turnFrom), 0, 1);
     const s = u * CONFIG.slots, k = Math.floor(s), fr = s - k;

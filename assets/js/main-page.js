@@ -6,6 +6,7 @@
  * Last page: the same flight backwards. The skyline waits behind the Gigs building, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
+import { clamp, exitLength, onScroll, reduced, smooth } from './scroll.js';
 import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js';
 import { isNight } from './theme.js';
 
@@ -14,11 +15,8 @@ const CONFIG = {
   sink: [0, 0.01, 0.03, 0.1, 0.2],  // …and how far it drops (share of the screen)
   haze: 0.8,                        // how much the skyline melts into the sky behind About
 };
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const root = document.documentElement;
-const smooth = t => t * t * (3 - 2 * t);
 const outExpo = t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const NEW = { day: DAY, night: NIGHT };
 
@@ -166,18 +164,18 @@ function frame() {
   first.show(window.scrollY < hero.offsetHeight + vh * 2.2);
   first.fly(p);
   hero.style.setProperty('--p', Math.min(p, 1).toFixed(3));
+  hero.classList.toggle('is-past', p > 0.7);
   // sections more than a screen away take no graphics memory
   const g = gigs.getBoundingClientRect(), b = about.getBoundingClientRect();
-  gigs.classList.toggle('is-far', g.top > vh * 2.2 || g.bottom < -vh * 1.2);
+  gigs.classList.toggle('is-far', g.top > vh * 2.2);
   about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
-  // how much of the Gigs building still covers the last page: 1 = all of it, 0 = gone
-  const q = clamp(g.bottom / vh, 0, 2);
-  end.style.visibility = q < 1 ? '' : 'hidden';
-  last.show(q < 1.6);
-  if (q < 1.6) { last.fly(Math.min(q, 1) * 0.9); end.style.setProperty('--in', clamp((0.36 - q) / 0.3, 0, 1).toFixed(3)); }
+  // the last page is behind the Gigs building, and shows as the camera pulls back from it (camera.js)
+  const left = (g.bottom - vh) / exitLength(), e = clamp(1 - left, 0, 1);
+  end.style.visibility = left < 1 ? '' : 'hidden';
+  last.show(left < 1.7);
+  if (left < 1.7) { last.fly(1.1 * (1 - smooth(clamp(e / 0.86, 0, 1)))); end.style.setProperty('--in', smooth(clamp((e - 0.6) / 0.34, 0, 1)).toFixed(3)); end.inert = e < 0.8; }
 }
-let queued = false;
-window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } }, { passive: true });
+onScroll(frame);
 
 function fit() {
   const changed = art.fit();
