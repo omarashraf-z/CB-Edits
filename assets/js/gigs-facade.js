@@ -105,7 +105,7 @@ class GigsFacade {
       d.pane += poly(outer) + poly(glass.slice().reverse());
       d.paneGlass += poly(glass);
       d.paneShine += poly([at(0.15, 0.85), at(0.55, 0.1), at(0.72, 0.1), at(0.32, 0.85)]);
-      for (const v of [0.27, 0.52, 0.77]) {
+      for (const v of [0.5]) { // one bar: four squares of glass
         const a = at(su, v), b = at(1 - su, v);
         d.paneBars += `M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}`;
       }
@@ -122,9 +122,9 @@ class GigsFacade {
     const cell = Math.max(CONFIG.minCell, W / CONFIG.cols), win = cell * CONFIG.window;
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2, gap = cell * 0.55;
     const nx = Math.ceil(W / 2 / cell) + 1, ny = Math.ceil(H / 2 / cell) + 1;
-    for (let j = -ny; j <= ny; j++) {
+    for (let j = -ny; j < ny; j++) {
       for (let i = -nx; i < nx; i++) {
-        const x = cx + (i + 0.5) * cell - win / 2, y = cy + j * cell - win / 2;
+        const x = cx + (i + 0.5) * cell - win / 2, y = cy + (j + 0.5) * cell - win / 2;
         if (x + win > o.x - gap && x < o.x + o.w + gap && y + win > o.y - gap && y < o.y + o.h + gap) continue;
         const floor = hash(j, 7, 3), lit = CONFIG.lit * (floor < 0.15 ? 1.7 : floor > 0.85 ? 0.4 : 1), tone = hash(i, j, 2);
         d[hash(i, j, 1) < lit ? (tone < 0.5 ? 'lit1' : tone < 0.8 ? 'lit2' : 'lit3') : 'dark'] += rect(x, y, win, win);

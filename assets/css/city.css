@@ -214,7 +214,7 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 @media (max-width:767px){project-detail.project-detail .project-detail__title.project-detail__title{font-size:1.7rem}project-detail.project-detail .project-detail__description.project-detail__description{font-size:.8rem}}
 
 /* ── the last page (from City Boys 3): pinned behind the Gigs building, which slides up off it ── */
-.ct-stage{position:relative}
+.ct-stage{position:relative;overflow-x:clip}
 .ct{--in:1;position:sticky;bottom:0;z-index:1;height:100vh;height:100svh;overflow:hidden;background:var(--sky);color:var(--ink);font-family:var(--display);letter-spacing:0;transition:background-color var(--theme-time),color var(--theme-time)}
 .ct .ct-sky{position:absolute;inset:0;height:100%;margin:0}
 .ct-copy{position:absolute;inset:var(--header-h) 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(68*var(--u)) calc(56*var(--u)) 0;opacity:var(--in);transform:translateY(calc((1 - var(--in))*32px))}
@@ -256,6 +256,9 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .hit-alt{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5;opacity:.6}
 .hit-alt a{color:inherit}
 @media (max-width:600px){.hit-form form{padding:24px 20px}.hit-form h3{font-size:30px}}
+/* the window you fly in through: a square in the middle of the wall */
+.s-work.astro-doefkd43 .s__outer .s__ruler.astro-doefkd43{--size:min(40lvh,56vw);left:calc(50% - var(--size)/2);top:calc(50lvh - var(--size)/2);width:var(--size);height:var(--size)}
+
 /* after Gigs the camera pulls back (camera.js): the building stays put on screen and shrinks into the skyline */
 .s-work.astro-doefkd43,.s-work.astro-doefkd43 .s__outer.astro-doefkd43{height:calc(var(--height) + 100lvh)}
 .s-work.astro-doefkd43{background:none}
