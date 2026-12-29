@@ -16,9 +16,9 @@
  *
  * Units are metres; the middle of the room is x = 0, z = 0 and "north" (ahead as you enter) is -z.
  */
-import { isNight } from './theme.js?v=88d9a641';
-import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=88d9a641';
-import { g as gsap } from './gsap.js?v=88d9a641';
+import { isNight } from './theme.js?v=5d211586';
+import { Glide, exitLength, steadyHeight, touch } from './scroll.js?v=5d211586';
+import { g as gsap } from './gsap.js?v=5d211586';
 
 const CONFIG = {
   radius: 4.6,
@@ -48,6 +48,7 @@ const smooth = t => t * t * (3 - 2 * t);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const pad2 = n => String(n).padStart(2, '0');
+const NARROW = window.matchMedia('(max-width:767px)'); // phones: every name has its own paper label (city.css)
 const SP = Math.sin(CONFIG.pitch), CP = Math.cos(CONFIG.pitch);
 
 // phones: one piece of work at a time, with room for the scrolling in between
@@ -60,7 +61,7 @@ const breather = () => (line = line.then(() => new Promise(res => setTimeout(res
 const helper = (() => {
   if (!touch || !window.Worker || !window.OffscreenCanvas) return null;
   try {
-    const worker = new Worker(new URL('./unpack.js?v=88d9a641', import.meta.url)), waiting = new Map();
+    const worker = new Worker(new URL('./unpack.js?v=5d211586', import.meta.url)), waiting = new Map();
     let n = 0;
     const finish = (id, data) => { waiting.get(id)?.(data); waiting.delete(id); };
     worker.onmessage = ({ data }) => finish(data.id, data.ready ? data : null);
@@ -690,8 +691,9 @@ class GigsRoom {
     this.pair?.forEach((b, i) => { if (b.shown !== shown[i]) { b.shown = shown[i]; b.style.opacity = shown[i]; } });
     if (a !== this.capAlpha) { cap.style.opacity = a; cap.style.visibility = a ? '' : 'hidden'; this.capAlpha = a; }
     if (!a) return;
-    if (this.capOf !== pr) { this.capOf = pr; cap.children[0].textContent = `${pad2(this.prints.indexOf(pr) + 1)} / ${pad2(this.prints.length)}`; cap.children[1].textContent = pr.caption || ''; cap.classList.toggle('is-label', !!pr.hung); }
-    cap.style.transform = `translate(-50%,0) translate(${((b[2][0] + b[3][0]) / 2).toFixed(1)}px,${(Math.max(b[2][1], b[3][1]) + 16).toFixed(1)}px)`;
+    if (this.capOf !== pr) { this.capOf = pr; cap.children[0].textContent = `${pad2(this.prints.indexOf(pr) + 1)} / ${pad2(this.prints.length)}`; cap.children[1].textContent = pr.caption || ''; }
+    const foot = Math.max(b[2][1], b[3][1]), low = pr.hung && !NARROW.matches ? (foot - Math.min(b[0][1], b[1][1])) * 0.45 : 16; // white on the bright window can't be read: this name sits on the dark seat below it
+    cap.style.transform = `translate(-50%,0) translate(${((b[2][0] + b[3][0]) / 2).toFixed(1)}px,${(foot + low).toFixed(1)}px)`;
   }
 
   // ── sideways: the room follows your finger (or mouse, or trackpad), glides on, and stops in front of a gig ──
@@ -863,5 +865,5 @@ const canvas = section?.querySelector('.js-room');
 if (canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (gl) window.gigsRoom = new GigsRoom(section, canvas, gl);
-  else import('./gigs-room-drawn.js?v=88d9a641');
+  else import('./gigs-room-drawn.js?v=5d211586');
 }

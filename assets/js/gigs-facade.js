@@ -8,9 +8,9 @@
  *
  * Colours: the .s__facade rules in assets/css/city.css.
  */
-import { g as gsap } from './gsap.js?v=88d9a641';
-import { paint, repaint } from './bitmap.js?v=88d9a641';
-import { exitLength, steadyHeight, touch } from './scroll.js?v=88d9a641';
+import { g as gsap } from './gsap.js?v=5d211586';
+import { paint, repaint } from './bitmap.js?v=5d211586';
+import { exitLength, steadyHeight, touch } from './scroll.js?v=5d211586';
 
 const CONFIG = {
   // in units of the big window: 360 = its width
