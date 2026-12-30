@@ -1,7 +1,7 @@
 // The header: Cairo's time, section links, the night switch. ("Hit up the boys" opens the form: contact.js).
-import { isNight, setNight } from './theme.js?v=6667b690';
-import { goTo, rooftops } from './curtain.js?v=6667b690';
-import { aboutDrift, onScroll } from './scroll.js?v=6667b690';
+import { isNight, setNight } from './theme.js?v=50b75507';
+import { goTo, rooftops } from './curtain.js?v=50b75507';
+import { aboutDrift, onScroll } from './scroll.js?v=50b75507';
 
 const el = document.querySelector('.hd');
 const time = el.querySelector('time');
@@ -37,7 +37,7 @@ document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click'
   const target = document.querySelector(a.getAttribute('href') || a.dataset.goto);
   if (!target) return;
   // About: land on the card itself, past the flight in from the skyline
-  goTo(a.dataset.card !== undefined ? aboutStop() : target.id === 'contact' ? Infinity : target.id === 'city' ? 0 : target.getBoundingClientRect().top + window.scrollY);
+  goTo(a.dataset.card !== undefined ? aboutStop() : target.id === 'contact' ? Infinity : target.id === 'city' ? 0 : target.getBoundingClientRect().top + window.scrollY + (target.id === 'work' ? 24 : 0)); // Work: just past the edge of its roof
 }));
 /** The scroll position where the first banner sits just under the header. The banners drift as you scroll, so look for the spot. */
 function aboutStop() {

@@ -33,7 +33,7 @@
 .wk-room:before{opacity:var(--sun);background:linear-gradient(90deg,rgba(236,233,227,.46),rgba(236,233,227,.3) 24%,transparent 46%),linear-gradient(transparent 55%,rgba(70,60,48,.16))}
 .wk-room:after{opacity:var(--lamps);background:radial-gradient(ellipse 44% 62% at 56% 46%,rgba(255,196,120,.24),transparent 74%),radial-gradient(ellipse 28% 46% at 12% 50%,rgba(255,196,120,.1),transparent 74%)}
 .wk-room>*{z-index:1}
-.wk-column{position:absolute;left:var(--col);top:17px;z-index:2;width:var(--col-w);height:calc(100lvh + var(--under) - 17px);background:var(--con);box-shadow:3px 0 0 var(--con-lo);transition:background-color var(--theme-time);pointer-events:none}
+.wk-column{position:absolute;left:var(--col);top:0;z-index:2;width:var(--col-w);height:calc(100lvh + var(--under));background:var(--con);box-shadow:3px 0 0 var(--con-lo);transition:background-color var(--theme-time);pointer-events:none}
 
 /* the words on the left: the title starts where the photo starts, the counter ends where it ends */
 .wk-panel{position:absolute;left:var(--left);top:var(--top);display:flex;flex-direction:column;width:var(--side);height:var(--ph)}

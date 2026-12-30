@@ -38,9 +38,8 @@
 .btn-line{border:1px solid var(--ink);color:var(--ink)}
 .hd a:focus-visible,.hd button:focus-visible,.btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
-/* ── header: no bar and no boxes, just the logo and the words. Behind them the page fades into its own background colour ── */
+/* ── header: no bar and no boxes, just the logo and the words, with nothing behind them ── */
 .hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;height:var(--header-h);padding:0 34px;color:var(--ink);font-family:var(--display);letter-spacing:0;pointer-events:none;transition:color var(--theme-time)}
-.hd:before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:calc(var(--header-h) + 34px);background:var(--bg);-webkit-mask:linear-gradient(#000 50%,rgba(0,0,0,.6) 74%,transparent);mask:linear-gradient(#000 50%,rgba(0,0,0,.6) 74%,transparent);transition:background-color var(--theme-time)}
 .hd a,.hd button{pointer-events:auto}
 .hd a{color:inherit;text-decoration:none}
 .hd-cell{display:flex;align-items:center;gap:9px;height:44px}
@@ -306,8 +305,6 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   .s-about.astro-am7g2yfn{padding:56px 0 0}
   .ab-inner{margin-bottom:-3px;will-change:auto}.ab-win,.bd{will-change:auto}
   .street-still{position:absolute;top:0;left:0;z-index:0;pointer-events:none}.street-still.is-right{left:auto;right:0}
-  /* iPhones colour the part behind the clock like the header, if it is solid and nothing lies on top of it: no film grain here */
-  @supports (-webkit-touch-callout:none){.hd{background-color:var(--bg)}.hd:before{top:100%;height:30px;-webkit-mask:linear-gradient(rgba(0,0,0,.8),transparent);mask:linear-gradient(rgba(0,0,0,.8),transparent)}}
   body:after{display:none}
   /* nothing that isn't open may depend on the address bar: the phone would lay out the page again for every step it moves */
 
