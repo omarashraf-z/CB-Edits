@@ -3,7 +3,7 @@
  * page (the strip, the counter, the pop-up) follows.
  *
  *   title    big, under the photo             line   small, under the title ('' = none)
- *   tags     the little pills ([] = none)     blurb  the sentence on the left while this one is in front
+ *   tags     what we did, on the left ([] = none)   blurb  the sentence on the left while it is in front ('' = none)
  *   cover    the photo on the wall            focus  which part of it to keep, across and down ('50% 50%' = the middle)
  *   name     the title of the pop-up          text   the credits in the pop-up ('' = none)
  *   photos   the other photos in the pop-up
@@ -12,7 +12,7 @@ export const CAMPAIGNS = [
   {
     title: "Sameer x Mazen", line: "",
     tags: [],
-    blurb: "Sameer x Mazen.",
+    blurb: "",
     cover: "assets/images/gigs/sameer-mazen-1.webp", focus: '50% 50%',
     name: "Sameer x Mazen",
     photos: ["assets/images/gigs/sameer-mazen-2.webp", "assets/images/gigs/sameer-mazen-3.webp", "assets/images/gigs/sameer-mazen-4.webp"],
@@ -21,7 +21,7 @@ export const CAMPAIGNS = [
   {
     title: "TFP", line: "Everyone is accepted",
     tags: [],
-    blurb: "TFP: Everyone is accepted.",
+    blurb: "",
     cover: "assets/images/gigs/tfp-1.webp", focus: '50% 50%',
     name: "TFP: Everyone is accepted",
     photos: ["assets/images/gigs/tfp-2.webp", "assets/images/gigs/tfp-3.webp", "assets/images/gigs/tfp-4.webp"],
@@ -30,7 +30,7 @@ export const CAMPAIGNS = [
   {
     title: "Nephorie", line: "",
     tags: [],
-    blurb: "Nephorie.",
+    blurb: "",
     cover: "assets/images/gigs/nephorie-1.webp", focus: '50% 50%',
     name: "Nephorie",
     photos: ["assets/images/gigs/nephorie-2.webp", "assets/images/gigs/nephorie-3.webp", "assets/images/gigs/nephorie-4.webp"],
@@ -48,7 +48,7 @@ export const CAMPAIGNS = [
   {
     title: "Streetwear", line: "",
     tags: [],
-    blurb: "Streetwear.",
+    blurb: "",
     cover: "assets/images/gigs/streetwear-1.webp", focus: '44% 50%',
     name: "Streetwear",
     photos: ["assets/images/gigs/streetwear-2.webp", "assets/images/gigs/streetwear-3.webp", "assets/images/gigs/streetwear-4.webp"],
@@ -57,7 +57,7 @@ export const CAMPAIGNS = [
   {
     title: "Y studios", line: "Summer 26",
     tags: [],
-    blurb: "Y studios, Summer 26.",
+    blurb: "",
     cover: "assets/images/gigs/y-studios-summer-26-1.webp", focus: '50% 50%',
     name: "Y studios Summer 26",
     photos: ["assets/images/gigs/y-studios-summer-26-2.webp", "assets/images/gigs/y-studios-summer-26-3.webp", "assets/images/gigs/y-studios-summer-26-4.webp"],
@@ -93,7 +93,7 @@ export const CAMPAIGNS = [
   {
     title: "Y studios", line: "FW25",
     tags: [],
-    blurb: "Y studios, FW25.",
+    blurb: "",
     cover: "assets/images/gigs/y-studios-fw25-1.webp", focus: '20% 50%',
     name: "Y studios FW25",
     photos: ["assets/images/gigs/y-studios-fw25-2.webp", "assets/images/gigs/y-studios-fw25-3.webp", "assets/images/gigs/y-studios-fw25-4.webp"],
