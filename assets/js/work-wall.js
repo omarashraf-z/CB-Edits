@@ -5,7 +5,6 @@
 const CONFIG = {
   brick: [46, 18, 1.9], // width, height, joint; in units of the wall
   unit: [0.4, 0.56],    // one unit: 1/360 of this share of the screen's height or width, whichever is smaller
-  roof: 17,             // px: the edge on top
   seed: 23,
 };
 const TONES = ['wk-b1', 'wk-b2', 'wk-b3'];
@@ -26,7 +25,7 @@ export function layBricks(svg) {
   svg.dataset.size = `${W}x${H}`;
   const u = Math.min(CONFIG.unit[0] * screen, CONFIG.unit[1] * W) / 360, [bw, bh, joint] = CONFIG.brick.map(v => v * u);
   const n = Math.ceil(W / 2 / bw) + 1, d = ['', '', ''];
-  for (let j = 0, y = CONFIG.roof; y < H; j++, y += bh)
+  for (let j = 0, y = 0; y < H; j++, y += bh)
     for (let i = -n; i < n; i++) {
       const x = W / 2 + i * bw + (j % 2 ? bw / 2 : 0), tone = hash(i, j);
       d[tone < 0.4 ? 0 : tone < 0.72 ? 1 : 2] += `M${r1(x)} ${r1(y)}h${r1(bw - joint)}v${r1(bh - joint)}h${r1(joint - bw)}Z`;
