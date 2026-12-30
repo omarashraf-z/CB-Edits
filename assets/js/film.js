@@ -1,0 +1,102 @@
+/**
+ * The film on top of an opened campaign: it plays by itself, without sound, with its own controls: play and pause,
+ * sound, full screen, and a line to jump along. The look is in assets/css/campaign.css.
+ */
+import { reduced } from './scroll.js?v=800886f1';
+
+const ICONS = {
+  play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  pause: '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/>',
+  muted: '<path d="M4 9.2v5.6h3.6L13 19.5v-15L7.6 9.2z" fill="currentColor"/><path d="M16.2 9.3l5.4 5.4M21.6 9.3l-5.4 5.4"/>',
+  sound: '<path d="M4 9.2v5.6h3.6L13 19.5v-15L7.6 9.2z" fill="currentColor"/><path d="M16.3 8.8a4.5 4.5 0 0 1 0 6.4M18.8 6.2a8.200 8.200 0 0 1 0 11.6"/>',
+  full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  small: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+};
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">${ICONS[n]}</svg>`;
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const IDLE = 2400; // ms until the controls step back
+
+/** @returns {{el, start, hold, resume, stop}} hold and resume: while something else is in front of it. */
+export function makeFilm({ src, small, poster, ratio }, name) {
+  const el = document.createElement('div');
+  el.className = 'cg-film is-quiet';
+  el.style.aspectRatio = ratio;
+  el.innerHTML = `<video playsinline muted preload="none" aria-label="${name}: the film"></video>
+    <button type="button" class="cg-film-big" tabindex="-1" aria-hidden="true">${icon('play')}</button>
+    <div class="cg-film-bar"><button type="button" class="js-play"></button><input type="range" min="0" max="1000" value="0" step="1" aria-label="Where you are in the film"><span class="label"></span><button type="button" class="js-sound"></button><button type="button" class="js-full"></button></div>`;
+  const $ = s => el.querySelector(s), video = $('video'), play = $('.js-play'), sound = $('.js-sound'), full = $('.js-full'), line = $('input'), time = $('.label');
+  video.poster = poster;
+  video.muted = true; // (the attribute alone doesn't count for a video made by a script)
+  let held = false, wanted = false, idle = 0, off = false, dragging = false;
+
+  const set = (b, i, label) => { if (b.dataset.i === i) return; b.dataset.i = i; b.innerHTML = icon(i); b.setAttribute('aria-label', label); b.title = label; };
+  const isFull = () => (document.fullscreenElement || document.webkitFullscreenElement) === el;
+  function draw() {
+    set(play, video.paused ? 'play' : 'pause', video.paused ? 'Play' : 'Pause');
+    set(sound, video.muted ? 'muted' : 'sound', video.muted ? 'Turn the sound on' : 'Turn the sound off');
+    set(full, isFull() ? 'small' : 'full', isFull() ? 'Leave full screen' : 'Full screen');
+    el.classList.toggle('is-paused', video.paused);
+    el.classList.toggle('is-muted', video.muted);
+  }
+  function tick() {
+    const d = video.duration || 0;
+    if (!dragging) line.value = d ? (video.currentTime / d) * 1000 : 0;
+    line.style.setProperty('--at', `${line.value / 10}%`);
+    line.setAttribute('aria-valuetext', d ? `${clock(video.currentTime)} of ${clock(d)}` : '');
+    time.textContent = d ? `${clock(video.currentTime)} / ${clock(d)}` : '';
+  }
+  const go = () => { wanted = true; if (held || off) return; if (!video.src) video.src = pick(); video.play().catch(() => { if (video.paused) wanted = false; draw(); }); };
+  const halt = () => { wanted = false; video.pause(); };
+  const toggle = () => (video.paused ? go() : halt());
+  /** Small screens and slow lines get the lighter file. */
+  const pick = () => (small && (Math.min(window.screen.width, window.screen.height) < 700 || navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType || '')) ? small : src);
+
+  /** The controls show while you move, point at them, or it stands still; then they step back. */
+  function wake() { el.classList.remove('is-quiet'); clearTimeout(idle); idle = setTimeout(() => { if (!dragging && !el.querySelector('.cg-film-bar :focus-visible')) el.classList.add('is-quiet'); }, IDLE); }
+  el.addEventListener('pointermove', wake);
+  el.addEventListener('focusin', wake);
+  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(idle); el.classList.add('is-quiet'); } });
+
+  // a click on the picture plays and pauses; on a phone the first tap only brings the controls
+  let quietBefore = false;
+  el.addEventListener('pointerdown', () => { quietBefore = el.classList.contains('is-quiet') && !video.paused; wake(); }, true);
+  let touched = false;
+  video.addEventListener('pointerup', e => { touched = e.pointerType !== 'mouse'; });
+  video.addEventListener('click', () => { if (!(touched && quietBefore)) toggle(); });
+  $('.cg-film-big').addEventListener('click', toggle);
+  play.addEventListener('click', toggle);
+  sound.addEventListener('click', () => { video.muted = !video.muted; if (!video.muted && video.paused) go(); });
+  full.addEventListener('click', () => {
+    if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const ask = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (ask) Promise.resolve(ask.call(el)).catch(() => {}); else video.webkitEnterFullscreen?.(); // iPhones only do the video itself
+  });
+  line.addEventListener('pointerdown', () => { dragging = true; });
+  line.addEventListener('input', () => { if (video.duration) video.currentTime = (line.value / 1000) * video.duration; tick(); wake(); });
+  for (const e of ['pointerup', 'pointercancel', 'change']) line.addEventListener(e, () => { dragging = false; });
+  el.addEventListener('keydown', e => {
+    if (e.target === line) { if (e.key.startsWith('Arrow') && video.duration) { e.preventDefault(); video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + (e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 3 : -3))); } return; }
+  });
+
+  for (const e of ['play', 'pause', 'volumechange']) video.addEventListener(e, () => { video.loop = video.muted; draw(); }); // without sound it goes round; with sound it plays once
+  video.addEventListener('ended', () => { wanted = false; });
+  for (const e of ['timeupdate', 'loadedmetadata', 'seeked']) video.addEventListener(e, tick);
+  const changed = () => { draw(); wake(); };
+  document.addEventListener('fullscreenchange', changed);
+  document.addEventListener('webkitfullscreenchange', changed);
+  // scrolled out of sight it waits, unless you are listening to it
+  const seen = new IntersectionObserver(([e]) => { if (off || isFull()) return; if (!e.isIntersecting && video.muted) video.pause(); else if (e.isIntersecting && wanted && video.paused) go(); }, { threshold: 0.12 });
+  draw(); tick();
+
+  return {
+    el, full: isFull,
+    start() { if (!reduced.matches) go(); seen.observe(el); wake(); },
+    hold() { held = true; video.pause(); },
+    resume() { held = false; if (wanted) go(); },
+    stop() {
+      off = true; wanted = false; clearTimeout(idle); seen.disconnect();
+      document.removeEventListener('fullscreenchange', changed); document.removeEventListener('webkitfullscreenchange', changed);
+      video.pause(); video.removeAttribute('src'); video.load();
+    },
+  };
+}

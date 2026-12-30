@@ -1,7 +1,7 @@
 // The header: Cairo's time, section links, the night switch. ("Hit up the boys" opens the form: contact.js).
-import { isNight, setNight } from './theme.js?v=063ee07a';
-import { goTo, rooftops } from './curtain.js?v=063ee07a';
-import { aboutDrift, onScroll } from './scroll.js?v=063ee07a';
+import { isNight, setNight } from './theme.js?v=800886f1';
+import { goTo, rooftops } from './curtain.js?v=800886f1';
+import { aboutDrift, onScroll } from './scroll.js?v=800886f1';
 
 const el = document.querySelector('.hd');
 const time = el.querySelector('time');
