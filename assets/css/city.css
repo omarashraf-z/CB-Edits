@@ -220,8 +220,10 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
   .ct-head h2{margin-top:14px;font-size:44px}
   .ct-side{width:auto;padding-top:0}
   .ct-strip{flex-wrap:wrap;gap:4px 14px;height:auto;padding:12px 18px}
-  .ct-strip .label{font-size:10px}
-  .ct-by{flex:0 0 100%}.ct-where{order:1} /* the credit on its own line; under it the studio on the left and Cairo on the right */
+  /* one line: the credit on the left, the studio on the right */
+  .ct-strip{flex-wrap:nowrap;bottom:-2px;padding-bottom:14px} /* a hair past the edge, so no line of the city shows under it */
+  .ct-strip .label{font-size:min(11px,2.45vw);letter-spacing:.05em;white-space:nowrap}
+  .ct-where{display:none}
 }
 /* the form */
 .hit-form{width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--display);letter-spacing:0}
