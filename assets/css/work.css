@@ -118,3 +118,4 @@
   .wk{touch-action:pan-y pinch-zoom}
   .wk-wall path{transition:none}
 }
+@media (max-width:350px){.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */
