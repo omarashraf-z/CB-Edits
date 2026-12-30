@@ -2,10 +2,10 @@
  * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its film, if there is one, and all its photos on the right.
  * Click a photo to see it on its own. The look is in assets/css/campaign.css, the campaigns in campaigns.js.
  */
-import { CAMPAIGNS } from './campaigns.js?v=184d4318';
-import { makeFilm } from './film.js?v=184d4318';
-import { onSwipe } from './swipe.js?v=184d4318';
-import { reduced } from './scroll.js?v=184d4318';
+import { CAMPAIGNS } from './campaigns.js?v=c4a3aa1c';
+import { makeFilm } from './film.js?v=c4a3aa1c';
+import { onSwipe } from './swipe.js?v=c4a3aa1c';
+import { reduced } from './scroll.js?v=c4a3aa1c';
 
 const STRETCH = 1.2; // a photo on its own is never enlarged further past its own pixels: it would go soft
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -17,12 +17,15 @@ const button = (cls, text, label, fn) => { const b = make('button', cls, text); 
 const el = make('dialog', 'cg'), inner = make('div', 'cg-inner'), side = make('div', 'cg-side'), photos = make('div', 'cg-photos');
 el.setAttribute('aria-labelledby', 'cg-title');
 el.setAttribute('data-lenis-prevent', '');
-const closer = button('cg-close', '×', 'Close', shut);
+const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'; // drawn, so it is exactly in the middle
+const closer = button('cg-close', '', 'Close', shut);
+closer.innerHTML = CROSS;
 inner.append(closer, side, photos);
 const viewer = make('div', 'cg-viewer'), big = make('img'), count = make('p', 'cg-count label');
 viewer.hidden = true;
 viewer.setAttribute('role', 'group');
-const back = button('cg-view-close', '×', 'Back to all the photos', () => view(null));
+const back = button('cg-view-close', '', 'Back to all the photos', () => view(null));
+back.innerHTML = CROSS;
 viewer.append(big, count, back, button('cg-prev', '←', 'Previous photo', () => step(-1)), button('cg-next', '→', 'Next photo', () => step(1)));
 el.append(inner, viewer);
 document.body.append(el);
