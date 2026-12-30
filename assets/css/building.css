@@ -1,25 +1,25 @@
 /* Made by tools/building.py: where the windows of the Who We Are building are. Its colours are in city.css. */
-.bd{--ratio:0.51324}
-.bw--creatives{left:7.38%;top:42.50%;width:20.04%;height:13.16%}
-.bw--photographers{left:7.38%;top:59.25%;width:20.04%;height:13.16%}
-.bw--styling{left:7.38%;top:76.01%;width:20.04%;height:13.16%}
-.bw--directors{left:72.58%;top:42.50%;width:20.04%;height:13.16%}
-.bw--content{left:72.58%;top:59.25%;width:20.04%;height:13.16%}
-.bw--grooming{left:72.58%;top:76.01%;width:20.04%;height:13.16%}
-.bw--producers{left:39.38%;top:40.18%;width:21.25%;height:12.94%}
-.bw--cinema{left:39.38%;top:56.94%;width:21.25%;height:12.94%}
-.bw--art{left:39.38%;top:73.69%;width:21.25%;height:12.94%}
-.bd-crest{left:50.00%;top:19.88%;width:6.45%}
+.bd{--ratio:0.56161}
+.bw--creatives{left:7.38%;top:46.52%;width:20.04%;height:14.37%}
+.bw--photographers{left:7.38%;top:64.86%;width:20.04%;height:14.37%}
+.bw--styling{left:7.38%;top:83.19%;width:20.04%;height:14.37%}
+.bw--directors{left:72.58%;top:46.52%;width:20.04%;height:14.37%}
+.bw--content{left:72.58%;top:64.86%;width:20.04%;height:14.37%}
+.bw--grooming{left:72.58%;top:83.19%;width:20.04%;height:14.37%}
+.bw--producers{left:39.38%;top:43.99%;width:21.25%;height:14.12%}
+.bw--cinema{left:39.38%;top:62.32%;width:21.25%;height:14.12%}
+.bw--art{left:39.38%;top:80.66%;width:21.25%;height:14.12%}
+.bd-crest{left:50.00%;top:21.76%;width:6.45%}
 @media (max-width:767px){
-  .bd{--ratio:0.24390}
-  .bw--producers{left:20.25%;top:29.66%;width:59.49%;height:10.22%}
-  .bw--creatives{left:14.40%;top:42.37%;width:31.50%;height:10.27%}
-  .bw--directors{left:54.10%;top:42.37%;width:31.50%;height:10.27%}
-  .bw--photographers{left:14.40%;top:54.91%;width:31.50%;height:10.27%}
-  .bw--cinema{left:54.10%;top:54.91%;width:31.50%;height:10.27%}
-  .bw--content{left:14.40%;top:67.44%;width:31.50%;height:10.27%}
-  .bw--styling{left:54.10%;top:67.44%;width:31.50%;height:10.27%}
-  .bw--art{left:14.40%;top:79.98%;width:31.50%;height:10.27%}
-  .bw--grooming{left:54.10%;top:79.98%;width:31.50%;height:10.27%}
-  .bd-crest{left:50.00%;top:14.87%;width:10.15%}
+  .bd{--ratio:0.26135}
+  .bw--producers{left:20.25%;top:31.80%;width:59.49%;height:10.92%}
+  .bw--creatives{left:14.40%;top:45.42%;width:31.50%;height:10.98%}
+  .bw--directors{left:54.10%;top:45.42%;width:31.50%;height:10.98%}
+  .bw--photographers{left:14.40%;top:58.85%;width:31.50%;height:10.98%}
+  .bw--cinema{left:54.10%;top:58.85%;width:31.50%;height:10.98%}
+  .bw--content{left:14.40%;top:72.28%;width:31.50%;height:10.98%}
+  .bw--styling{left:54.10%;top:72.28%;width:31.50%;height:10.98%}
+  .bw--art{left:14.40%;top:85.71%;width:31.50%;height:10.98%}
+  .bw--grooming{left:54.10%;top:85.71%;width:31.50%;height:10.98%}
+  .bd-crest{left:50.00%;top:15.94%;width:10.15%}
 }

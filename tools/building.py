@@ -160,34 +160,28 @@ class House:
         for t in (-1, 1, 0):
             s, k = t * 1.0 * r, .64 if t == 0 else .5; c = Point(s, z + 1.85); self.garland(ring, s, z + 1.5, k * 3, .5, .1); self.shape(ring, c.buffer(k + .3), .1, 'b-hi'); self.shape(ring, c.buffer(k + .08), .1, 'b-lo'); self.shape(ring, c.buffer(k), .1, 'b-gl'); self.shell(ring, s, z + 1.85 + k + .2, .34, .12)
             if t == 0: self.mark['crest'] = ([self.pr(ring, s_, .1, z_) for s_, z_ in c.buffer(k).exterior.coords], ring, 0, z)
-    def ground(self, path, a, G, hole, cls):
-        rows = []; z = 1.0; i = 0
-        while z < G - .75:
-            rows.append([(-a, z), (a, z)]); x = -a + (.5 if i % 2 else 1.1)
-            while x < a: rows.append([(x, z), (x, min(z + .55, G - .75))]); x += 1.2
-            z += .55; i += 1
-        g = unary_union([LineString(l) for l in rows]).intersection(rect(-a, 0, a, G)).difference(hole.buffer(.3)); self.strokes(path, [list(l.segmentize(.3).coords if path.curved else l.coords) for l in g.geoms], 0, 'b-joint'); self.band(path, -a, a, (0, G - .74), (0, G - .5), 'b-hi')
+
     # ── the building ──
     def build(self):
         ph = self.phone; op = self.opening
         if not ph:
             r = 3.3; tower = Path(arc(r, -1.36, 1.36)); a0, bend, L = math.radians(71), math.radians(22), 4.65; jx, jy = r * math.sin(a0), -r * math.cos(a0); ln = lambda k: [(k * jx, jy), (k * (jx + L * math.cos(bend)), jy + L * math.sin(bend))]
-            wings = ((Path(ln(-1)[::-1]), 0, .1), (Path(ln(1)), 2, -.1)); FH, G, WH, a = 5.35, 4.5, 3.9, r * 1.36; floors = [('creatives', 'producers', 'directors'), ('photographers', 'cinema', 'content'), ('styling', 'art', 'grooming')]; self.w = 15.9
+            wings = ((Path(ln(-1)[::-1]), 0, .1), (Path(ln(1)), 2, -.1)); FH, G, WH, a = 5.35, 1.75, 3.9, r * 1.36; floors = [('creatives', 'producers', 'directors'), ('photographers', 'cinema', 'content'), ('styling', 'art', 'grooming')]; self.w = 15.9
         else:
-            r = 6.0; a = r * .765; tower = Path(arc(r, -.765, .765)); wings = (); FH, G, WH = 5.35, 4.6, 4.0; floors = [('producers',), ('creatives', 'directors'), ('photographers', 'cinema'), ('content', 'styling'), ('art', 'grooming')]; self.w = 10.1
+            r = 6.0; a = r * .765; tower = Path(arc(r, -.765, .765)); wings = (); FH, G, WH = 5.35, 1.75, 4.0; floors = [('producers',), ('creatives', 'directors'), ('photographers', 'cinema'), ('content', 'styling'), ('art', 'grooming')]; self.w = 10.1
         top = G + FH * len(floors); zs = [G + FH * (len(floors) - 1 - i) for i in range(len(floors))]; wz = top + .1
         for p, col, o in wings:  # the wings bend away on both sides
-            h = L / 2; door = op(0, 2.7, .5, 3.0, .5); self.wall(p, h, 0, top + .3, [op(o, 3.3, z + .02, WH, .53) for z in zs] + [door], 'b-st2'); self.ground(p, h, G, door, 'b-st2'); self.band(p, -h, h, (.2, 0), (.2, .5), 'b-hi'); self.frame(p, 0, 2.7, .5, 3.0, None, .5, 'cartouche', 0, True)
+            h = L / 2; self.wall(p, h, 0, top + .3, [op(o, 3.3, z + .02, WH, .53) for z in zs], 'b-st2'); self.band(p, -h, h, (.2, 0), (.2, .5), 'b-hi');
             zz = top + .8; hump = lambda k, e=0: Polygon([(-1.75 * k, zz - e), (1.75 * k, zz - e)] + [(1.75 * k * math.cos(t), zz + .3 + 1.3 * k * math.sin(t)) for t in np.linspace(0, math.pi, 26)])
             for s0, s1 in ((-h, -1.7), (1.7, h)): self.shape(p, rect(s0, zz - .2, s1, zz + 1.0), 0, 'b-st2'); self.band(p, s0, s1, (.12, zz + .92), (.12, zz + 1.12), 'b-lt')
             self.shape(p, hump(1.1), .05, 'b-lt'); self.shape(p, hump(1), .05, 'b-lo'); self.shape(p, hump(.9), 0, 'b-st2'); self.garland(p, 0, zz + .85, 2.2, .35, 0); self.cartouche(p, 0, zz + .85, .4, 0); self.cornice(p, h, top + .75, .95)
             for i, z in enumerate(zs):
                 self.pilaster(p, (h - .24) * (1 if col else -1), z + .1, z + FH - .85); self.frame(p, o, 3.3, z + .02, WH, floors[i][col], .53, 'cartouche', .42)
             for i, z in reversed(list(enumerate(zs))): self.balcony(p, o, 4.0, z, names=[(floors[i][col], 0, 3.6) if i else (floors[i][col], .12 if col else -.12, 2.8)])  # the big balcony in the middle covers a corner of the top ones
-        gw = 3.2; arch = op(0, gw, .5, 3.1, .6)  # the tower and its front door
+        # the tower
         def cells(names): return [(0, 3.4 if not ph else 6.2, names[1] if not ph else names[0], .54 if not ph else 1.0)] if not ph or len(names) == 1 else [((-1, 1)[j] * 2.13, 3.35, k, .54) for j, k in enumerate(names)]
-        holes = [op(s, w, z + .02, WH, rise) for names, z in zip(floors, zs) for s, w, _, rise in cells(names)] + [arch]
-        self.wall(tower, a, 0, wz + 3.0, holes, 'b-st'); self.shape(tower, rect(a * .56, 0, a, wz + 3.0).difference(unary_union([h.buffer(.3) for h in holes])), 0, 'b-sd'); self.ground(tower, a, G, arch, 'b-st'); self.band(tower, -a, a, (.25, 0), (.25, .5), 'b-hi'); self.frame(tower, 0, gw, .5, 3.1, None, .6, 'cartouche', 0, True)
+        holes = [op(s, w, z + .02, WH, rise) for names, z in zip(floors, zs) for s, w, _, rise in cells(names)]
+        self.wall(tower, a, 0, wz + 3.0, holes, 'b-st'); self.shape(tower, rect(a * .56, 0, a, wz + 3.0).difference(unary_union([h.buffer(.3) for h in holes])), 0, 'b-sd'); self.band(tower, -a, a, (.25, 0), (.25, .5), 'b-hi');
         for i, (names, z) in enumerate(zip(floors, zs)):
             for x in ((-2.86, 2.86) if not ph else (-a + .22, a - .22) + ((0,) if len(names) == 2 else ())): self.pilaster(tower, x, z + .1, z + FH - .85, .34 if x else .28)
             for s, w, k, rise in cells(names): self.frame(tower, s, w, z + .02, WH, k, rise, 'shell' if (i == 0 and not ph) or w > 5 else 'cartouche', .42 if not ph or w > 5 else 0)
@@ -219,7 +213,7 @@ class House:
         o.append(f'<path class="{last}" d="{buf}"/>'); W, H = self.w * U, self.h * U
         for key, (e, x, room, z) in self.names.items():
             t = JOBS[key]; pts = np.array([self.pr(e, s, 0, z) for s in np.linspace(x - room / 2, x + room / 2, 40)]); long = np.hypot(*np.diff(pts, axis=0).T).sum() * U
-            fit = min(35.5, long * .83 / TYPE.width(t)); base = pts - [0, TYPE.cap * fit / 2 / U]  # the middle of the capitals on the middle of the balcony
+            fit = min(39 if name == 'wide' else 37, long * .85 / TYPE.width(t)); base = pts - [0, TYPE.cap * fit / 2 / U]  # the middle of the capitals on the middle of the balcony
             o.append(f'<path id="{name}-{key}" fill="none" d="M{"L".join(self.xy(p) for p in base)}"/><text class="b-name" font-size="{fit:.1f}"><textPath href="#{name}-{key}" startOffset="50%" text-anchor="middle">{t}</textPath></text>'); print(name, key, round(fit, 1))
         return f'<svg class="bd-face bd-face--{name}" viewBox="0 0 {W:.0f} {H:.0f}" aria-hidden="true">{"".join(o)}</svg>'
     def css(self):
