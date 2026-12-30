@@ -69,9 +69,7 @@
 .wk .wk-line{margin-top:7px;font-size:14px;font-weight:500;line-height:1.3}
 .wk .wk-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .wk-tags li{padding:4px 10px;border:1px solid currentColor;border-radius:999px;font:700 9.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.wk-more{position:absolute;left:12px;bottom:12px;z-index:1;padding:7px 10px;background:rgba(14,14,13,.78);color:#f2eee6;font-size:9.5px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
-@media (hover:hover){.wk-open:hover img{transform:scale(1.03)}.wk-open:hover .wk-more{opacity:1;transform:none}}
-.wk-open:focus-visible .wk-more{opacity:1;transform:none}
+@media (hover:hover){.wk-open:hover img{transform:scale(1.03)}}
 .wk :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
 /* where you are, in the bottom corners */
@@ -109,5 +107,4 @@
 @media (pointer:coarse){
   .wk{touch-action:pan-y pinch-zoom}
   .wk-wall path{transition:none}
-  .wk-more{opacity:1;transform:none}
 }

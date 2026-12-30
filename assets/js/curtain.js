@@ -2,10 +2,10 @@
  * Menu links. A page close by: a smooth scroll. Further away: a skyline rises over the screen, the page
  * changes behind it, and it rises on out of the way, instead of racing through everything in between.
  */
-import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=e62fa0bd';
-import { isNight } from './theme.js?v=e62fa0bd';
-import { reduced } from './scroll.js?v=e62fa0bd';
-import { S as ScrollTrigger } from './scroll-trigger.js?v=e62fa0bd';
+import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=dcb52a63';
+import { isNight } from './theme.js?v=dcb52a63';
+import { reduced } from './scroll.js?v=dcb52a63';
+import { S as ScrollTrigger } from './scroll-trigger.js?v=dcb52a63';
 
 const CONFIG = {
   near: 1.4,                             // screens: up to here it scrolls

@@ -7,11 +7,11 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { E as events } from './emitter.js?v=e62fa0bd';
-import { CAMPAIGNS } from './campaigns.js?v=e62fa0bd';
-import { layBricks } from './work-wall.js?v=e62fa0bd';
-import { onSwipe } from './swipe.js?v=e62fa0bd';
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=e62fa0bd';
+import { E as events } from './emitter.js?v=dcb52a63';
+import { CAMPAIGNS } from './campaigns.js?v=dcb52a63';
+import { layBricks } from './work-wall.js?v=dcb52a63';
+import { onSwipe } from './swipe.js?v=dcb52a63';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=dcb52a63';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling
@@ -35,8 +35,7 @@ const cards = CAMPAIGNS.map((c, i) => {
   b.type = 'button';
   b.setAttribute('aria-label', `${c.name}: see the campaign`);
   img.alt = ''; img.decoding = 'async'; img.style.objectPosition = c.focus;
-  const n = c.photos.length + 1;
-  frame.append(img, make('span', 'wk-more label', `${n} photo${n > 1 ? 's' : ''}${c.text ? ' · credits' : ''} ↗`));
+  frame.append(img);
   b.append(frame);
   b.addEventListener('click', () => open(c));
   li.append(b, make('h3', 'wk-title', c.title));

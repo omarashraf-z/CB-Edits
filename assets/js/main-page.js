@@ -6,10 +6,10 @@
  * Last page: the same flight backwards. The skyline waits behind the brick wall, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=e62fa0bd';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=e62fa0bd';
-import { isNight } from './theme.js?v=e62fa0bd';
-import { leaving } from './camera.js?v=e62fa0bd';
+import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=dcb52a63';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=dcb52a63';
+import { isNight } from './theme.js?v=dcb52a63';
+import { leaving } from './camera.js?v=dcb52a63';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
