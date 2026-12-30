@@ -117,5 +117,10 @@
 }
 @media (pointer:coarse){
   .wk-wall path{transition:none}
+  /* the shade and the names change by themselves, halfway to the next one (work.js) */
+  .wk-photo:after{transition:opacity .32s}
+  .wk-card>:not(.wk-open){transition:opacity .32s}
+  .wk-panel{transition:opacity .28s}
+  .wk-num{contain:layout}
 }
 @media (max-width:350px){.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */
