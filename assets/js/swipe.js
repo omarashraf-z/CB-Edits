@@ -8,10 +8,3 @@ export function onSwipe(el, fn) {
     if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5) fn(dx < 0 ? 1 : -1);
   }, { passive: true });
 }
-
-// the photos of an opened campaign
-const box = document.querySelector('.js-lightbox');
-if (box) onSwipe(box, way => {
-  const b = box.querySelector(way > 0 ? '.js-lightbox-next' : '.js-lightbox-prev');
-  if (b.style.display !== 'none') b.click();
-});

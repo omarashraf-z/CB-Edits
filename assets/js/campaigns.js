@@ -1,12 +1,13 @@
 /**
  * The campaigns on the Work page, in order. This is the only place to edit them: add, remove or move a block and the
- * page (the strip, the counter, the pop-up) follows.
+ * page (the strip, the counter, the opened campaign) follows.
  *
  *   title    big, under the photo             line   small, under the title ('' = none)
  *   tags     what we did, on the left ([] = none)   blurb  the sentence on the left while it is in front ('' = none)
  *   cover    the photo on the wall            focus  which part of it to keep, across and down ('50% 50%' = the middle)
- *   name     the title of the pop-up          text   the credits in the pop-up ('' = none)
- *   photos   the other photos in the pop-up
+ *   name     its full name, for screen readers
+ *   photos   the other photos, when you open it
+ *   credits  one line per role; an @name becomes a link to its Instagram ([] = none)
  */
 export const CAMPAIGNS = [
   {
@@ -16,7 +17,7 @@ export const CAMPAIGNS = [
     cover: "assets/images/gigs/sameer-mazen-1.webp", focus: '50% 50%',
     name: "Sameer x Mazen",
     photos: ["assets/images/gigs/sameer-mazen-2.webp", "assets/images/gigs/sameer-mazen-3.webp", "assets/images/gigs/sameer-mazen-4.webp"],
-    text: "",
+    credits: [],
   },
   {
     title: "TFP", line: "Everyone is accepted",
@@ -25,7 +26,7 @@ export const CAMPAIGNS = [
     cover: "assets/images/gigs/tfp-1.webp", focus: '50% 50%',
     name: "TFP: Everyone is accepted",
     photos: ["assets/images/gigs/tfp-2.webp", "assets/images/gigs/tfp-3.webp", "assets/images/gigs/tfp-4.webp"],
-    text: "",
+    credits: [],
   },
   {
     title: "Nephorie", line: "",
@@ -34,7 +35,7 @@ export const CAMPAIGNS = [
     cover: "assets/images/gigs/nephorie-1.webp", focus: '50% 50%',
     name: "Nephorie",
     photos: ["assets/images/gigs/nephorie-2.webp", "assets/images/gigs/nephorie-3.webp", "assets/images/gigs/nephorie-4.webp"],
-    text: "",
+    credits: [],
   },
   {
     title: "Hermanos", line: "Launch campaign",
@@ -43,7 +44,16 @@ export const CAMPAIGNS = [
     cover: "assets/images/6.webp", focus: '50% 50%',
     name: "Hermanos",
     photos: ["assets/images/5.webp", "assets/images/7.webp", "assets/images/8.webp"],
-    text: "Launching campaign for @hermanos.ent\n\nCreative Producer @youssefhesham_7\nArt director & Photographer @ysnraws\nRetoucher & Editor\nStylist @amrhesham\nAssistant Stylist Omar ayman\nVideographer & Editor @khaledvli\nAssistant Video @dozz\nModels FAROUK, PIERRE, EYAD",
+    credits: [
+      "Creative Producer @youssefhesham_7",
+      "Art director & Photographer @ysnraws",
+      "Retoucher & Editor",
+      "Stylist @amrhesham",
+      "Assistant Stylist Omar ayman",
+      "Videographer & Editor @khaledvli",
+      "Assistant Video @dozz",
+      "Models FAROUK, PIERRE, EYAD",
+    ],
   },
   {
     title: "Streetwear", line: "",
@@ -52,7 +62,7 @@ export const CAMPAIGNS = [
     cover: "assets/images/gigs/streetwear-1.webp", focus: '44% 50%',
     name: "Streetwear",
     photos: ["assets/images/gigs/streetwear-2.webp", "assets/images/gigs/streetwear-3.webp", "assets/images/gigs/streetwear-4.webp"],
-    text: "",
+    credits: [],
   },
   {
     title: "Y studios", line: "Summer 26",
@@ -61,7 +71,7 @@ export const CAMPAIGNS = [
     cover: "assets/images/gigs/y-studios-summer-26-1.webp", focus: '50% 50%',
     name: "Y studios Summer 26",
     photos: ["assets/images/gigs/y-studios-summer-26-2.webp", "assets/images/gigs/y-studios-summer-26-3.webp", "assets/images/gigs/y-studios-summer-26-4.webp"],
-    text: "",
+    credits: [],
   },
   {
     title: "Waldorf Astoria Cairo", line: "Christmas campaign",
@@ -70,7 +80,19 @@ export const CAMPAIGNS = [
     cover: "assets/images/14.webp", focus: '50% 50%',
     name: "Waldorf Astoria Cairo Christmas",
     photos: ["assets/images/13.webp", "assets/images/15.webp", "assets/images/16.webp"],
-    text: "Christmas campaign for @waldorfastoriacairo\n\nFilmmaker @khaledvli\nProducer @youssefhesham_7\nCreative & Art Director @byfarahelkadi\nAD @moe.dorgham\nAssistant Art Director @sarahmohy\nAssistant art director @colournia\nStylist @mostafawaheed\nHairstylist @elwarshastyle\nMua @aselelkomy\nGaffer @ahmed_gomaa_gaffer\nModels @paula_saba @kenzieekhmahmoud @alfred._.alex @georgeazmyy @marwantaelab @magabrielasl",
+    credits: [
+      "Filmmaker @khaledvli",
+      "Producer @youssefhesham_7",
+      "Creative & Art Director @byfarahelkadi",
+      "AD @moe.dorgham",
+      "Assistant Art Director @sarahmohy",
+      "Assistant art director @colournia",
+      "Stylist @mostafawaheed",
+      "Hairstylist @elwarshastyle",
+      "Mua @aselelkomy",
+      "Gaffer @ahmed_gomaa_gaffer",
+      "Models @paula_saba @kenzieekhmahmoud @alfred._.alex @georgeazmyy @marwantaelab @magabrielasl",
+    ],
   },
   {
     title: "Magrabi & DoctorM", line: "Eyewear campaign",
@@ -79,7 +101,17 @@ export const CAMPAIGNS = [
     cover: "assets/images/1.webp", focus: '50% 50%',
     name: "Magrabi & DoctorM",
     photos: ["assets/images/2.webp", "assets/images/3.webp"],
-    text: "Latest for @magrabi & @doctorm.eyewear\n\nProduction @cityboystudio\nProducer @youssefhesham_7\nAssistant producer @kareemsafwatt\nVideographer @alyabolaban\nPhotography @ysnraws\nAssistant @_aliamr_\nStylist @mahmoudsaad_\nMUA @sagdahelshamy\nModels @tfpmodels_\n@shimaasaied__ @kenzieelshahawy\n@cairofreakk @amrhesham_10 @omgfizaa\n@gabi.opr111",
+    credits: [
+      "Production @cityboystudio",
+      "Producer @youssefhesham_7",
+      "Assistant producer @kareemsafwatt",
+      "Videographer @alyabolaban",
+      "Photography @ysnraws",
+      "Assistant @_aliamr_",
+      "Stylist @mahmoudsaad_",
+      "MUA @sagdahelshamy",
+      "Models @tfpmodels_ @shimaasaied__ @kenzieelshahawy @cairofreakk @amrhesham_10 @omgfizaa @gabi.opr111",
+    ],
   },
   {
     title: "Sirocco Wear", line: "Campaign",
@@ -88,7 +120,13 @@ export const CAMPAIGNS = [
     cover: "assets/images/9.webp", focus: '50% 50%',
     name: "Sirocco Wear",
     photos: ["assets/images/10.webp", "assets/images/11.webp", "assets/images/12.webp"],
-    text: "Our latest for @siroccowear\n\nProduction @cityboystudio\nFilmmaker @khaledvli\nPhotographer @ysnraws\nProducer @youssefhesham_7\nModels @omgfizaa @kulthouumm\n@mariamaladdin_",
+    credits: [
+      "Production @cityboystudio",
+      "Filmmaker @khaledvli",
+      "Photographer @ysnraws",
+      "Producer @youssefhesham_7",
+      "Models @omgfizaa @kulthouumm @mariamaladdin_",
+    ],
   },
   {
     title: "Y studios", line: "FW25",
@@ -97,7 +135,7 @@ export const CAMPAIGNS = [
     cover: "assets/images/gigs/y-studios-fw25-1.webp", focus: '20% 50%',
     name: "Y studios FW25",
     photos: ["assets/images/gigs/y-studios-fw25-2.webp", "assets/images/gigs/y-studios-fw25-3.webp", "assets/images/gigs/y-studios-fw25-4.webp"],
-    text: "",
+    credits: [],
   },
   {
     title: "Waldorf Astoria Cairo", line: "Launch campaign",
@@ -106,6 +144,15 @@ export const CAMPAIGNS = [
     cover: "assets/images/17.webp", focus: '50% 50%',
     name: "Waldorf Astoria Cairo Launch",
     photos: ["assets/images/18.webp", "assets/images/19.webp", "assets/images/20.webp"],
-    text: "Launching campaign for @waldorfastoriacairo\nDirector and Dop @bassem_eldabour\nExecutive Producer @youssefhesham_7\nAssist Producer @kareemsafwatt\nStylist @mostafawaheed\nGaffer @ahmed_gomaa_gaffer\nMua @luka\nHairstylist tamer\nModels @mandyyiihabb @lilsweetmarcy @mohamedhusseinc",
+    credits: [
+      "Director and Dop @bassem_eldabour",
+      "Executive Producer @youssefhesham_7",
+      "Assist Producer @kareemsafwatt",
+      "Stylist @mostafawaheed",
+      "Gaffer @ahmed_gomaa_gaffer",
+      "Mua @luka",
+      "Hairstylist tamer",
+      "Models @mandyyiihabb @lilsweetmarcy @mohamedhusseinc",
+    ],
   },
 ];

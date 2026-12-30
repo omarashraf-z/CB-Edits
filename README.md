@@ -25,7 +25,7 @@ assets/js/              page scripts (ES modules)
   work-wall.js          Work page: draws the brick wall
   contact.js            last page: "Hit up the boys" form (opens Gmail with the message written)
   about.js              About and Who We Are
-  project-detail.js     the pop-up of a campaign: its photos and credits
+  campaign.js           a campaign, opened: full screen, words left, photos right (look: assets/css/campaign.css)
   gsap.js scroll-trigger.js ticker.js emitter.js   animation libraries
 assets/fonts/           ZT Nature (all text) and Space Mono (labels): the brand book's fonts
 assets/images/          logo, icons and project photos (1.jpg … 20.jpg)

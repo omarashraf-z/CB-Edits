@@ -3,15 +3,15 @@
  *
  * The wall scrolls in under Who We Are and stays; from there scrolling moves along the strip of campaigns, and when you
  * stop it settles on one. The arrows, a sideways swipe and the Tab key go from one to the next; a click opens it
- * (project-detail.js). After the last one the city rises in front of the wall (camera.js, main-page.js).
+ * (campaign.js). After the last one the city rises in front of the wall (camera.js, main-page.js).
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { E as events } from './emitter.js?v=c5bfceb4';
-import { CAMPAIGNS } from './campaigns.js?v=c5bfceb4';
-import { layBricks } from './work-wall.js?v=c5bfceb4';
-import { onSwipe } from './swipe.js?v=c5bfceb4';
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=c5bfceb4';
+import { openCampaign } from './campaign.js?v=063ee07a';
+import { CAMPAIGNS } from './campaigns.js?v=063ee07a';
+import { layBricks } from './work-wall.js?v=063ee07a';
+import { onSwipe } from './swipe.js?v=063ee07a';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=063ee07a';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling
@@ -27,7 +27,8 @@ const el = document.querySelector('#work'), $ = s => el.querySelector(s);
 const stage = $('.wk-stage'), wall = $('.wk-wall'), gallery = $('.wk-gallery'), strip = $('.wk-strip');
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-const open = c => events.emit('project:open', { caption: c.name, src: c.cover, description: c.text, extraImages: c.photos });
+/** Open a campaign; when you close it, the strip stands at the one you were looking at. */
+const open = i => openCampaign(i, last => { if (last !== Math.round(at())) go(last, true); });
 
 // ── what is on the page ──
 const cards = CAMPAIGNS.map((c, i) => {
@@ -37,18 +38,18 @@ const cards = CAMPAIGNS.map((c, i) => {
   img.alt = ''; img.decoding = 'async'; img.style.objectPosition = c.focus;
   frame.append(img);
   b.append(frame);
-  b.addEventListener('click', () => open(c));
+  b.addEventListener('click', () => open(i));
   li.append(b, make('h3', 'wk-title', c.title));
   if (c.line) li.append(make('p', 'wk-line', c.line));
   strip.append(li);
   b.addEventListener('focus', () => { if (b.matches(':focus-visible')) go(i); });
   return { li, img, src: c.cover };
 });
-const infos = CAMPAIGNS.map(c => {
+const infos = CAMPAIGNS.map((c, i) => {
   const d = make('div', 'wk-info'), b = make('button', 'btn btn-solid', 'See the campaign');
   b.type = 'button';
   b.insertAdjacentHTML('beforeend', '<svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5L9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>');
-  b.addEventListener('click', () => open(c));
+  b.addEventListener('click', () => open(i));
   if (c.blurb) d.append(make('p', '', c.blurb));
   if (c.tags.length) d.append(make('p', 'wk-did label', c.tags.map(t => t.replaceAll(' ', '\u00a0')).join(' / ')));
   d.append(b);
@@ -130,11 +131,11 @@ function chase(now) {
 
 // ── from one to the next ──
 let aim = null, settled = 0, timer = 0, finger = false;
-function go(i) {
+function go(i, now) {
   aim = settled = clamp(i, 0, N - 1);
   const y = stop(aim), { lenis } = window;
   if (Math.abs(y - window.scrollY) < 2) return;
-  if (!lenis || reduced.matches) window.scrollTo(0, y); else lenis.scrollTo(y, { duration: 0.9, easing: smooth });
+  if (now && lenis) lenis.scrollTo(y, { immediate: true, force: true }); else if (!lenis || reduced.matches) window.scrollTo(0, y); else lenis.scrollTo(y, { duration: 0.9, easing: smooth });
 }
 const move = d => go((aim ?? Math.round(at())) + d);
 arrows.forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') move(+b.dataset.move); }));

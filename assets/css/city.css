@@ -1,5 +1,5 @@
 /* City Boys, the merged look: the main page (from City Boys 3), the street, About and Who We Are.
-   Loaded after style.css, which still has the reset and the opened campaign; the Work page is in work.css. Change the look here. */
+   Loaded after style.css, which still has the reset; the Work page is in work.css, an opened campaign in campaign.css. Change the look here. */
 @font-face{font-family:"ZT Nature";font-weight:100 900;font-display:swap;src:url(../fonts/zt-nature.woff2) format("woff2")}
 @font-face{font-family:"Gochi Hand";font-weight:400;font-display:swap;src:url(../fonts/gochi-hand.woff2) format("woff2")}
 @font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url(../fonts/space-mono-400.woff2) format("woff2")}
@@ -194,28 +194,11 @@
 @media (prefers-reduced-motion:reduce){.rm{transition-duration:.01s;transition-delay:0s}}
 
 /* sections far off screen take no graphics memory */
-
 .is-far{visibility:hidden}
 .is-far *{will-change:auto!important}
 
-/* ── a project, opened ── */
-/* in the middle when it fits; on short screens it starts under the close button and scrolls */
-project-detail.project-detail{height:100vh;height:100dvh}
 /* the page behind stays exactly where it is while a campaign is open */
 html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{height:auto;overflow:visible}
-project-detail.project-detail .project-detail__content.project-detail__content{height:100%;min-height:0;padding-top:4.75rem;padding-bottom:3rem;justify-content:flex-start;overscroll-behavior:contain}
-project-detail.project-detail .project-detail__content>*{flex:none}
-project-detail.project-detail .project-detail__grid.project-detail__grid{margin-top:auto}
-project-detail.project-detail .project-detail__info.project-detail__info{margin-bottom:auto}
-project-detail.project-detail{background:var(--bg);font-family:var(--display);letter-spacing:0}
-project-detail.project-detail .project-detail__canvas{display:none}
-project-detail.project-detail .project-detail__info.project-detail__info{border-top:1px solid var(--line)}
-project-detail.project-detail .project-detail__title.project-detail__title{color:var(--ink);font:700 2.6rem/1 var(--display);letter-spacing:-.045em;text-transform:none}
-project-detail.project-detail .project-detail__description.project-detail__description{margin-top:1rem;color:var(--ink);font:400 .95rem/1.65 var(--display);opacity:.8;white-space:pre-line}
-project-detail.project-detail .project-detail__close.project-detail__close{background:var(--ink);border:0}
-project-detail.project-detail .project-detail__close.project-detail__close:hover{background:var(--orange)}
-project-detail.project-detail .project-detail__close-icon.project-detail__close-icon{color:var(--bg);font-family:var(--display)}
-@media (max-width:767px){project-detail.project-detail .project-detail__title.project-detail__title{font-size:1.7rem}project-detail.project-detail .project-detail__description.project-detail__description{font-size:.8rem}}
 
 /* ── the last page (from City Boys 3): over the brick wall ── */
 .ct-stage{position:relative;overflow-x:clip}
@@ -279,7 +262,7 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
    Headlines: ZT Nature Black, tracking -4 to -7%, leading 80 to 95%, so the letters stick together.
    Body: Regular and Medium only. Labels: Space Mono, capitals, +12%. One marker note, in Gochi Hand.
    Asphalt carries the weight, Dust the information, Street Orange interrupts. */
-.ab-lead,.ct-head h2,.hit-form h3,project-detail.project-detail .project-detail__title.project-detail__title{font-weight:900;letter-spacing:-.055em;line-height:.9}
+.ab-lead,.ct-head h2,.hit-form h3{font-weight:900;letter-spacing:-.055em;line-height:.9}
 .btn{font-weight:500}
 .btn-solid,.hd .hd-cta{background:var(--orange);color:#0a0a0a;font-weight:800;letter-spacing:-.01em}
 .ct-head h2 em{color:var(--orange);font-style:normal}
@@ -291,12 +274,12 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
 @media (max-width:767px){.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
 
 /* phones: sideways is for the next photo, up and down for scrolling */
-@media (pointer:coarse){project-detail.project-detail .js-lightbox{touch-action:pan-y pinch-zoom}}
+
 @media (max-width:767px){
   .hit-field input,.hit-field textarea{font-size:16px} /* any smaller and iPhones zoom in on the form */
   .hit-form .hit-close{width:44px;height:44px;margin:-6px -12px -6px 0}
   .ct-mail{margin-top:8px;padding:12px 0}
-  project-detail.project-detail .js-lightbox{height:100dvh}
+
 }
 
 /* tablets held upright: the phone layout, but not at phone size */
@@ -304,10 +287,6 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
   .cx-copy{gap:32px;padding:calc(var(--header-h) + 56px) 40px 0}.cx-wm{width:min(64vw,620px)}
   .cx-side,.ct-side{width:min(32rem,100%)}.cx-side p,.ct-side p{font-size:19px}
   .ct-copy{gap:28px;padding:52px 40px 0}.ct-head h2{font-size:min(11vw,104px)}
-}
-@media (max-width:767px){
-  /* an opened campaign: its photos fill the two columns, the same gap both ways */
-  project-detail.project-detail .project-detail__grid-image{width:100%;max-width:min(13rem,23vh)}
 }
 
 /* the banners on tablets and phones */
@@ -337,8 +316,7 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   @supports (-webkit-touch-callout:none){.hd{background-color:var(--bg)}} /* only there: under a header without any see-through, Chrome can leave out a strip of the page */
   body:after{display:none}
   /* nothing that isn't open may depend on the address bar: the phone would lay out the page again for every step it moves */
-  project-detail.project-detail:not([data-state=open]),project-detail.project-detail .js-lightbox:not([data-state=open]){height:100svh}
-  project-detail.project-detail:not([data-state=open]){visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+
   /* cutting out shapes makes the phone put the whole page together again for every frame: simple edges only */
   .site-wrapper.astro-j7pv25f6{clip-path:none;overflow-x:clip}
 
@@ -363,5 +341,5 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   .cx-stage>.cx-sky:after{content:"";position:absolute;z-index:30;left:0;right:0;top:calc(100% - 1px);height:calc(var(--under) + 1px);background:var(--near);transition:background-color var(--theme-time)}
   .hd.is-open .hd-nav{box-shadow:0 var(--under) 0 var(--near)}
   .curtain{bottom:calc(var(--under)*-1)}
-  project-detail.project-detail[data-state=open]{box-shadow:0 var(--under) 0 var(--bg)}
+
 }
