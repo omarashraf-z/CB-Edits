@@ -2,26 +2,26 @@
 brackets and garlands, wings that bend away), in the same flat colours as the rest of the city.
   python tools/building.py      writes the drawing into index.html and the places of the windows into assets/css/building.css
 Everything is drawn flat (s along the wall, z up, d out towards the street) and wrapped around the building's plan.
-'Who we are' is made of stone letters that stand out of a panel on the tower. The jobs are written on the balconies: each name follows the curve of its own balcony and is as big as fits.
+WHO WE ARE is carved into a stone panel on the tower (Cinzel, tools/fonts). The jobs are written on the balconies: each name follows the curve of its own balcony and is as big as fits.
 Colours are the classes b-..., set in assets/css/city.css. Needs numpy, shapely and fonttools (with brotli)."""
 import math, os, re
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box as rect
-from shapely import affinity
+from shapely import affinity, transform
 from shapely.ops import unary_union
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = os.path.dirname(os.path.abspath(__file__)) + '/../'; TILT = math.radians(14); ST, CT = math.sin(TILT), math.cos(TILT); U = 100
 
-JOBS = {'photographers': 'Photographers', 'directors': 'Directors', 'cinema': 'Cinematographers', 'content': 'Content creators', 'producers': 'The best producers in the city',
-        'styling': 'Styling team', 'makeup': 'Make up artists', 'models': 'Models', 'designers': 'Designers', 'graffiti': 'Graffiti artists'}
+JOBS = {'creatives': 'Creatives', 'producers': 'Best producers in the city', 'directors': 'Directors', 'photographers': 'Photographers', 'cinema': 'Cinematographers', 'content': 'Content creators',
+        'styling': 'Styling team', 'art': 'Art directors', 'grooming': 'Grooming team'}
 class Type:
     """Measures words in the site's own font. The spacing is .b-name's in city.css."""
-    def __init__(self, spacing=-.03, weight=800):
-        f = TTFont(ROOT + 'assets/fonts/zt-nature.woff2')
+    def __init__(self, spacing=-.03, weight=800, file=ROOT + 'assets/fonts/zt-nature.woff2'):
+        f = TTFont(file)
         if 'fvar' in f: f = instantiateVariableFont(f, {a.axisTag: (weight if a.axisTag == 'wght' else a.defaultValue) for a in f['fvar'].axes})
-        self.f, self.sp, self.em = f, spacing, f['head'].unitsPerEm; self.cap = f['OS/2'].sCapHeight / self.em
+        self.f, self.sp, self.em = f, spacing, f['head'].unitsPerEm; self.cap = (getattr(f['OS/2'], 'sCapHeight', 0) or 700) / self.em
     def outline(self, t, size, spacing=-.02):
         """The word as shapes, `size` metres high, its middle at 0 and its foot at 0."""
         gs, m, x, all_ = self.f.getGlyphSet(), self.f.getBestCmap(), 0, []
@@ -57,21 +57,21 @@ class House:
         for q in ([g] if g.geom_type == 'Polygon' else getattr(g, 'geoms', [])):
             if q.is_empty or q.geom_type != 'Polygon': continue
             self.put(cls, [[self.pr(path, x, d, z) for x, z in (LineString(r.coords).segmentize(.22) if path.curved else r).coords][:-1] for r in (q.exterior, *q.interiors)])
-    def letters(self, path, g, z, out):
-        """Stone letters that stand out of the wall: their shadow on it, their sides, their faces."""
-        fine = lambda r: LineString(r.coords).segmentize(.05).coords[:-1]; polys = [q for q in getattr(g, 'geoms', [g])]
-        flat = lambda d, dx=0, dz=0: unary_union([Polygon([self.pr(path, x + dx, d, y + z + dz) for x, y in fine(q.exterior)], [[self.pr(path, x + dx, d, y + z + dz) for x, y in fine(h)] for h in q.interiors]).buffer(0) for q in polys])
-        def sweep(f): # everything between the back and the front
-            parts = [f(0), f(1)]
-            for q in polys:
-                for ring in (q.exterior, *q.interiors):
-                    c = fine(ring); c = c + c[:1]
-                    for (a, b), (e, h) in zip(c, c[1:]):
-                        k = Polygon([f(0, a, b), f(0, e, h), f(1, e, h), f(1, a, b)]); parts.append(k if k.is_valid else k.convex_hull)
-            return unary_union([p.buffer(.0015) for p in parts])
-        side = sweep(lambda t, *p: self.pr(path, p[0], out * t, p[1] + z) if p else flat(out * t)); cast = sweep(lambda t, *p: self.pr(path, p[0] + .13 * t, 0, p[1] + z - .15 * t) if p else flat(0, .13 * t, -.15 * t))
-        for cls, s in (('b-cast', cast), ('b-side', side), ('b-face', flat(out))):
-            for q in getattr(s, 'geoms', [s]): self.put(cls, [list(r.simplify(.002).coords)[:-1] for r in (q.exterior, *q.interiors)], 'fine')
+    def letters(self, path, g, z, cls):
+        """Letters on the wall, following its curve."""
+        ring = lambda r: [self.pr(path, x, 0, y + z) for x, y in LineString(r.coords).segmentize(.05).coords[:-1]]
+        for q in getattr(g, 'geoms', [g]):
+            if q.geom_type == 'Polygon' and q.area > 1e-5: self.put(cls, [list(LineString(ring(r)).simplify(.002).coords) for r in (q.exterior, *q.interiors)], 'fine')
+    def sign(self, tower, a, wz, ph):
+        """WHO WE ARE, carved into a framed stone panel. WE is on the centre line and the words beside it are equally wide and equally far away."""
+        half, z0, z1, wide, rad = (3.12, wz + .38, wz + 1.44, 4.75, 3.3) if not ph else (3.95, wz + .4, wz + 1.6, 6.3, 6.0)
+        for k, d, cls in ((.16, .06, 'b-lt'), (.11, .06, 'b-lo'), (.05, .03, 'b-hi'), (0, 0, 'b-st2')): self.shape(tower, rect(-half - k, z0 - k, half + k, z1 + k), d, cls)
+        self.band(tower, -half, half, (0, z1 - .06), (0, z1), 'b-lo')
+        size = lambda g: g.bounds[2] - g.bounds[0]; wider = lambda g, k: affinity.scale(g, k, 1, origin=(0, 0)); who, we = wider(SIGN.outline('WHO', 1, .1), .93), SIGN.outline('WE', 1, .1)
+        are = min((wider(SIGN.outline('ARE', 1, .1 + i * .004), 1.09) for i in range(60)), key=lambda g: abs(size(g) - size(who)))  # as a carver would: the W a little narrower, A R E a little wider
+        off = size(we) / 2 + .42 + size(who) / 2; word = unary_union([affinity.translate(who, -off), we, affinity.translate(are, off)]); k = wide / size(word); word = affinity.scale(word, k, k, origin=(0, 0))
+        word = transform(word.segmentize(.04), lambda p: np.stack([rad * np.arcsin(p[:, 0] / rad), p[:, 1]], 1)); z = (z0 + z1) / 2 - SIGN.cap * k / 2 - .02  # evenly wide to the eye, though the wall turns away
+        for g, dz, cls in ((word, -.032, 'b-lt'), (word, 0, 'b-cut'), (word.difference(affinity.translate(word, 0, -.034)), 0, 'b-deep')): self.letters(tower, g, z + dz, cls)
     def band(self, path, s0, s1, a, b, cls):
         """A strip along the wall between the edges a and b, each (out, up)."""
         ss = np.linspace(s0, s1, max(2, int((s1 - s0) / .22)) if path.curved else 2); self.put(cls, [[self.pr(path, s, *a) for s in ss] + [self.pr(path, s, *b) for s in ss[::-1]]])
@@ -172,22 +172,22 @@ class House:
         ph = self.phone; op = self.opening
         if not ph:
             r = 3.3; tower = Path(arc(r, -1.36, 1.36)); a0, bend, L = math.radians(71), math.radians(22), 4.65; jx, jy = r * math.sin(a0), -r * math.cos(a0); ln = lambda k: [(k * jx, jy), (k * (jx + L * math.cos(bend)), jy + L * math.sin(bend))]
-            wings = ((Path(ln(-1)[::-1]), 0, .1), (Path(ln(1)), 2, -.1)); FH, G, WH, a = 5.35, 5.5, 3.9, r * 1.36; floors = [('photographers', 'directors', 'cinema'), ('models', 'producers', 'content'), ('styling', 'designers', 'makeup')]; self.w = 15.9
+            wings = ((Path(ln(-1)[::-1]), 0, .1), (Path(ln(1)), 2, -.1)); FH, G, WH, a = 5.35, 4.5, 3.9, r * 1.36; floors = [('creatives', 'producers', 'directors'), ('photographers', 'cinema', 'content'), ('styling', 'art', 'grooming')]; self.w = 15.9
         else:
-            r = 6.0; a = r * .765; tower = Path(arc(r, -.765, .765)); wings = (); FH, G, WH = 5.35, 5.6, 4.0; floors = [('photographers', 'directors'), ('cinema', 'content'), ('producers',), ('styling', 'makeup'), ('models', 'designers')]; self.w = 10.1
+            r = 6.0; a = r * .765; tower = Path(arc(r, -.765, .765)); wings = (); FH, G, WH = 5.35, 4.6, 4.0; floors = [('producers',), ('creatives', 'directors'), ('photographers', 'cinema'), ('content', 'styling'), ('art', 'grooming')]; self.w = 10.1
         top = G + FH * len(floors); zs = [G + FH * (len(floors) - 1 - i) for i in range(len(floors))]; wz = top + .1
         for p, col, o in wings:  # the wings bend away on both sides
-            h = L / 2; door = op(0, 2.7, .5, 4.0, .5); self.wall(p, h, 0, top + .3, [op(o, 3.3, z + .02, WH, .53) for z in zs] + [door], 'b-st2'); self.ground(p, h, G, door, 'b-st2'); self.band(p, -h, h, (.2, 0), (.2, .5), 'b-hi'); self.frame(p, 0, 2.7, .5, 4.0, None, .5, 'cartouche', 0, True)
+            h = L / 2; door = op(0, 2.7, .5, 3.0, .5); self.wall(p, h, 0, top + .3, [op(o, 3.3, z + .02, WH, .53) for z in zs] + [door], 'b-st2'); self.ground(p, h, G, door, 'b-st2'); self.band(p, -h, h, (.2, 0), (.2, .5), 'b-hi'); self.frame(p, 0, 2.7, .5, 3.0, None, .5, 'cartouche', 0, True)
             zz = top + .8; hump = lambda k, e=0: Polygon([(-1.75 * k, zz - e), (1.75 * k, zz - e)] + [(1.75 * k * math.cos(t), zz + .3 + 1.3 * k * math.sin(t)) for t in np.linspace(0, math.pi, 26)])
             for s0, s1 in ((-h, -1.7), (1.7, h)): self.shape(p, rect(s0, zz - .2, s1, zz + 1.0), 0, 'b-st2'); self.band(p, s0, s1, (.12, zz + .92), (.12, zz + 1.12), 'b-lt')
             self.shape(p, hump(1.1), .05, 'b-lt'); self.shape(p, hump(1), .05, 'b-lo'); self.shape(p, hump(.9), 0, 'b-st2'); self.garland(p, 0, zz + .85, 2.2, .35, 0); self.cartouche(p, 0, zz + .85, .4, 0); self.cornice(p, h, top + .75, .95)
             for i, z in enumerate(zs):
                 self.pilaster(p, (h - .24) * (1 if col else -1), z + .1, z + FH - .85); self.frame(p, o, 3.3, z + .02, WH, floors[i][col], .53, 'cartouche', .42)
             for i, z in reversed(list(enumerate(zs))): self.balcony(p, o, 4.0, z, names=[(floors[i][col], 0, 3.6) if i else (floors[i][col], .12 if col else -.12, 2.8)])  # the big balcony in the middle covers a corner of the top ones
-        gw, gr = (5.1, 1.5) if not ph else (6.6, 1.7); arch = op(0, gw, .5, 4.1, gr)  # the tower
+        gw = 3.2; arch = op(0, gw, .5, 3.1, .6)  # the tower and its front door
         def cells(names): return [(0, 3.4 if not ph else 6.2, names[1] if not ph else names[0], .54 if not ph else 1.0)] if not ph or len(names) == 1 else [((-1, 1)[j] * 2.13, 3.35, k, .54) for j, k in enumerate(names)]
         holes = [op(s, w, z + .02, WH, rise) for names, z in zip(floors, zs) for s, w, _, rise in cells(names)] + [arch]
-        self.wall(tower, a, 0, wz + 3.0, holes, 'b-st'); self.shape(tower, rect(a * .56, 0, a, wz + 3.0).difference(unary_union([h.buffer(.3) for h in holes])), 0, 'b-sd'); self.ground(tower, a, G, arch, 'b-st'); self.band(tower, -a, a, (.25, 0), (.25, .5), 'b-hi'); self.frame(tower, 0, gw, .5, 4.1, 'graffiti', gr, 'cartouche', 0)
+        self.wall(tower, a, 0, wz + 3.0, holes, 'b-st'); self.shape(tower, rect(a * .56, 0, a, wz + 3.0).difference(unary_union([h.buffer(.3) for h in holes])), 0, 'b-sd'); self.ground(tower, a, G, arch, 'b-st'); self.band(tower, -a, a, (.25, 0), (.25, .5), 'b-hi'); self.frame(tower, 0, gw, .5, 3.1, None, .6, 'cartouche', 0, True)
         for i, (names, z) in enumerate(zip(floors, zs)):
             for x in ((-2.86, 2.86) if not ph else (-a + .22, a - .22) + ((0,) if len(names) == 2 else ())): self.pilaster(tower, x, z + .1, z + FH - .85, .34 if x else .28)
             for s, w, k, rise in cells(names): self.frame(tower, s, w, z + .02, WH, k, rise, 'shell' if (i == 0 and not ph) or w > 5 else 'cartouche', .42 if not ph or w > 5 else 0)
@@ -195,10 +195,7 @@ class House:
             if (i == 0) or (ph and len(names) == 1): self.balcony(tower, 0, 2 * a - (.35 if not ph else .1), z, .95, 6 if not ph else 5, True, names=[(k, s, 3.6 if len(names) == 2 else 6) for s, _, k, _ in cells(names)])
             else:
                 for s, w, k, _ in cells(names): self.balcony(tower, s, w + .72, z, names=[(k, 0, w - (.1 if not ph else -.2))])
-        self.names['graffiti'] = (Path([tower.at(x, .25) for x in np.linspace(-a, a, 60)]), 0, 4.4, .25)
-        fr = 2.3; self.band(tower, -a, a, (.15, wz - .3), (.15, wz), 'b-lt'); self.band(tower, -a, a, (0, wz - .55), (0, wz - .3), 'b-sd'); half, z0, z1, size = (3.12, wz + .3, wz + 1.56, 1.0) if not ph else (3.95, wz + .32, wz + 1.64, 1.2)  # who we are
-        for k, d, cls in ((.13, .05, 'b-lt'), (.07, .05, 'b-lo'), (0, 0, 'b-panel')): self.shape(tower, rect(-half - k, z0 - k, half + k, z1 + k), d, cls)
-        self.band(tower, -half, half, (0, z1 - .1), (0, z1), 'b-side'); word = SIGN.outline('Who we are', size); self.letters(tower, word, (z0 + z1) / 2 - .04 - SIGN.cap * size / 2, .17)
+        fr = 2.3; self.band(tower, -a, a, (.15, wz - .3), (.15, wz), 'b-lt'); self.band(tower, -a, a, (0, wz - .55), (0, wz - .3), 'b-sd'); self.sign(tower, a, wz, ph)
         for x in ((-3.5, 3.5) if not ph else (-a + .3, a - .3)): self.bracket(tower, x, wz + fr - .1, 1.9, .4, .1)
         z = wz + 3.2; crown = len(self.out); self.cornice(tower, a, z, 1.1); self.balustrade(tower, a, z + .1, (-3.4, -1.75, 0, 1.75, 3.4) if not ph else (-a + .3, -2.2, 0, 2.2, a - .3))
         house, self.out = self.out, []; self.dome(0, .1 if not ph else -r + 3.6, z + .1, 2.75); self.out = house[:crown] + self.out + house[crown:]  # the dome stands behind the tower's cornice
@@ -234,7 +231,7 @@ class House:
         return out
 
 if __name__ == '__main__':
-    TYPE, SIGN = Type(), Type(weight=900)
+    TYPE, SIGN = Type(), Type(weight=900, file=ROOT + 'tools/fonts/cinzel.ttf')
     big, small = House(False), House(True)
     open(ROOT + 'assets/css/building.css', 'w').write('/* Made by tools/building.py: where the windows of the Who We Are building are. Its colours are in city.css. */\n' + '\n'.join(big.css()) + '\n@media (max-width:767px){\n' + '\n'.join('  ' + l for l in small.css()) + '\n}\n')
     f = ROOT + 'index.html'; h = open(f).read(); a, b = '<!--building-->', '<!--/building-->'; art = big.svg('wide') + small.svg('tall')
