@@ -2,7 +2,7 @@
  * The film on top of an opened campaign's photos: it plays by itself once you see it, without sound, with its own controls: play and pause,
  * sound, full screen, and a line to jump along. The look is in assets/css/campaign.css.
  */
-import { reduced } from './scroll.js?v=e9b9c8e2';
+import { reduced } from './scroll.js?v=184d4318';
 
 const ICONS = {
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
