@@ -1,8 +1,8 @@
 /**
- * The film on top of an opened campaign: it plays by itself, without sound, with its own controls: play and pause,
+ * The film on top of an opened campaign's photos: it plays by itself once you see it, without sound, with its own controls: play and pause,
  * sound, full screen, and a line to jump along. The look is in assets/css/campaign.css.
  */
-import { reduced } from './scroll.js?v=800886f1';
+import { reduced } from './scroll.js?v=e9b9c8e2';
 
 const ICONS = {
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
@@ -85,12 +85,12 @@ export function makeFilm({ src, small, poster, ratio }, name) {
   document.addEventListener('fullscreenchange', changed);
   document.addEventListener('webkitfullscreenchange', changed);
   // scrolled out of sight it waits, unless you are listening to it
-  const seen = new IntersectionObserver(([e]) => { if (off || isFull()) return; if (!e.isIntersecting && video.muted) video.pause(); else if (e.isIntersecting && wanted && video.paused) go(); }, { threshold: 0.12 });
+  const seen = new IntersectionObserver(([e]) => { if (off || isFull()) return; if (!e.isIntersecting && video.muted) video.pause(); else if (e.isIntersecting && wanted && video.paused) { go(); wake(); } }, { threshold: 0.12 });
   draw(); tick();
 
   return {
     el, full: isFull,
-    start() { if (!reduced.matches) go(); seen.observe(el); wake(); },
+    start() { wanted = !reduced.matches; seen.observe(el); wake(); }, // it begins when you see it: on phones it is below the words
     hold() { held = true; video.pause(); },
     resume() { held = false; if (wanted) go(); },
     stop() {

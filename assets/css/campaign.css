@@ -83,9 +83,9 @@
   .cg-side,.cg-photos{flex:none;overflow:visible}
   .cg-side{display:contents}
   .cg-words{padding:28px var(--pad) 26px}
-  /* the film first, so you see it play; then the words, then the photos */
+  /* the words, then the film on top of the photos */
   .cg-photos{display:contents}
-  .cg-film{order:-1}.cg-row{order:1;margin:0 var(--gap) var(--gap)}
+  .cg-film,.cg-row{order:1;margin:0 var(--gap) var(--gap)}
   .cg .cg-film-big{width:64px;height:64px;margin:-32px}.cg-film-bar{gap:0;padding:40px 6px 4px}
   .cg .cg-on{order:2;box-sizing:border-box;width:auto;margin:10px var(--pad) 34px}
   .cg-top{justify-content:flex-start;gap:14px}
