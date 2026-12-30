@@ -24,7 +24,7 @@ assets/js/              page scripts (ES modules)
   work.js               Work page: the strip, the counter and arrows, settling on a campaign
   film.js               the film in an opened campaign: plays by itself, with controls
   work-wall.js          Work page: draws the brick wall
-  contact.js            last page: "Hit up the boys" form (opens Gmail with the message written)
+  contact.js            last page: "Hit up the boys" form (sends the message by itself)
   about.js              About and Who We Are
   campaign.js           a campaign, opened: full screen, words left, photos right (look: assets/css/campaign.css)
   gsap.js scroll-trigger.js ticker.js emitter.js   animation libraries
@@ -44,7 +44,8 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 - **Work page** (how much scrolling per campaign, when it settles): the `CONFIG` object at the top of `assets/js/work.js`.
   Brick size: `CONFIG` in `assets/js/work-wall.js`; brick colours for day and night: the top of `assets/css/work.css`.
 - **Before publishing**: run `python3 tools/stamp.py`, so browsers fetch the new scripts and styles.
-- **Last page** (text, email, socials): the `.ct` section near the end of `index.html`; the form's address is in `assets/js/contact.js`.
+- **Last page** (text, email, socials): the `.ct` section near the end of `index.html`; the form is `assets/js/contact.js`: `KEY` is the Web3Forms key
+  that says which inbox the messages go to (without one, Send opens Gmail instead).
 - The JavaScript files are the original minified build output, so they're harder to edit by hand.
 
 ## Running locally

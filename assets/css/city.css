@@ -229,7 +229,8 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
 .hit-form{width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--display);letter-spacing:0}
 .hit-form:focus-visible{outline:none}
 .hit-form::backdrop{background:rgba(10,10,10,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.hit-form form{padding:32px 36px 30px}
+.hit-form form,.hit-sent{padding:32px 36px 30px}
+.hit-form [hidden]{display:none}
 .hit-top{display:flex;justify-content:space-between;align-items:center;margin:0}
 .hit-top .label{opacity:.6}
 .hit-form .hit-close{width:32px;height:32px;margin-right:-8px;padding:0;background:none;color:inherit;font:26px/1 var(--display)}
@@ -241,8 +242,17 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
 .hit-field ::placeholder{color:inherit;opacity:.4}
 .hit-send{width:100%;justify-content:center;margin-top:24px;padding:17px;font-size:15px}
 .hit-alt{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5;opacity:.6}
-.hit-alt a{color:inherit}
-@media (max-width:600px){.hit-form form{padding:24px 20px}.hit-form h3{font-size:30px}}
+.hit-alt a,.hit-oops a{color:inherit}
+.hit-bot{display:none}
+.hit-send[aria-disabled=true]{opacity:.6;cursor:progress}
+.hit-oops{margin:20px 0 0;padding:12px 14px;border-left:3px solid var(--orange);background:rgba(255,84,17,.1);font-size:14px;line-height:1.5}
+.hit-form .hit-sent{animation:hit-in .45s cubic-bezier(.2,.7,.2,1)}
+.hit-sent .dot{margin-right:6px}
+#hit-done{outline:none}
+.hit-thanks{margin:18px 0 0;font-size:16px;line-height:1.55}
+@keyframes hit-in{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.hit-form .hit-sent{animation:none}}
+@media (max-width:600px){.hit-form form,.hit-sent{padding:24px 20px}.hit-form h3{font-size:30px}}
 /* after the work (camera.js): the wall stays where it is, the skyline rises in front of it, and the sky covers it */
 
 .ct-stage{background:var(--sky);transition:background-color var(--theme-time)}
