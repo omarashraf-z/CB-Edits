@@ -1,10 +1,11 @@
 /**
- * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left, all its photos on the right.
+ * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its film, if there is one, and all its photos on the right.
  * Click a photo to see it on its own. The look is in assets/css/campaign.css, the campaigns in campaigns.js.
  */
-import { CAMPAIGNS } from './campaigns.js?v=063ee07a';
-import { onSwipe } from './swipe.js?v=063ee07a';
-import { reduced } from './scroll.js?v=063ee07a';
+import { CAMPAIGNS } from './campaigns.js?v=184d4318';
+import { makeFilm } from './film.js?v=184d4318';
+import { onSwipe } from './swipe.js?v=184d4318';
+import { reduced } from './scroll.js?v=184d4318';
 
 const STRETCH = 1.2; // a photo on its own is never enlarged further past its own pixels: it would go soft
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -26,7 +27,7 @@ viewer.append(big, count, back, button('cg-prev', '←', 'Previous photo', () =>
 el.append(inner, viewer);
 document.body.append(el);
 
-let now = -1, at = null, tiles = [], leave = null, opener = null;
+let now = -1, at = null, tiles = [], film = null, leave = null, opener = null;
 
 /** "Stylist @amrhesham": the words, with each @handle as a link to its Instagram. */
 function credit(line) {
@@ -76,7 +77,8 @@ function rows(list, narrow) {
   return out;
 }
 function lay() {
-  photos.replaceChildren(...rows(tiles, phone.matches).map(r => { const d = make('div', 'cg-row'); d.append(...r.map(t => { t.b.style.flex = `${t.ratio * 10} 1 0`; t.b.style.aspectRatio = t.ratio; return t.b; })); return d; }));
+  photos.querySelectorAll('.cg-row').forEach(r => r.remove()); // (the film stays where it is: moving it would stop it)
+  photos.append(...rows(tiles, phone.matches).map(r => { const d = make('div', 'cg-row'); d.append(...r.map(t => { t.b.style.flex = `${t.ratio * 10} 1 0`; t.b.style.aspectRatio = t.ratio; return t.b; })); return d; }));
 }
 
 function show(i) {
@@ -93,8 +95,11 @@ function show(i) {
     img.src = src;
     return t;
   });
-  // the rows need every photo's shape: wait for them, but not for long on a slow line
-  photos.replaceChildren();
+  film?.stop();
+  film = c.film ? makeFilm(c.film, c.name) : null;
+  // the rows need every photo's shape: wait for them, but not for long on a slow line. The film is there at once
+  photos.replaceChildren(...(film ? [film.el] : []));
+  film?.start();
   const all = Promise.all(mine.map(t => t.ready)), place = () => { if (tiles === mine) lay(); };
   Promise.race([all, new Promise(r => setTimeout(r, 900))]).then(place);
   all.then(place);
@@ -122,6 +127,7 @@ async function shut() {
   going = false;
 }
 el.addEventListener('close', () => {
+  film?.stop(); film = null;
   view(null); tiles = []; photos.replaceChildren();
   document.documentElement.classList.remove('is-scroll-blocked');
   window.lenis?.start();
@@ -131,6 +137,7 @@ el.addEventListener('close', () => {
 // ── one photo on its own ──
 function view(k) {
   const from = at;
+  if (k !== null) film?.hold(); else if (from !== null) film?.resume();
   at = k; viewer.hidden = k === null; inner.inert = k !== null;
   if (k === null) { if (from !== null) tiles[from]?.b.focus({ preventScroll: true }); big.removeAttribute('src'); return; }
   const t = tiles[k], s = STRETCH / (window.devicePixelRatio || 1);
@@ -144,7 +151,8 @@ const step = d => view((at + d + tiles.length) % tiles.length);
 viewer.addEventListener('click', e => { if (e.target === viewer) view(null); });
 onSwipe(viewer, step);
 el.addEventListener('keydown', e => {
+  if (film?.full()) return; // Esc leaves the film's full screen first
   if (e.key === 'Escape') { e.preventDefault(); if (at !== null) view(null); else shut(); }
   if (at !== null && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); }
 });
-el.addEventListener('cancel', e => { e.preventDefault(); if (at !== null) view(null); else shut(); }); // a phone's back gesture
+el.addEventListener('cancel', e => { e.preventDefault(); if (film?.full()) return; if (at !== null) view(null); else shut(); }); // a phone's back gesture

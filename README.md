@@ -22,6 +22,7 @@ assets/js/              page scripts (ES modules)
   main.js               smooth scroll (Lenis) + page setup
   campaigns.js          Work page: the list of campaigns (edit this one)
   work.js               Work page: the strip, the counter and arrows, settling on a campaign
+  film.js               the film in an opened campaign: plays by itself, with controls
   work-wall.js          Work page: draws the brick wall
   contact.js            last page: "Hit up the boys" form (opens Gmail with the message written)
   about.js              About and Who We Are
@@ -35,6 +36,7 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 
 - **Text** (about, team list, footer): edit `index.html`.
 - **Campaigns**: edit the list in `assets/js/campaigns.js`: add, remove or move a block and the page follows.
+- **A campaign's film**: put the file in `assets/video/` and add a `film: { … }` line to the campaign. Keep files well under 100 MB (GitHub's limit).
 - **Photos**: replace files in `assets/images/` (keep the same names, or update the paths in `assets/js/campaigns.js`).
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
