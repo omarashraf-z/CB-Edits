@@ -154,7 +154,7 @@
 
 /* Who We Are: a Downtown Cairo corner house, drawn by tools/building.py in the city's flat colours. Its windows are
    open and the rooms sit behind them (building.css says where). The lights come on as you reach a room (about.js) */
-.bd{position:relative;width:calc(var(--width)*1.08);margin:20vh 0 0 calc(var(--width)*-.04);aspect-ratio:var(--ratio);color:#0a0a0a}
+.bd{position:relative;width:calc(var(--width)*.94);margin:20vh 0 0 calc(var(--width)*.03);aspect-ratio:var(--ratio);color:#0a0a0a}
 .only-read{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .bd-rooms{margin:0;padding:0;list-style:none}
 .bw{position:absolute}
@@ -191,7 +191,7 @@
 }
 @media (max-width:767px){
   .bd-face--wide{display:none}.bd-face--tall{display:block}
-  .bd{width:88vw;margin:16vh 0 0 -3vw}
+  .bd{width:84vw;margin:16vh 0 0 -1vw}
   .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 80px}
 }
 @media (prefers-reduced-motion:reduce){.rm{transition-duration:.01s;transition-delay:0s}}
