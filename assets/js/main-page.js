@@ -6,10 +6,10 @@
  * Last page: the same flight backwards. The skyline waits behind the brick wall, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=9d330830';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=9d330830';
-import { isNight } from './theme.js?v=9d330830';
-import { leaving } from './camera.js?v=9d330830';
+import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=eddf6ab9';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=eddf6ab9';
+import { isNight } from './theme.js?v=eddf6ab9';
+import { leaving } from './camera.js?v=eddf6ab9';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -337,7 +337,7 @@ const exit = {
       this.e = e;
       arrive(e);
       end.style.visibility = e > 0 ? 'visible' : 'hidden';
-      work.classList.toggle('is-leaving', e > 0 && e < 1); work.classList.toggle('is-covered', e > 0.35); work.classList.toggle('is-gone', e >= 1);
+      work.classList.toggle('is-leaving', e > 0 && e < 1); work.classList.toggle('is-covered', e > 0.35); work.classList.toggle('is-gone', e > 0.98); // (a phone's last pixel of scrolling never quite comes)
     }
     // keep looking while it moves
     const near = work.getBoundingClientRect().bottom - window.innerHeight < exitLength();

@@ -314,7 +314,9 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   /* painted into pictures (bitmap.js) */
   .bd-face.is-painted path:not([id]){display:none}
 
-  .ct:before{display:none}.ct-fade{position:absolute;inset:0;background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
+  /* when the phone's bar shrinks the screen gets taller than this page: its sky goes on above it, over the bricks */
+  .ct{overflow:visible}
+  .ct:before{display:none}.ct-fade{position:absolute;inset:-180px 0 0;background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
   .ct-fade,.ct-copy,.ct-strip{will-change:opacity,transform}
   .ct:not([style*=visibility]){visibility:hidden} /* also before the scripts are here */
 
