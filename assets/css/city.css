@@ -100,6 +100,8 @@
 .cx-hero{--p:0;overflow:hidden;overflow:clip;position:sticky;top:0;z-index:2;margin-bottom:16vh;height:100vh;height:100svh;color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
 .cx-copy{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(var(--header-h) + 68*var(--u)) calc(56*var(--u)) 0;opacity:calc(1 - var(--p)*2.6);transform:translateY(calc(var(--p)*-26px)) scale(calc(1 + var(--p)*.16));transform-origin:50% 40%;will-change:opacity,transform}
 .cx-hero.is-past{visibility:hidden}
+.cx-pigeons{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;pointer-events:none;opacity:calc(1 - var(--p)*2.2)}
+.cx-hero{isolation:isolate}
 .cx-head h1{margin:0}
 .cx-wm{display:block;width:calc(560*var(--u));height:auto}
 .cx-side{width:max(280px,calc(330*var(--u)));padding-top:calc(22*var(--u))}

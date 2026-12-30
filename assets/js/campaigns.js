@@ -8,7 +8,7 @@
  *   name     its full name, for screen readers
  *   photos   the other photos, when you open it
  *   film     only if there is one: it plays on top of the photos. src: the film, small: a lighter copy for phones,
- *            poster: a picture of it, ratio: its width / height
+ *            poster: a picture of it, ratio: its width / height, cover: a few silent seconds (5:6) that play on the wall
  *   credits  one line per role; an @name becomes a link to its Instagram ([] = none)
  */
 export const CAMPAIGNS = [
@@ -81,7 +81,7 @@ export const CAMPAIGNS = [
     blurb: "The Christmas campaign for Waldorf Astoria Cairo.",
     cover: "assets/images/14.webp", focus: '50% 50%',
     name: "Waldorf Astoria Cairo Christmas",
-    film: { src: "assets/video/waldorf-christmas.mp4", small: "assets/video/waldorf-christmas-720.mp4", poster: "assets/video/waldorf-christmas.webp", ratio: "1918 / 1080" },
+    film: { src: "assets/video/waldorf-christmas.mp4", small: "assets/video/waldorf-christmas-720.mp4", poster: "assets/video/waldorf-christmas.webp", cover: "assets/video/waldorf-christmas-cover.mp4", ratio: "1918 / 1080" },
     photos: ["assets/images/13.webp", "assets/images/15.webp", "assets/images/16.webp"],
     credits: [
       "Filmmaker @khaledvli",

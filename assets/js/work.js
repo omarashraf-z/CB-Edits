@@ -7,11 +7,11 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=50b75507';
-import { CAMPAIGNS } from './campaigns.js?v=50b75507';
-import { layBricks } from './work-wall.js?v=50b75507';
-import { onSwipe } from './swipe.js?v=50b75507';
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=50b75507';
+import { openCampaign } from './campaign.js?v=ea86097e';
+import { CAMPAIGNS } from './campaigns.js?v=ea86097e';
+import { layBricks } from './work-wall.js?v=ea86097e';
+import { onSwipe } from './swipe.js?v=ea86097e';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=ea86097e';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling
@@ -30,6 +30,19 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 /** Open a campaign; when you close it, the strip stands at the one you were looking at. */
 const open = i => openCampaign(i, last => { if (last !== Math.round(at())) go(last, true); });
 
+/** A cover that moves: a few seconds of the film play over the photo while you point at it (phones: while it is in front). */
+function mover(li, frame, src) {
+  let v = null, on = false;
+  const play = want => {
+    if (want === on || reduced.matches) return;
+    on = want;
+    if (on && !v) { v = make('video', 'wk-film'); v.muted = v.loop = v.playsInline = true; v.src = src; v.addEventListener('playing', () => { if (on) li.classList.add('is-moving'); }); frame.append(v); }
+    if (on) v.play().catch(() => { on = false; }); else { li.classList.remove('is-moving'); setTimeout(() => { if (!on) { v.pause(); v.currentTime = 0; } }, 450); }
+  };
+  if (!touch) { frame.addEventListener('pointerenter', () => play(true)); frame.addEventListener('pointerleave', () => play(false)); }
+  return { play };
+}
+
 // ── what is on the page ──
 const cards = CAMPAIGNS.map((c, i) => {
   const li = make('li', 'wk-card'), b = make('button', 'wk-open'), frame = make('span', 'wk-photo'), img = make('img');
@@ -43,7 +56,7 @@ const cards = CAMPAIGNS.map((c, i) => {
   if (c.line) li.append(make('p', 'wk-line', c.line));
   strip.append(li);
   b.addEventListener('focus', () => { if (b.matches(':focus-visible')) go(i); });
-  return { li, img, src: c.cover };
+  return { li, img, src: c.cover, film: c.film?.cover && mover(li, frame, c.film.cover) };
 });
 const infos = CAMPAIGNS.map((c, i) => {
   const d = make('div', 'wk-info'), b = make('button', 'btn btn-solid', 'See the campaign');
@@ -105,6 +118,7 @@ function show(p) {
     d.style.transform = `translate3d(0,${((1 - o) * (i < p ? -12 : 12)).toFixed(1)}px,0)`;
   });
   const i = Math.round(p);
+  if (touch) cards.forEach((c, k) => c.film?.play(Math.abs(p - k) < 0.12 && !el.classList.contains('is-out-of-view')));
   arrows.forEach(b => b.setAttribute('aria-disabled', i + +b.dataset.move < 0 || i + +b.dataset.move >= N));
 }
 

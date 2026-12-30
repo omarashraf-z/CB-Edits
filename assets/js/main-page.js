@@ -6,10 +6,10 @@
  * Last page: the same flight backwards. The skyline waits behind the brick wall, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=50b75507';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=50b75507';
-import { isNight } from './theme.js?v=50b75507';
-import { leaving } from './camera.js?v=50b75507';
+import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=ea86097e';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=ea86097e';
+import { isNight } from './theme.js?v=ea86097e';
+import { leaving } from './camera.js?v=ea86097e';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -92,6 +92,7 @@ class City {
     this.down = 0; // how far down the street you are: 0 = at the banners, 1 = at the brick wall
     this.night = isNight() ? 1 : 0;
     this.moon = this.night;
+    this.birds = !rise || reduced.matches; // the main page has a flock that really flies (pigeons.js)
     this.rise = rise && !reduced.matches ? 0 : 1; // the buildings come up when the page opens
     this.up = this.air = 1; // how far the city has risen into place, and how much of the sky (moon, birds) shows
     this.on = false;
@@ -264,7 +265,7 @@ class City {
       });
     }
     // birds, by day, in the open sky (phones have no room for them)
-    if (night < 1 && W > 760 && W / H > 0.9) {
+    if (this.birds && night < 1 && W > 760 && W / H > 0.9) {
       const u = Math.min(W / 1440, H / 900), b = Math.max(u, 0.73);
       ctx.globalAlpha = (1 - night) * this.air; ctx.strokeStyle = '#555'; ctx.lineWidth = 1.2 * b;
       ctx.save(); ctx.translate(W / 2 + 120 * u, 60 + 178 * u); ctx.scale(b, b); ctx.lineWidth = 1.2;

@@ -71,8 +71,12 @@
 [data-theme=night] .wk-photo{box-shadow:0 2px 6px rgba(0,0,0,.5),0 calc(28*var(--u)) calc(64*var(--u)) rgba(0,0,0,.55)}
 .wk-photo img:not([src]){visibility:hidden}
 .wk-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+/* a cover that moves (work.js) */
+.wk-photo .wk-film{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.is-moving .wk-film{opacity:1}
 /* the ones you are not at stand in the shade */
 .wk-photo:after{content:"";position:absolute;inset:0;background:#14110d;opacity:calc((1 - var(--lit))*var(--shade))}
+.wk-card.is-moving .wk-photo:after{opacity:0;transition:opacity .45s}
 .wk-card>:not(.wk-open){opacity:calc((.6 + var(--lit)*.4)*(1 - var(--out,0)))}
 /* the words are gone before the city rises in front of them (main-page.js) */
 :is(.wk-panel,.wk-slate){opacity:calc(1 - var(--out,0))}
