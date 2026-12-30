@@ -2,12 +2,14 @@
 brackets and garlands, wings that bend away), in the same flat colours as the rest of the city.
   python tools/building.py      writes the drawing into index.html and the places of the windows into assets/css/building.css
 Everything is drawn flat (s along the wall, z up, d out towards the street) and wrapped around the building's plan.
-The jobs are written on the balconies: each name follows the curve of its own balcony and is as big as fits.
+'Who we are' is made of stone letters that stand out of a panel on the tower. The jobs are written on the balconies: each name follows the curve of its own balcony and is as big as fits.
 Colours are the classes b-..., set in assets/css/city.css. Needs numpy, shapely and fonttools (with brotli)."""
 import math, os, re
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box as rect
+from shapely import affinity
 from shapely.ops import unary_union
+from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = os.path.dirname(os.path.abspath(__file__)) + '/../'; TILT = math.radians(14); ST, CT = math.sin(TILT), math.cos(TILT); U = 100
@@ -16,11 +18,26 @@ JOBS = {'photographers': 'Photographers', 'directors': 'Directors', 'cinema': 'C
         'styling': 'Styling team', 'makeup': 'Make up artists', 'models': 'Models', 'designers': 'Designers', 'graffiti': 'Graffiti artists'}
 class Type:
     """Measures words in the site's own font. The spacing is .b-name's in city.css."""
-    def __init__(self, spacing=-.03):
+    def __init__(self, spacing=-.03, weight=800):
         f = TTFont(ROOT + 'assets/fonts/zt-nature.woff2')
-        if 'fvar' in f: f = instantiateVariableFont(f, {a.axisTag: (800 if a.axisTag == 'wght' else a.defaultValue) for a in f['fvar'].axes})
+        if 'fvar' in f: f = instantiateVariableFont(f, {a.axisTag: (weight if a.axisTag == 'wght' else a.defaultValue) for a in f['fvar'].axes})
         self.f, self.sp, self.em = f, spacing, f['head'].unitsPerEm; self.cap = f['OS/2'].sCapHeight / self.em
+    def outline(self, t, size, spacing=-.02):
+        """The word as shapes, `size` metres high, its middle at 0 and its foot at 0."""
+        gs, m, x, all_ = self.f.getGlyphSet(), self.f.getBestCmap(), 0, []
+        for c in t:
+            pen = Flat(gs); gs[m[ord(c)]].draw(pen); area = lambda q: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1])); big = max(pen.out, key=lambda q: abs(area(q)), default=None)
+            if big: solid = unary_union([Polygon(q).buffer(0) for q in pen.out if area(q) * area(big) > 0]); holes = unary_union([Polygon(q).buffer(0) for q in pen.out if area(q) * area(big) < 0]); all_.append(affinity.translate(solid.difference(holes), x))
+            x += gs[m[ord(c)]].width + spacing * self.em
+        g = unary_union(all_); a, _, b, _ = g.bounds; k = size / self.em; return affinity.scale(affinity.translate(g, -(a + b) / 2), k, k, origin=(0, 0))
     def width(self, t): m, h = self.f.getBestCmap(), self.f['hmtx']; return sum(h[m[ord(c)]][0] for c in t) / self.em + self.sp * (len(t) - 1)
+
+class Flat(BasePen):
+    """Turns a letter's curves into short straight lines."""
+    def __init__(self, gs): super().__init__(gs); self.out = []
+    def _moveTo(self, p): self.out.append([p])
+    def _lineTo(self, p): self.out[-1].append(p)
+    def _curveToOne(self, a, b, c): p = self._getCurrentPoint(); self.out[-1] += [tuple((1 - u) ** 3 * p[i] + 3 * (1 - u) ** 2 * u * a[i] + 3 * (1 - u) * u * u * b[i] + u ** 3 * c[i] for i in (0, 1)) for u in np.linspace(0, 1, 11)[1:]]
 
 class Path:
     def __init__(self, pts):
@@ -40,6 +57,21 @@ class House:
         for q in ([g] if g.geom_type == 'Polygon' else getattr(g, 'geoms', [])):
             if q.is_empty or q.geom_type != 'Polygon': continue
             self.put(cls, [[self.pr(path, x, d, z) for x, z in (LineString(r.coords).segmentize(.22) if path.curved else r).coords][:-1] for r in (q.exterior, *q.interiors)])
+    def letters(self, path, g, z, out):
+        """Stone letters that stand out of the wall: their shadow on it, their sides, their faces."""
+        fine = lambda r: LineString(r.coords).segmentize(.05).coords[:-1]; polys = [q for q in getattr(g, 'geoms', [g])]
+        flat = lambda d, dx=0, dz=0: unary_union([Polygon([self.pr(path, x + dx, d, y + z + dz) for x, y in fine(q.exterior)], [[self.pr(path, x + dx, d, y + z + dz) for x, y in fine(h)] for h in q.interiors]).buffer(0) for q in polys])
+        def sweep(f): # everything between the back and the front
+            parts = [f(0), f(1)]
+            for q in polys:
+                for ring in (q.exterior, *q.interiors):
+                    c = fine(ring); c = c + c[:1]
+                    for (a, b), (e, h) in zip(c, c[1:]):
+                        k = Polygon([f(0, a, b), f(0, e, h), f(1, e, h), f(1, a, b)]); parts.append(k if k.is_valid else k.convex_hull)
+            return unary_union([p.buffer(.0015) for p in parts])
+        side = sweep(lambda t, *p: self.pr(path, p[0], out * t, p[1] + z) if p else flat(out * t)); cast = sweep(lambda t, *p: self.pr(path, p[0] + .13 * t, 0, p[1] + z - .15 * t) if p else flat(0, .13 * t, -.15 * t))
+        for cls, s in (('b-cast', cast), ('b-side', side), ('b-face', flat(out))):
+            for q in getattr(s, 'geoms', [s]): self.put(cls, [list(r.simplify(.002).coords)[:-1] for r in (q.exterior, *q.interiors)], 'fine')
     def band(self, path, s0, s1, a, b, cls):
         """A strip along the wall between the edges a and b, each (out, up)."""
         ss = np.linspace(s0, s1, max(2, int((s1 - s0) / .22)) if path.curved else 2); self.put(cls, [[self.pr(path, s, *a) for s in ss] + [self.pr(path, s, *b) for s in ss[::-1]]])
@@ -164,7 +196,9 @@ class House:
             else:
                 for s, w, k, _ in cells(names): self.balcony(tower, s, w + .72, z, names=[(k, 0, w - (.1 if not ph else -.2))])
         self.names['graffiti'] = (Path([tower.at(x, .25) for x in np.linspace(-a, a, 60)]), 0, 4.4, .25)
-        fr = 2.3; self.band(tower, -a, a, (.15, wz - .3), (.15, wz), 'b-lt'); self.band(tower, -a, a, (0, wz - .55), (0, wz - .3), 'b-sd'); self.sign = [self.pr(tower, s, .05, wz + .68) for s in np.linspace(-a, a, 60)]
+        fr = 2.3; self.band(tower, -a, a, (.15, wz - .3), (.15, wz), 'b-lt'); self.band(tower, -a, a, (0, wz - .55), (0, wz - .3), 'b-sd'); half, z0, z1, size = (3.12, wz + .3, wz + 1.56, 1.0) if not ph else (3.95, wz + .32, wz + 1.64, 1.2)  # who we are
+        for k, d, cls in ((.13, .05, 'b-lt'), (.07, .05, 'b-lo'), (0, 0, 'b-panel')): self.shape(tower, rect(-half - k, z0 - k, half + k, z1 + k), d, cls)
+        self.band(tower, -half, half, (0, z1 - .1), (0, z1), 'b-side'); word = SIGN.outline('Who we are', size); self.letters(tower, word, (z0 + z1) / 2 - .04 - SIGN.cap * size / 2, .17)
         for x in ((-3.5, 3.5) if not ph else (-a + .3, a - .3)): self.bracket(tower, x, wz + fr - .1, 1.9, .4, .1)
         z = wz + 3.2; crown = len(self.out); self.cornice(tower, a, z, 1.1); self.balustrade(tower, a, z + .1, (-3.4, -1.75, 0, 1.75, 3.4) if not ph else (-a + .3, -2.2, 0, 2.2, a - .3))
         house, self.out = self.out, []; self.dome(0, .1 if not ph else -r + 3.6, z + .1, 2.75); self.out = house[:crown] + self.out + house[crown:]  # the dome stands behind the tower's cornice
@@ -180,12 +214,12 @@ class House:
         o = []; last = None; buf = ''
         for cls, rings, kind in self.out:
             if kind == 'dots': d = ''.join(f'M{round((p[0] + self.w / 2 - r) * U)} {round((self.hi - p[1]) * U)}a{round(r * U)} {round(r * U)} 0 1 0 {2 * round(r * U)} 0a{round(r * U)} {round(r * U)} 0 1 0 -{2 * round(r * U)} 0' for p, r in rings)
+            elif kind == 'fine': d = ''.join(f'M{"L".join(self.xy(p) for p in r)}z' for r in rings)
             else: d = ''.join(self.trace(r, kind) for r in rings)
             if cls == last and cls in ('b-irt', 'b-ir', 'b-slat', 'b-joint'): buf += d; continue
             if last: o.append(f'<path class="{last}" d="{buf}"/>')
             last, buf = cls, d
-        o.append(f'<path class="{last}" d="{buf}"/>'); W, H = self.w * U, self.h * U; size = 112 if not self.phone else 140
-        o.append(f'<path id="{name}-line" fill="none" d="M{"L".join(self.xy(p) for p in self.sign)}"/><text class="b-sign" font-size="{size}"><textPath href="#{name}-line" startOffset="50%" text-anchor="middle">Who we are</textPath></text>')
+        o.append(f'<path class="{last}" d="{buf}"/>'); W, H = self.w * U, self.h * U
         for key, (e, x, room, z) in self.names.items():
             t = JOBS[key]; pts = np.array([self.pr(e, s, 0, z) for s in np.linspace(x - room / 2, x + room / 2, 40)]); long = np.hypot(*np.diff(pts, axis=0).T).sum() * U
             fit = min(35.5, long * .83 / TYPE.width(t)); base = pts - [0, TYPE.cap * fit / 2 / U]  # the middle of the capitals on the middle of the balcony
@@ -200,7 +234,7 @@ class House:
         return out
 
 if __name__ == '__main__':
-    TYPE = Type()
+    TYPE, SIGN = Type(), Type(weight=900)
     big, small = House(False), House(True)
     open(ROOT + 'assets/css/building.css', 'w').write('/* Made by tools/building.py: where the windows of the Who We Are building are. Its colours are in city.css. */\n' + '\n'.join(big.css()) + '\n@media (max-width:767px){\n' + '\n'.join('  ' + l for l in small.css()) + '\n}\n')
     f = ROOT + 'index.html'; h = open(f).read(); a, b = '<!--building-->', '<!--/building-->'; art = big.svg('wide') + small.svg('tall')

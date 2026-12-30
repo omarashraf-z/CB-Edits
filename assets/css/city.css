@@ -108,7 +108,6 @@
 .cx-hero{--p:0;overflow:hidden;overflow:clip;position:sticky;top:0;z-index:2;margin-bottom:16vh;height:100vh;height:100svh;color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
 .cx-copy{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;padding:calc(var(--header-h) + 68*var(--u)) calc(56*var(--u)) 0;opacity:calc(1 - var(--p)*2.6);transform:translateY(calc(var(--p)*-26px)) scale(calc(1 + var(--p)*.16));transform-origin:50% 40%;will-change:opacity,transform}
 .cx-hero.is-past{visibility:hidden}
-.cx-head .label{margin-bottom:calc(22*var(--u));opacity:.6}
 .cx-head h1{margin:0}
 .cx-wm{display:block;width:calc(560*var(--u));height:auto}
 .cx-side{width:max(280px,calc(330*var(--u)));padding-top:calc(22*var(--u))}
@@ -116,9 +115,8 @@
 .cx-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .cx-scroll{position:absolute;right:32px;bottom:24px;padding:8px 12px;background:#1c1b1a;color:#f2eee6;opacity:calc(.9 - var(--p)*12)}
 @media (max-width:760px),(max-aspect-ratio:9/10){
-  .cx-copy{flex-direction:column;gap:22px;padding:calc(var(--header-h) + 34px) 22px 0}
+  .cx-copy{flex-direction:column;gap:22px;padding:calc(var(--header-h) + 62px) 22px 0}
   .cx-wm{width:min(100%,420px)}
-  .cx-head .label{margin-bottom:16px}
   .cx-side{width:auto;padding-top:0}
   .cx-scroll{right:22px}
 }
@@ -170,11 +168,14 @@
 .b-st{fill:var(--st)}.b-st2{fill:var(--st2)}.b-hi{fill:var(--hi)}.b-lt{fill:var(--lt)}.b-lo{fill:var(--lo)}.b-sh{fill:var(--sh)}.b-sd{fill:var(--sd)}.b-gl{fill:#121211}.b-wd{fill:var(--wd)}.b-irf{fill:var(--ir)}
 .b-ir,.b-irt,.b-slat,.b-slat2,.b-joint,.b-bar{fill:none;stroke:var(--ir);stroke-width:4.3}.b-irt{stroke-width:2.8;stroke-linecap:round}
 .b-slat{stroke:var(--slat);stroke-width:5}.b-slat2{stroke:var(--lo);stroke-width:4.5}.b-joint{stroke:var(--sh);stroke-opacity:.55;stroke-width:2.7}.b-bar{stroke:var(--slat)}
-.b-sign{fill:var(--tx);font-family:var(--display);font-weight:900;letter-spacing:-.045em;transition:fill var(--theme-time)}
+/* Who we are: stone letters standing out of a panel on the tower */
+.bd{--face:#fbf9f5;--side:#6f6a62;--panel:#a8a299}
+[data-theme=night] .bd{--face:#cfc9c0;--side:#0d0c0b;--panel:#1b1918}
+.b-face{fill:var(--face)}.b-side{fill:var(--side)}.b-panel{fill:var(--panel)}.b-cast{fill:rgba(20,17,13,.34)}
 /* the jobs are part of the drawing (tools/building.py): they bend with the balconies and grow with the house. These are for screen readers */
 .bw-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .b-name{fill:var(--tx);font-family:var(--display);font-weight:800;letter-spacing:-.03em;transition:fill var(--theme-time)}
-.b-name,.b-sign{text-rendering:geometricPrecision}
+.b-name{text-rendering:geometricPrecision}
 .bw--models .rm{object-position:78% 50%}
 /* a foot below its doors, hidden by the Gigs roof: nothing can show between the two */
 .bd:after{content:"";position:absolute;left:3%;right:3%;top:calc(100% - 1px);height:60px;background:var(--st2)}
