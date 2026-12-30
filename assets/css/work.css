@@ -1,0 +1,110 @@
+/* The Work page: "Selected work" from City Boys 3, on the brick wall.
+   What it does is in assets/js/work.js, the campaigns in campaigns.js, the bricks in work-wall.js. */
+.wk{--joint:#b5b1a9;--b1:#d3cfc8;--b2:#c9c5bd;--b3:#dcd9d3;--con:#e9e6e0;--con-lo:rgba(40,32,24,.2);--veil:#cfcbc3;--lamps:0;
+  /* --side: the words on the left; --col: the concrete column the photos slide behind */
+  --side:max(250px,calc(340*var(--u)));--left:calc(56*var(--u));--col-w:calc(26*var(--u));--col:calc(var(--left) + var(--side) + 28*var(--u));--top:calc(var(--header-h) + 90*var(--u));--card:calc(380*var(--u));
+  position:relative;z-index:2;height:calc((2 + var(--run,6.5))*100vh);height:calc((2 + var(--run,6.5))*100lvh);color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
+[data-theme=night] .wk{--joint:#191817;--b1:#2d2b29;--b2:#262422;--b3:#33312e;--con:#3e3b38;--con-lo:rgba(0,0,0,.35);--veil:#1b1a18;--lamps:1}
+.wk.is-leaving{pointer-events:none}
+.wk.is-gone{visibility:hidden;pointer-events:none}
+.wk :is(p,h2,h3,ol,ul){margin:0;padding:0;list-style:none}
+.wk button{border-radius:0;cursor:pointer}
+
+/* its flat roof: the Who We Are building stands right on it */
+.wk:before{content:"";position:absolute;top:0;left:0;z-index:2;width:100%;height:17px;background:linear-gradient(#f7f5f1 0 9px,#a39e94 9px)}
+[data-theme=night] .wk:before{background:linear-gradient(#4b4844 0 9px,#0b0b0a 9px)}
+.wk-roof{position:absolute;bottom:100%;width:150px;height:78px;fill:#a39e94;pointer-events:none}
+.wk-roof--l{left:5vw}.wk-roof--r{right:6vw}
+[data-theme=night] .wk-roof{fill:#3e3b38}
+@media (max-width:1080px){.wk-roof{display:none}}
+
+/* the wall */
+.wk-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow-x:clip}
+.wk-wall{position:absolute;left:0;top:0;display:block;width:100%;height:calc(100% + var(--under));background:var(--joint);transition:background-color var(--theme-time)}
+.wk-b1{fill:var(--b1)}.wk-b2{fill:var(--b2)}.wk-b3{fill:var(--b3)}
+.wk-wall path{transition:fill var(--theme-time)}
+.wk-room{position:absolute;inset:0 0 auto;height:100vh;height:100svh}
+/* at night lamps light the wall behind the photos */
+.wk-room:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--lamps);background:radial-gradient(ellipse 46% 60% at 62% 34%,rgba(255,196,120,.2),transparent 72%),radial-gradient(ellipse 30% 42% at 14% 40%,rgba(255,196,120,.1),transparent 72%);transition:opacity var(--theme-time)}
+.wk-column{position:absolute;left:var(--col);top:17px;z-index:2;width:var(--col-w);height:calc(100lvh + var(--under) - 17px);background:var(--con);box-shadow:3px 0 0 var(--con-lo);transition:background-color var(--theme-time);pointer-events:none}
+
+/* the words on the left */
+.wk-head{position:absolute;left:var(--left);top:var(--top);width:var(--side)}
+.wk-head .label{opacity:.65}
+.wk .wk-head h2{margin-top:calc(18*var(--u));font-size:calc(74*var(--u));font-weight:900;letter-spacing:-.055em;line-height:.9}
+.wk-infos{position:absolute;left:var(--left);top:calc(var(--header-h) + 300*var(--u));width:var(--side)}
+.wk-info{position:absolute;inset:0 0 auto}
+.wk-info p{font-size:max(14px,calc(17*var(--u)));font-weight:500;line-height:1.5}
+.wk-info .btn{margin-top:20px;border:0}
+.wk-count{position:absolute;left:var(--left);top:calc(var(--header-h) + 530*var(--u));width:var(--side);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--ink)}
+.wk-num{display:flex;font-size:calc(56*var(--u));font-weight:700;letter-spacing:-.045em;line-height:1}
+.wk-roll{display:block;height:1em;overflow:hidden}
+.wk-roll>span{display:block;will-change:transform}
+.wk-roll b{display:block;width:max-content;height:1em;font-weight:inherit}
+.wk-of{opacity:.45}
+.wk-btns{display:flex;gap:8px}
+.wk .round{padding:0;border:1px solid var(--ink);border-radius:50%;background:none;color:var(--ink);font:500 17px/1 var(--display);transition:background-color .2s,color .2s,border-color .2s,opacity .2s}
+.wk .round.is-solid{background:var(--ink);color:var(--bg)}
+.wk .round[aria-disabled=true]{opacity:.35;cursor:default}
+@media (hover:hover){.wk .round:not([aria-disabled=true]):hover{border-color:var(--orange);background:var(--orange);color:#0a0a0a}}
+.wk-track{flex:0 0 100%;height:2px;margin-top:20px;background:var(--ghost)}
+.wk-track i{display:block;height:100%;background:var(--orange);transform-origin:0 50%}
+
+/* the strip */
+.wk-gallery{position:absolute;left:calc(var(--col) + var(--col-w));right:0;top:0;bottom:0;padding:var(--top) 0 0 calc(24*var(--u));overflow:hidden;overflow:clip}
+.wk-strip{position:relative;display:flex;gap:calc(28*var(--u));will-change:transform}
+.wk.is-out-of-view .wk-strip{will-change:auto}
+.wk-card{--lit:0;flex:0 0 var(--card)}
+.wk-open{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left}
+.wk-photo{position:relative;display:block;aspect-ratio:400/480;overflow:hidden;background:var(--veil);box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(30,24,16,.28)}
+[data-theme=night] .wk-photo{box-shadow:0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.5)}
+.wk-photo img:not([src]){visibility:hidden}
+.wk-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+/* the ones you are not at yet step back into the wall (a veil, so no bricks show through the photo) */
+.wk-photo:after{content:"";position:absolute;inset:0;background:var(--veil);opacity:calc((1 - var(--lit))*.5);transition:background-color var(--theme-time)}
+.wk-card>:not(.wk-open){opacity:calc((.55 + var(--lit)*.45)*(1 - var(--out,0)))}
+/* the words are gone before the city rises in front of them (main-page.js) */
+:is(.wk-head,.wk-infos,.wk-count,.wk-slate){opacity:calc(1 - var(--out,0))}
+.wk .wk-title{margin-top:16px;font-size:max(17px,calc(27*var(--u)));font-weight:800;letter-spacing:-.05em;line-height:1}
+.wk .wk-line{margin-top:7px;font-size:14px;font-weight:500;line-height:1.3}
+.wk .wk-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.wk-tags li{padding:4px 10px;border:1px solid currentColor;border-radius:999px;font:700 9.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+@media (hover:hover){.wk-open:hover img{transform:scale(1.03)}}
+.wk :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+
+/* where you are, in the bottom corners */
+.wk-slate{position:absolute;left:32px;right:32px;bottom:20px;display:flex;justify-content:space-between;font-size:10.5px;pointer-events:none}
+
+/* phones on their side, very low windows: only what fits */
+@media (max-height:560px) and (min-aspect-ratio:9/10){
+  .wk{--side:220px;--top:calc(var(--header-h) + 26px);--card:min(calc((100svh - var(--header-h) - 104px)/1.2),30vw)}
+  .wk .wk-head h2{margin-top:8px;font-size:32px}
+  .wk-infos{top:calc(var(--header-h) + 122px)}
+  .wk-info p,.wk-slate,.wk .wk-tags{display:none}
+  .wk-info .btn{margin-top:0}
+  .wk-count{top:calc(var(--header-h) + 184px);padding-top:10px}.wk-num{font-size:30px}.wk-track{margin-top:10px}
+}
+/* phones and upright tablets: title and count on top, the strip, the words under it */
+@media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){
+  .wk{--left:22px;--top:calc(var(--header-h) + 122px);--card:min(72vw,40svh,470px)}
+  .wk-column,.wk .wk-btns,.wk-track,.wk .wk-tags,.wk-slate{display:none}
+  .wk-head{right:22px;top:calc(var(--header-h) + 26px);width:auto}
+  .wk .wk-head h2{margin-top:8px;font-size:38px}
+  .wk-count{left:auto;right:22px;top:calc(var(--header-h) + 26px);width:auto;padding:0;border:0}
+  .wk-num{font-size:24px}
+  .wk-gallery{left:0;padding-left:22px}
+  .wk-strip{gap:14px}
+  .wk-photo{box-shadow:0 10px 24px rgba(30,24,16,.28)}
+  .wk-infos{right:22px;top:calc(var(--top) + var(--card)*1.2 + 76px);width:auto}
+  .wk-info .btn{margin-top:16px}
+}
+@media (max-width:760px) and (min-height:561px) and (max-height:640px),(max-height:640px) and (max-aspect-ratio:9/10){.wk{--top:calc(var(--header-h) + 108px)}.wk-info p{display:none}.wk-info .btn{margin-top:0}}
+@media (min-width:600px) and (max-aspect-ratio:9/10){
+  .wk{--left:40px;--top:calc(var(--header-h) + 176px)}
+  .wk-head,.wk-count{top:calc(var(--header-h) + 46px)}.wk-count,.wk-infos,.wk-head{right:40px}
+  .wk .wk-head h2{font-size:56px}.wk-num{font-size:34px}.wk-gallery{padding-left:40px}.wk-strip{gap:22px}.wk-info p{font-size:19px}
+}
+@media (pointer:coarse){
+  .wk{touch-action:pan-y pinch-zoom}
+  .wk-wall path{transition:none}
+}

@@ -49,12 +49,12 @@ export function steadyHeight() {
   return size[1];
 }
 
-/** How long the camera pulls back from the Gigs building, in pixels (.s-work is this much taller in city.css). */
-export const exitLength = () => document.querySelector('.s-work .s__mask-outer')?.clientHeight || window.innerHeight;
+/** How long the camera pulls back from the brick wall, in pixels (#work is this much taller in work.css). */
+export const exitLength = () => document.querySelector('.wk-stage')?.clientHeight || window.innerHeight;
 
 /**
  * How far the banners and the Who We Are building are shifted down at scroll position y: they drift a little against
- * the scroll, and from the moment the Gigs roof shows, the building stands on it and moves with it exactly.
+ * the scroll, and from the moment the roof of the brick building shows, the building stands on it and moves with it exactly.
  */
 const sky = document.querySelector('.cx-sky');
 export function aboutDrift(y) {

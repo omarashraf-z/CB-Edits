@@ -3,13 +3,13 @@
  *
  * Main page: scrolling flies the camera in: the near rooftops rush past, the far city hazes out, and the
  * street of the About section (street.js) rises on both sides. The skyline stays pinned behind it as the sky.
- * Last page: the same flight backwards. The skyline waits behind the Gigs building, and as the building
+ * Last page: the same flight backwards. The skyline waits behind the brick wall, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=81018b4e';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=81018b4e';
-import { isNight } from './theme.js?v=81018b4e';
-import { leaving } from './camera.js?v=81018b4e';
+import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=dcb52a63';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=dcb52a63';
+import { isNight } from './theme.js?v=dcb52a63';
+import { leaving } from './camera.js?v=dcb52a63';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -89,7 +89,7 @@ class City {
     this.canvas = el.querySelector('canvas');
     this.ctx = this.canvas.getContext('2d');
     this.p = 0;
-    this.down = 0; // how far down the street you are: 0 = at the banners, 1 = at the Gigs building
+    this.down = 0; // how far down the street you are: 0 = at the banners, 1 = at the brick wall
     this.night = isNight() ? 1 : 0;
     this.moon = this.night;
     this.rise = rise && !reduced.matches ? 0 : 1; // the buildings come up when the page opens
@@ -138,7 +138,7 @@ class City {
     if (this.chasing) requestAnimationFrame(t => this.chase(t));
   }
 
-  /** The way in from Gigs: the skyline rises from below the screen, the nearest buildings first. */
+  /** The way in from the work: the skyline rises from below the screen, the nearest buildings first. */
   climb(e) {
     const up = clamp(e / 0.86, 0, 1), air = smooth(clamp((e - 0.5) / 0.4, 0, 1));
     if (up === this.up && air === this.air) return;
@@ -280,7 +280,7 @@ const stage = document.querySelector('.cx-stage');
 const first = new City(stage.querySelector('.cx-sky'), true);
 const end = document.querySelector('.ct');
 const last = new City(end.querySelector('.cx-sky'));
-const gigs = document.querySelector('#work');
+const work = document.querySelector('#work');
 const about = document.querySelector('#about');
 // phones: the sky that covers the wall is a sheet of its own, so fading it paints nothing
 const copy = end.querySelector('.ct-copy'), strip = end.querySelector('.ct-strip'), fade = touch ? document.createElement('div') : null;
@@ -290,15 +290,15 @@ function frame() {
   const p = clamp(window.scrollY / hero.offsetHeight, 0, 1), vh = window.innerHeight;
   if (!touch) greet(p);
   // sections more than a screen away take no graphics memory
-  const g = gigs.getBoundingClientRect(), b = about.getBoundingClientRect();
-  // the city stays at the end of the street, behind the banners and Who We Are, until Gigs covers it
+  const g = work.getBoundingClientRect(), b = about.getBoundingClientRect();
+  // the city stays at the end of the street, behind the banners and Who We Are, until the brick wall covers it
   const street = window.scrollY + g.top - hero.offsetHeight;
   first.show(g.top > -vh * 0.4);
   if (!first.on && !touch) art.near = {};
   first.fly(p, clamp((window.scrollY - hero.offsetHeight) / street, 0, 1));
-  if (!touch) gigs.classList.toggle('is-far', g.top > vh * 2.2); // (switching this in the middle of a scroll costs phones more than it saves)
+  if (!touch) work.classList.toggle('is-far', g.top > vh * 2.2); // (switching this in the middle of a scroll costs phones more than it saves)
   if (!touch) about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
-  // the last page: its skyline rises in front of the Gigs building and the sky covers the wall
+  // the last page: its skyline rises in front of the brick wall and the sky covers the wall
   const left = (g.bottom - vh) / exitLength(), e = clamp(1 - left, 0, 1);
   if (!touch) end.style.visibility = left < 1 ? '' : 'hidden';
   last.show(left < 1.7);
@@ -317,6 +317,7 @@ function greet(p) {
 /** The last page: 0 = you stand in front of the wall, 1 = you're there. */
 function arrive(e) {
   last.climb(e);
+  work.style.setProperty('--out', smooth(clamp(e / 0.22, 0, 1)).toFixed(3)); // the words on the wall (work.css)
   const [from, over] = touch ? [0.16, 0.64] : [0.3, 0.42]; // a longer, softer fade on phones
   const cover = smooth(clamp((e - from) / over, 0, 1)).toFixed(3), words = smooth(clamp((e - 0.66) / 0.3, 0, 1));
   if (fade) { fade.style.opacity = cover; copy.style.opacity = strip.style.opacity = words; copy.style.transform = `translate3d(0,${((1 - words) * 32).toFixed(1)}px,0)`; }
@@ -336,10 +337,10 @@ const exit = {
       this.e = e;
       arrive(e);
       end.style.visibility = e > 0 ? 'visible' : 'hidden';
-      gigs.classList.toggle('is-leaving', e > 0 && e < 1); gigs.classList.toggle('is-covered', e > 0.35); gigs.classList.toggle('is-gone', e >= 1);
+      work.classList.toggle('is-leaving', e > 0 && e < 1); work.classList.toggle('is-covered', e > 0.35); work.classList.toggle('is-gone', e >= 1);
     }
-    // keep looking while it moves, and while the room is still closing behind you
-    const near = gigs.getBoundingClientRect().bottom - window.innerHeight < exitLength();
+    // keep looking while it moves
+    const near = work.getBoundingClientRect().bottom - window.innerHeight < exitLength();
     if (e !== to || (near && e < 1 && now - moved < 1500)) requestAnimationFrame(t => this.step(t)); else this.on = 0;
   },
 };

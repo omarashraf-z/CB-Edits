@@ -4,11 +4,11 @@
  *
  * It's a real street in perspective: a row of dark buildings on each side, and scrolling lowers the camera
  * down the street, so near buildings move faster than far ones. Between them you see the city (main-page.js).
- * It ends behind the roof of the Gigs building.
+ * It ends behind the roof of the brick building (the Work page).
  */
-import { DAY, NIGHT } from './cairo-skyline.js?v=81018b4e';
-import { isNight } from './theme.js?v=81018b4e';
-import { onScroll, touch } from './scroll.js?v=81018b4e';
+import { DAY, NIGHT } from './cairo-skyline.js?v=dcb52a63';
+import { isNight } from './theme.js?v=dcb52a63';
+import { onScroll, touch } from './scroll.js?v=dcb52a63';
 
 const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
