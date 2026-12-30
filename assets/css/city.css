@@ -211,7 +211,7 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
 .ct-mail:hover{opacity:1}
 .ct-strip{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;height:50px;padding:0 32px;background:var(--strip);border-top:1px solid var(--line);opacity:var(--in);transition:background-color var(--theme-time),border-color var(--theme-time)}
 .ct-strip .dim{opacity:.6}
-.ct-by a{display:inline-block;text-transform:none;padding:10px 0;margin:-10px 0;color:inherit;text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:1.5px;text-underline-offset:3px;transition:color .2s}
+.ct-by a{display:inline-block;padding:10px 0;margin:-10px 0;color:inherit;text-decoration:none;transition:color .2s}
 @media (hover:hover){.ct-by a:hover{color:var(--orange)}}
 .ct-by a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 .round:focus-visible,.ct-mail:focus-visible,.hit-form :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
@@ -220,8 +220,10 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
   .ct-head h2{margin-top:14px;font-size:44px}
   .ct-side{width:auto;padding-top:0}
   .ct-strip{flex-wrap:wrap;gap:4px 14px;height:auto;padding:12px 18px}
-  .ct-strip .label{font-size:10px}
-  .ct-by{flex:0 0 100%}.ct-where{order:1} /* the credit on its own line; under it the studio on the left and Cairo on the right */
+  /* one line: the credit on the left, the studio on the right */
+  .ct-strip{flex-wrap:nowrap;bottom:-2px;padding-bottom:14px} /* a hair past the edge, so no line of the city shows under it */
+  .ct-strip .label{font-size:min(11px,2.45vw);letter-spacing:.05em;white-space:nowrap}
+  .ct-where{display:none}
 }
 /* the form */
 .hit-form{width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:var(--display);letter-spacing:0}
