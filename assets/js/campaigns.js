@@ -67,6 +67,15 @@ export const CAMPAIGNS = [
     credits: [],
   },
   {
+    title: "Streetwear Jeans", line: "",
+    tags: [],
+    blurb: "",
+    cover: "assets/images/gigs/streetwear-jeans-1.webp", focus: '50% 90%',
+    name: "Streetwear Jeans",
+    photos: [],
+    credits: [],
+  },
+  {
     title: "Y studios", line: "Summer 26",
     tags: [],
     blurb: "",
