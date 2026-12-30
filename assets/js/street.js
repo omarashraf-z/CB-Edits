@@ -6,9 +6,9 @@
  * down the street, so near buildings move faster than far ones. Between them you see the city (main-page.js).
  * It ends behind the roof of the brick building (the Work page).
  */
-import { DAY, NIGHT } from './cairo-skyline.js?v=268bfa11';
-import { isNight } from './theme.js?v=268bfa11';
-import { onScroll, touch } from './scroll.js?v=268bfa11';
+import { DAY, NIGHT } from './cairo-skyline.js?v=c5bfceb4';
+import { isNight } from './theme.js?v=c5bfceb4';
+import { onScroll, touch } from './scroll.js?v=c5bfceb4';
 
 const CONFIG = {
   speed: 0.86,        // how fast the camera goes down, against the scroll
