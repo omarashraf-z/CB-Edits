@@ -7,11 +7,11 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { E as events } from './emitter.js?v=dcb52a63';
-import { CAMPAIGNS } from './campaigns.js?v=dcb52a63';
-import { layBricks } from './work-wall.js?v=dcb52a63';
-import { onSwipe } from './swipe.js?v=dcb52a63';
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=dcb52a63';
+import { E as events } from './emitter.js?v=268bfa11';
+import { CAMPAIGNS } from './campaigns.js?v=268bfa11';
+import { layBricks } from './work-wall.js?v=268bfa11';
+import { onSwipe } from './swipe.js?v=268bfa11';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=268bfa11';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling
@@ -40,7 +40,6 @@ const cards = CAMPAIGNS.map((c, i) => {
   b.addEventListener('click', () => open(c));
   li.append(b, make('h3', 'wk-title', c.title));
   if (c.line) li.append(make('p', 'wk-line', c.line));
-  if (c.tags.length) { const ul = make('ul', 'wk-tags'); ul.append(...c.tags.map(t => make('li', '', t))); li.append(ul); }
   strip.append(li);
   b.addEventListener('focus', () => { if (b.matches(':focus-visible')) go(i); });
   return { li, img, src: c.cover };
@@ -50,7 +49,9 @@ const infos = CAMPAIGNS.map(c => {
   b.type = 'button';
   b.insertAdjacentHTML('beforeend', '<svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5L9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>');
   b.addEventListener('click', () => open(c));
-  d.append(make('p', '', c.blurb), b);
+  if (c.blurb) d.append(make('p', '', c.blurb));
+  if (c.tags.length) d.append(make('p', 'wk-did label', c.tags.map(t => t.replaceAll(' ', '\u00a0')).join(' / ')));
+  d.append(b);
   $('.wk-infos').append(d);
   return d;
 });
@@ -60,7 +61,7 @@ $('.wk-of').textContent = `/${two(N)}`;
 el.style.setProperty('--run', CONFIG.rest * 2 + (N - 1) * CONFIG.step);
 
 // ── where you are ──
-let pitch = 0, unit = 1, wide = [],  shown = -1, glide = new Glide(CONFIG.follow), chasing = 0;
+let size = { w: 1, gap: 0, small: 1, end: 0 }, unit = 1, wide = [], shown = -1, glide = new Glide(CONFIG.follow), chasing = 0;
 const top = () => el.getBoundingClientRect().top + window.scrollY;
 /** Which campaign the scroll position is at: 0 = the first, 1.5 = halfway from the second to the third. */
 const at = () => clamp((-el.getBoundingClientRect().top / unit - CONFIG.rest) / CONFIG.step, 0, N - 1);
@@ -69,7 +70,11 @@ const stop = i => top() + (CONFIG.rest + i * CONFIG.step) * unit;
 
 function measure() {
   unit = stage.clientHeight;
-  pitch = N > 1 ? (cards[N - 1].li.getBoundingClientRect().left - cards[0].li.getBoundingClientRect().left) / (N - 1) : 0;
+  const css = getComputedStyle(el), g = getComputedStyle(gallery), w = parseFloat(getComputedStyle(cards[0].li).width);
+  const gap = parseFloat(getComputedStyle(strip).columnGap) || 0, small = parseFloat(css.getPropertyValue('--small')) || 1;
+  // the strip stops when the last photo reaches the right margin: the wall is never empty (phones show one at a time)
+  const room = gallery.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight);
+  size = { w, gap, small, end: w > room * 0.6 ? Infinity : Math.max(0, (N - 1) * (w * small + gap) + w - room) };
   wide = [...roll.children].map(b => b.getBoundingClientRect().width);
   layBricks(wall);
   shown = -1;
@@ -79,12 +84,19 @@ function measure() {
 function show(p) {
   if (p === shown) return;
   shown = p;
-  strip.style.transform = `translate3d(${(-p * pitch).toFixed(2)}px,0,0)`;
+  // the one in front is full size, the others are smaller and stand on the same line
+  const { w, gap, small, end } = size;
+  let x = -Math.min(p * (w * small + gap), end);
+  cards.forEach(({ li }, i) => {
+    const lit = smooth(clamp(1 - Math.abs(p - i), 0, 1)), s = small + (1 - small) * lit;
+    li.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${s.toFixed(4)})`;
+    li.style.setProperty('--lit', lit.toFixed(3));
+    x += w * s + gap;
+  });
   roll.style.transform = `translate3d(0,${(-p).toFixed(4)}em,0)`;
   const a = Math.floor(p), z = Math.min(N - 1, a + 1); // 11 is narrower than 02: the total stays right beside it
   roll.parentNode.style.width = `${(wide[a] + (wide[z] - wide[a]) * (p - a)).toFixed(2)}px`;
   track.style.transform = `scaleX(${((p + 1) / N).toFixed(4)})`;
-  cards.forEach(({ li }, i) => li.style.setProperty('--lit', clamp(1 - Math.abs(p - i) * 2, 0, 1).toFixed(3)));
   infos.forEach((d, i) => {
     const o = smooth(clamp((0.46 - Math.abs(p - i)) / 0.16, 0, 1));
     d.style.opacity = o.toFixed(3);
