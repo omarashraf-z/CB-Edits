@@ -8,10 +8,10 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=eddf6ab9';
-import { CAMPAIGNS } from './campaigns.js?v=eddf6ab9';
-import { layBricks } from './work-wall.js?v=eddf6ab9';
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=eddf6ab9';
+import { openCampaign } from './campaign.js?v=dbd6dd2b';
+import { CAMPAIGNS } from './campaigns.js?v=dbd6dd2b';
+import { layBricks } from './work-wall.js?v=dbd6dd2b';
+import { Glide, clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=dbd6dd2b';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling
@@ -19,6 +19,9 @@ const CONFIG = {
   settle: 180,  // ms after you stop scrolling
   nudge: 0.18,  // scrolled further than this share of a step: on to the next one, less: back
   ahead: 5,     // photos loaded before you reach them
+  // a finger on the strip: how much further than the finger it goes, how far is enough for the next one (share of the
+  // way), how fast a flick is (px per ms), how far it carries (ms), and how long it takes to arrive (seconds)
+  drag: { gain: 1.15, enough: 0.12, flick: 0.18, carry: 240, arrive: 0.42 },
   follow: 0.24, // phones report their scrolling in steps; the strip follows softly (see main-page.js)
 };
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -123,26 +126,26 @@ function frame() {
 }
 /** Phones: softly after the finger; straight there behind the curtain of a menu link, or when it was off screen. */
 function chase(now) {
-  const p = at(), jump = shown < 0 || document.querySelector('.curtain.is-on');
+  const p = at(), jump = shown < 0 || direct || document.querySelector('.curtain.is-on');
   show(jump ? glide.set(p) : glide.go(p, now - chasing));
   chasing = shown === p ? 0 : now;
   if (chasing) requestAnimationFrame(chase);
 }
 
 // ── from one to the next ──
-let aim = null, settled = 0, timer = 0, finger = false;
-function go(i, now) {
+let aim = null, settled = 0, timer = 0, finger = false, direct = false; // direct: the strip is right where the scroll is, no softness on top
+function go(i, now, quick) {
   aim = settled = clamp(i, 0, N - 1);
   const y = stop(aim), { lenis } = window;
   if (Math.abs(y - window.scrollY) < 2) return;
-  if (now && lenis) lenis.scrollTo(y, { immediate: true, force: true }); else if (!lenis || reduced.matches) window.scrollTo(0, y); else lenis.scrollTo(y, { duration: 0.9, easing: smooth });
+  if (now && lenis) lenis.scrollTo(y, { immediate: true, force: true }); else if (!lenis || reduced.matches) window.scrollTo(0, y); else lenis.scrollTo(y, quick ? { duration: CONFIG.drag.arrive, easing: outCubic } : { duration: 0.9, easing: smooth });
 }
 const move = d => go((aim ?? Math.round(at())) + d);
 arrows.forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') move(+b.dataset.move); }));
 
 /** You stopped scrolling: settle on a campaign, on in the direction you were going. */
 function settle() {
-  aim = drift = null;
+  aim = drift = null; direct = false;
   if (finger || document.querySelector('.is-scroll-blocked,dialog[open],.curtain.is-on')) return;
   const p = at(), d = p - settled;
   if (p <= 0 || p >= N - 1) { settled = p; return; } // on the way in or out nothing pulls at you
@@ -171,27 +174,29 @@ el.addEventListener('wheel', e => {
 // a finger: the strip sticks to it, and a flick goes on to the next one
 let drag = null;
 const hop = y => { const { lenis } = window; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
-el.addEventListener('touchstart', e => { const { clientX: x, clientY: y } = e.touches[0]; drag = e.touches.length === 1 && here() ? { x, y, on: false, last: x, t: e.timeStamp, v: 0 } : null; }, { passive: true });
+el.addEventListener('touchstart', e => { const { clientX: x, clientY: y } = e.touches[0]; drag = e.touches.length === 1 && here() ? { x, y, on: false, last: x, t: e.timeStamp, v: 0, heading: aim } : null; }, { passive: true });
 el.addEventListener('touchmove', e => {
   if (!drag) return;
   const { clientX: x, clientY: y } = e.touches[0], dx = x - drag.x, dy = y - drag.y;
   if (!drag.on) {
-    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; } // up or down: the page's own scrolling
-    if (Math.abs(dx) < 8) return;
-    Object.assign(drag, { on: true, x: drag.x + Math.sign(dx) * 6, last: x, t: e.timeStamp, from: within(window.scrollY), first: Math.round(at()) });
+    if (Math.hypot(dx, dy) < 6) return;
+    if (Math.abs(dx) < Math.abs(dy) * 0.7) { drag = null; return; } // up or down: the page's own scrolling. A slanted swipe still counts as sideways
+    direct = true;
+    Object.assign(drag, { on: true, x: drag.x + Math.sign(dx) * 4, last: x, t: e.timeStamp, from: within(window.scrollY), first: drag.heading ?? Math.round(at()) }); // (swiping again while it is still on its way: on from where it was going)
   }
   if (e.cancelable) e.preventDefault(); // (so letting go doesn't open the photo under your finger)
   const ms = Math.max(1, e.timeStamp - drag.t);
   drag.v = drag.v * 0.6 + ((drag.last - x) / ms) * 0.4; drag.last = x; drag.t = e.timeStamp;
-  const y1 = within(drag.from + along(drag.x - x));
+  const y1 = within(drag.from + along((drag.x - x) * CONFIG.drag.gain));
   hop(y1);
   if (touch && !reduced.matches) show(glide.set(clamp((y1 - stop(0)) / (CONFIG.step * unit), 0, N - 1)));
 }, { passive: false });
 for (const n of ['touchend', 'touchcancel']) el.addEventListener(n, e => {
   const d = drag; drag = null;
   if (!d?.on) return;
-  const v = e.timeStamp - d.t > 90 ? 0 : d.v, p = at() + (v * 170) / pitch(), by = p - d.first; // v: px per ms; held still before letting go = no flick
-  go(Math.abs(v) > 0.35 && Math.abs(by) < 1 ? d.first + Math.sign(v) : Math.abs(by) < 1 ? d.first + (Math.abs(by) > 0.25 ? Math.sign(by) : 0) : Math.round(p)); // a quarter of the way is enough
+  const { enough, flick, carry } = CONFIG.drag, v = e.timeStamp - d.t > 90 ? 0 : d.v; // held still before letting go: no flick
+  const by = at() + (v * carry) / pitch() - d.first, way = Math.abs(v) > flick ? Math.sign(v) : Math.sign(by) * (Math.abs(by) > enough);
+  go(d.first + (Math.abs(by) > 1.5 && Math.sign(by) === way ? Math.round(by) : way), false, true);
 }, { passive: true });
 
 const soon = () => { clearTimeout(timer); timer = setTimeout(settle, CONFIG.settle); };
