@@ -16,7 +16,7 @@
   --pane:#f2eee6; --pane-ink:#0a0a0a; --off:#2f2e2c; --off-ink:#f2eee6;
   --glow:0 0 0 rgba(255,186,96,0);
   --theme-time:1.2s;
-  --header-h:60px;
+  --header-h:68px;
   /* one design unit: 1px of the 1440 x 900 design, scaled to the screen */
   --u:min(1vw / 14.4,1vh / 9);
 }
@@ -38,27 +38,23 @@
 .btn-line{border:1px solid var(--ink);color:var(--ink)}
 .hd a:focus-visible,.hd button:focus-visible,.btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
-/* ── header ── */
-/* keep --header a touch see-through: a fully solid bar can make Chrome trim the wrong edge of what is under it */
-.hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:stretch;height:var(--header-h);background:var(--header);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--display);letter-spacing:0;transition:background-color var(--theme-time),color var(--theme-time),border-color var(--theme-time)}
+/* ── header: no bar and no boxes, just the logo and the words. Behind them the page fades into its own background colour ── */
+.hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;height:var(--header-h);padding:0 34px;color:var(--ink);font-family:var(--display);letter-spacing:0;pointer-events:none;transition:color var(--theme-time)}
+.hd:before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:calc(var(--header-h) + 34px);background:var(--bg);-webkit-mask:linear-gradient(#000 50%,rgba(0,0,0,.6) 74%,transparent);mask:linear-gradient(#000 50%,rgba(0,0,0,.6) 74%,transparent);transition:background-color var(--theme-time)}
+.hd a,.hd button{pointer-events:auto}
 .hd a{color:inherit;text-decoration:none}
-.hd-cell{display:flex;align-items:center;gap:10px;padding:0 24px;border-right:1px solid var(--line);transition:border-color var(--theme-time),background-color var(--theme-time),color var(--theme-time)}
-.hd-cell:last-child{border-right:0}
-.hd-logo{padding-left:32px}
-.hd-wm{display:block;width:96px;height:auto}
-.hd-cb{display:none;width:34px;height:34px}
-.hd-clock{opacity:.7;white-space:nowrap}
-.hd-fill{flex:1;border-right:1px solid var(--line)}
-.hd-nav{display:flex}
-.hd-nav a{padding:0 26px;opacity:.75;transition:opacity .2s,box-shadow .3s}
-.hd-nav a:hover,.hd-nav a[aria-current]{opacity:1}
-.hd-nav a[aria-current]{box-shadow:inset 0 -3px 0 var(--orange)}
-.hd-social{gap:16px}
-.hd-social a{display:flex;opacity:.75;transition:opacity .2s}
-.hd-social a:hover{opacity:1}
-.hd-social svg{width:16px;height:16px}
-.hd .hd-cta{padding:0 30px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap}
-.theme-toggle{padding:0 20px;background:none;border:0;border-right:1px solid var(--line);color:inherit;cursor:pointer}
+.hd-cell{display:flex;align-items:center;gap:9px;height:44px}
+.hd-wm{display:none}
+.hd-cb{display:block;width:46px;height:46px}
+.hd-clock{margin-left:26px;opacity:.65;white-space:nowrap}
+.hd-fill{flex:1}
+.hd-nav{display:flex;gap:34px}
+.hd .hd-nav a.hd-cell,.hd .hd-cta{font:800 19px/1 var(--display);letter-spacing:-.045em;text-transform:none;white-space:nowrap}
+.hd-nav a.hd-cell{opacity:.58;transition:opacity .25s}
+.hd-nav a.hd-cell[aria-current]{opacity:1}
+.hd .hd-cta{color:var(--orange);transition:color .25s}
+@media (hover:hover){.hd-nav a.hd-cell:hover{opacity:1}.hd .hd-cta:hover{color:var(--ink)}}
+.theme-toggle{margin:0 30px 0 38px;padding:0;background:none;border:0;color:inherit;cursor:pointer}
 .theme-toggle .track{position:relative;display:block;width:46px;height:24px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.06);transition:background-color var(--theme-time)}
 [data-theme=night] .theme-toggle .track{background:rgba(255,255,255,.12)}
 .theme-toggle .knob{position:absolute;top:2px;left:2px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);transition:transform .5s cubic-bezier(.3,1.4,.5,1),background-color var(--theme-time),color var(--theme-time)}
@@ -66,34 +62,33 @@
 .theme-toggle .moon-i,[data-theme=night] .theme-toggle .sun{display:none}
 [data-theme=night] .theme-toggle .moon-i{display:block}
 [data-theme=night] .theme-toggle .knob{transform:translateX(22px)}
-@media (max-width:1180px){.hd-clock{display:none}}
+@media (max-width:1120px){.hd-clock{display:none}}
 /* phones and tablets: the links open under the header */
 .hd-menu,.hd-more{display:none}
-.hd .hd-cta{border-right:0}
 @media (max-width:960px){
-  .hd-menu{display:flex;flex-direction:column;justify-content:center;gap:7px;width:56px;padding:0 17px;background:none;border:0;color:inherit;cursor:pointer}
+  .hd{padding:0 8px 0 22px}
+  .theme-toggle{margin:0 22px 0 0}
+  .hd-menu{display:flex;flex-direction:column;justify-content:center;gap:7px;width:52px;margin-left:8px;padding:0 15px;background:none;border:0;color:inherit;cursor:pointer}
   .hd-menu i{display:block;width:22px;height:2px;background:currentColor;transition:transform .35s cubic-bezier(.3,1.2,.5,1)}
   .hd.is-open .hd-menu i:first-child{transform:translateY(4.5px) rotate(45deg)}
   .hd.is-open .hd-menu i:last-child{transform:translateY(-4.5px) rotate(-45deg)}
-  .hd-nav{position:absolute;inset:100% 0 auto;flex-direction:column;height:calc(100vh - var(--header-h));height:calc(100svh - var(--header-h));padding:10px 0 0;overflow-y:auto;overscroll-behavior:contain;background:var(--front) 50% 100%/auto min(21vh,150px) repeat-x,var(--back) 50% 100%/auto min(34vh,250px) repeat-x,var(--bg);visibility:hidden;opacity:0;transform:translateY(-14px);transition:opacity .28s,transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
-  .hd.is-open .hd-nav{height:calc(100dvh - var(--header-h));visibility:visible;opacity:1;transform:none;transition-delay:0s}
-  .hd .hd-nav a.hd-cell{padding:16px 22px 14px;border-right:0;border-bottom:1px solid var(--line);opacity:1;box-shadow:none;font:900 clamp(40px,13vw,64px)/.95 var(--display);letter-spacing:-.055em;text-transform:none}
+  .hd.is-open{background:var(--bg)}
+  .hd-nav{position:absolute;inset:100% 0 auto;flex-direction:column;gap:0;box-sizing:border-box;height:calc(100vh - var(--header-h));height:calc(100svh - var(--header-h));padding:10px 0 0;overflow-y:auto;overscroll-behavior:contain;background:var(--front) 50% 100%/auto min(21vh,150px) repeat-x,var(--back) 50% 100%/auto min(34vh,250px) repeat-x,var(--bg);visibility:hidden;opacity:0;transform:translateY(-14px);transition:opacity .28s,transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+  .hd.is-open .hd-nav{height:calc(100dvh - var(--header-h));visibility:visible;opacity:1;transform:none;transition-delay:0s;pointer-events:auto}
+  .hd .hd-nav a.hd-cell{height:auto;padding:16px 22px 14px;border-bottom:1px solid var(--line);opacity:1;font:900 clamp(40px,13vw,64px)/.95 var(--display);letter-spacing:-.055em}
   .hd .hd-nav a[aria-current]{color:var(--orange)}
   .hd-more{display:flex;gap:10px;margin:18px 22px}
   .hd-more a{display:flex;align-items:center;gap:9px;height:46px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);font-size:14px;font-weight:500}
   .hd-more svg{width:16px;height:16px}
-  .hd-social{gap:0;padding:0 8px}.hd-social a{padding:14px} /* easy to hit with a thumb */
 }
 @media (max-width:960px) and (max-height:480px){ /* a phone on its side */
   .hd-nav{padding-top:0;background-size:auto 64px,auto 100px,auto}
   .hd .hd-nav a.hd-cell{padding:11px 22px 9px;font-size:38px}
   .hd-more{margin:12px 22px}
 }
-@media (max-width:960px){.hd-logo{border-right:0}} /* nothing next to it, so no line either */
 @media (max-width:600px){
-  .hd-logo{padding:0 16px}.hd-wm{display:none}.hd-cb{display:block}
-  .theme-toggle{margin-left:auto;padding:0 14px;border-left:1px solid var(--line)}.hd-social,.hd-fill{display:none}
-  .hd .hd-cta{padding:0 16px;font-size:13px}
+  .hd{padding:0 4px 0 18px}.hd-cb{width:36px;height:36px}
+  .theme-toggle{margin-right:16px}.hd .hd-cta{gap:6px;font-size:17px}.hd-menu{margin-left:2px}
 }
 
 /* ── the main page: skyline pinned behind the main page and About ── */
@@ -264,14 +259,13 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
    Asphalt carries the weight, Dust the information, Street Orange interrupts. */
 .ab-lead,.ct-head h2,.hit-form h3{font-weight:900;letter-spacing:-.055em;line-height:.9}
 .btn{font-weight:500}
-.btn-solid,.hd .hd-cta{background:var(--orange);color:#0a0a0a;font-weight:800;letter-spacing:-.01em}
+.btn-solid{background:var(--orange);color:#0a0a0a;font-weight:800;letter-spacing:-.01em}
 .ct-head h2 em{color:var(--orange);font-style:normal}
 /* the logo: the CITY/Boys lockup signs the page, and only from 180px up; smaller than 120px it hands over to the CB */
-.hd-wm{display:none}.hd-cb{display:block;width:40px;height:40px}
 .cx-wm{width:max(260px,calc(520*var(--u)))}
 /* a little film grain over everything (4 to 8%) */
 body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opacity:.1;background:url(../images/grain.png) 0 0/180px}
-@media (max-width:767px){.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
+@media (max-width:767px){.cx-wm{width:min(78vw,340px)}}
 
 /* phones: sideways is for the next photo, up and down for scrolling */
 
@@ -313,7 +307,7 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   .ab-inner{margin-bottom:-3px;will-change:auto}.ab-win,.bd{will-change:auto}
   .street-still{position:absolute;top:0;left:0;z-index:0;pointer-events:none}.street-still.is-right{left:auto;right:0}
   /* iPhones colour the part behind the clock like the header, if it is solid and nothing lies on top of it: no film grain here */
-  @supports (-webkit-touch-callout:none){.hd{background-color:var(--bg)}} /* only there: under a header without any see-through, Chrome can leave out a strip of the page */
+  @supports (-webkit-touch-callout:none){.hd{background-color:var(--bg)}.hd:before{top:100%;height:30px;-webkit-mask:linear-gradient(rgba(0,0,0,.8),transparent);mask:linear-gradient(rgba(0,0,0,.8),transparent)}}
   body:after{display:none}
   /* nothing that isn't open may depend on the address bar: the phone would lay out the page again for every step it moves */
 
