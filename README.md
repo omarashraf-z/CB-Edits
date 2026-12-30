@@ -61,7 +61,9 @@ Works on GitHub Pages (Settings → Pages → deploy from `main`, root folder), 
 All paths are relative, so it also works from a sub-path like `username.github.io/CityBoys/`.
 
 When you move to a new domain, update the `canonical`, `og:url` and `og:image` tags at the top of
-`index.html` (they still point to the old cityboyys.com address).
+`index.html` (they now point to https://omarashraf-z.github.io/CB-Edits/).
+
+The site is published from the `gh-pages` branch: after a merge to `main`, push the same commit there (`git push origin main:gh-pages`).
 
 ## Notes
 
