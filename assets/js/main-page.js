@@ -6,10 +6,10 @@
  * Last page: the same flight backwards. The skyline waits behind the brick wall, and as the building
  * slides away the camera pulls back out until the whole city is there again.
  */
-import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=dbd6dd2b';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=dbd6dd2b';
-import { isNight } from './theme.js?v=dbd6dd2b';
-import { leaving } from './camera.js?v=dbd6dd2b';
+import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=7e5f77ff';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=7e5f77ff';
+import { isNight } from './theme.js?v=7e5f77ff';
+import { leaving } from './camera.js?v=7e5f77ff';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -317,7 +317,9 @@ function greet(p) {
 /** The last page: 0 = you stand in front of the wall, 1 = you're there. */
 function arrive(e) {
   last.climb(e);
-  work.style.setProperty('--out', smooth(clamp(e / 0.22, 0, 1)).toFixed(3)); // the words on the wall (work.css)
+  // the words on the wall (work.css). Phones: they go or come once and fade by themselves; in every frame it would cost too much
+  const out = touch ? (e > 0.07 ? '1' : '0') : smooth(clamp(e / 0.22, 0, 1)).toFixed(3);
+  if (out !== arrive.out) { arrive.out = out; work.style.setProperty('--out', out); }
   const [from, over] = touch ? [0.16, 0.64] : [0.3, 0.42]; // a longer, softer fade on phones
   const cover = smooth(clamp((e - from) / over, 0, 1)).toFixed(3), words = smooth(clamp((e - 0.66) / 0.3, 0, 1));
   if (fade) { fade.style.opacity = cover; copy.style.opacity = strip.style.opacity = words; copy.style.transform = `translate3d(0,${((1 - words) * 32).toFixed(1)}px,0)`; }
