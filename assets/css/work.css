@@ -9,6 +9,7 @@
   --side:max(250px,calc(340*var(--u)));--left:calc(56*var(--u));--col-w:calc(26*var(--u));--col:calc(var(--left) + var(--side) + 36*var(--u));
   position:relative;z-index:2;height:calc((2 + var(--run,6.5))*100vh);height:calc((2 + var(--run,6.5))*100lvh);color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
 [data-theme=night] .wk{--joint:#191817;--b1:#2d2b29;--b2:#262422;--b3:#33312e;--con:#3e3b38;--con-lo:rgba(0,0,0,.35);--shade:.58;--lamps:1;--sun:0}
+.wk{touch-action:pan-y pinch-zoom} /* sideways is for the strip (work.js) */
 .wk.is-leaving{pointer-events:none}
 .wk.is-gone{visibility:hidden;pointer-events:none}
 .wk :is(p,h2,h3,ol,ul){margin:0;padding:0;list-style:none}
@@ -115,7 +116,6 @@
   .wk .wk-head h2{font-size:66px}.wk-num{font-size:34px}.wk-strip{column-gap:22px}
 }
 @media (pointer:coarse){
-  .wk{touch-action:pan-y pinch-zoom}
   .wk-wall path{transition:none}
 }
 @media (max-width:350px){.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */

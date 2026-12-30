@@ -2,16 +2,16 @@
  * The Work page: "Selected work" from City Boys 3, on the brick wall.
  *
  * The wall scrolls in under Who We Are and stays; from there scrolling moves along the strip of campaigns, and when you
- * stop it settles on one. The arrows, a sideways swipe and the Tab key go from one to the next; a click opens it
+ * stop it settles on one. Sideways works too: two fingers on a trackpad, or dragging the strip on a touch screen. The
+ * arrows and the Tab key go from one to the next; a click opens it
  * (campaign.js). After the last one the city rises in front of the wall (camera.js, main-page.js).
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=50b75507';
-import { CAMPAIGNS } from './campaigns.js?v=50b75507';
-import { layBricks } from './work-wall.js?v=50b75507';
-import { onSwipe } from './swipe.js?v=50b75507';
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=50b75507';
+import { openCampaign } from './campaign.js?v=9d330830';
+import { CAMPAIGNS } from './campaigns.js?v=9d330830';
+import { layBricks } from './work-wall.js?v=9d330830';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=9d330830';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling
@@ -139,20 +139,65 @@ function go(i, now) {
 }
 const move = d => go((aim ?? Math.round(at())) + d);
 arrows.forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') move(+b.dataset.move); }));
-onSwipe(gallery, move);
 
 /** You stopped scrolling: settle on a campaign, on in the direction you were going. */
 function settle() {
-  aim = null;
+  aim = drift = null;
   if (finger || document.querySelector('.is-scroll-blocked,dialog[open],.curtain.is-on')) return;
   const p = at(), d = p - settled;
   if (p <= 0 || p >= N - 1) { settled = p; return; } // on the way in or out nothing pulls at you
   go(d > CONFIG.nudge ? Math.ceil(p - CONFIG.nudge) : d < -CONFIG.nudge ? Math.floor(p + CONFIG.nudge) : settled);
 }
+/** Scroll by so many pixels of the strip; it stays between the first and the last campaign. */
+const pitch = () => size.w * size.small + size.gap;
+const along = px => (px / pitch()) * CONFIG.step * unit;
+const within = y => clamp(y, stop(0), stop(N - 1));
+/** On the wall, or as good as: then sideways is ours. */
+const here = () => { const { top: t, bottom } = el.getBoundingClientRect(); return t < unit * 0.3 && bottom > unit * 1.6; };
+
+// a trackpad (or shift and the wheel): the strip goes along with your fingers
+let drift = null;
+el.addEventListener('wheel', e => {
+  if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !here()) return;
+  e.preventDefault(); e.stopPropagation(); // no up and down at the same time, and no "back" to the page before
+  if (aim !== null && Math.abs(e.deltaX) < 4) return; // the last bit of a flick: it is settling already
+  aim = null;
+  drift = within((drift ?? window.scrollY) + along(e.deltaX * (e.deltaMode ? 30 : 1)));
+  const { lenis } = window;
+  if (lenis && !reduced.matches) lenis.scrollTo(drift, { lerp: 0.28 }); else window.scrollTo(0, drift);
+  soon();
+}, { passive: false });
+
+// a finger: the strip sticks to it, and a flick goes on to the next one
+let drag = null;
+const hop = y => { const { lenis } = window; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
+el.addEventListener('touchstart', e => { const { clientX: x, clientY: y } = e.touches[0]; drag = e.touches.length === 1 && here() ? { x, y, on: false, last: x, t: e.timeStamp, v: 0 } : null; }, { passive: true });
+el.addEventListener('touchmove', e => {
+  if (!drag) return;
+  const { clientX: x, clientY: y } = e.touches[0], dx = x - drag.x, dy = y - drag.y;
+  if (!drag.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; } // up or down: the page's own scrolling
+    if (Math.abs(dx) < 8) return;
+    Object.assign(drag, { on: true, x: drag.x + Math.sign(dx) * 6, last: x, t: e.timeStamp, from: within(window.scrollY), first: Math.round(at()) });
+  }
+  if (e.cancelable) e.preventDefault(); // (so letting go doesn't open the photo under your finger)
+  const ms = Math.max(1, e.timeStamp - drag.t);
+  drag.v = drag.v * 0.6 + ((drag.last - x) / ms) * 0.4; drag.last = x; drag.t = e.timeStamp;
+  const y1 = within(drag.from + along(drag.x - x));
+  hop(y1);
+  if (touch && !reduced.matches) show(glide.set(clamp((y1 - stop(0)) / (CONFIG.step * unit), 0, N - 1)));
+}, { passive: false });
+for (const n of ['touchend', 'touchcancel']) el.addEventListener(n, e => {
+  const d = drag; drag = null;
+  if (!d?.on) return;
+  const v = e.timeStamp - d.t > 90 ? 0 : d.v, p = at() + (v * 170) / pitch(), by = p - d.first; // v: px per ms; held still before letting go = no flick
+  go(Math.abs(v) > 0.35 && Math.abs(by) < 1 ? d.first + Math.sign(v) : Math.abs(by) < 1 ? d.first + (Math.abs(by) > 0.25 ? Math.sign(by) : 0) : Math.round(p)); // a quarter of the way is enough
+}, { passive: true });
+
 const soon = () => { clearTimeout(timer); timer = setTimeout(settle, CONFIG.settle); };
 window.addEventListener('touchstart', () => { finger = true; aim = null; }, { passive: true });
 for (const e of ['touchend', 'touchcancel']) window.addEventListener(e, t => { finger = t.touches.length > 0; soon(); }, { passive: true });
-window.addEventListener('wheel', () => { aim = null; }, { passive: true });
+window.addEventListener('wheel', () => { aim = drift = null; }, { passive: true });
 
 onScroll(() => { frame(); soon(); });
 new ResizeObserver(measure).observe(stage);
