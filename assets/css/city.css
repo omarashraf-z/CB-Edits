@@ -211,7 +211,7 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
 .ct-mail:hover{opacity:1}
 .ct-strip{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;height:50px;padding:0 32px;background:var(--strip);border-top:1px solid var(--line);opacity:var(--in);transition:background-color var(--theme-time),border-color var(--theme-time)}
 .ct-strip .dim{opacity:.6}
-.ct-by a{display:inline-block;text-transform:none;padding:10px 0;margin:-10px 0;color:inherit;text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:1.5px;text-underline-offset:3px;transition:color .2s}
+.ct-by a{display:inline-block;padding:10px 0;margin:-10px 0;color:inherit;text-decoration:none;transition:color .2s}
 @media (hover:hover){.ct-by a:hover{color:var(--orange)}}
 .ct-by a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 .round:focus-visible,.ct-mail:focus-visible,.hit-form :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
