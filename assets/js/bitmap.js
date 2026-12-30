@@ -35,7 +35,7 @@ export function repaint(canvas, draw) {
 }
 
 // Who We Are: the building
-import { touch } from './scroll.js?v=78b18c1b';
+import { touch } from './scroll.js?v=891c07bf';
 const faces = touch ? [...document.querySelectorAll('.bd-face')] : [];
 for (const svg of faces) {
   const canvas = document.createElement('canvas'), { width: w, height: h } = svg.viewBox.baseVal, paths = [...svg.querySelectorAll('path:not([id])')];

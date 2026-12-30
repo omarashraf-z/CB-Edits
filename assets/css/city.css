@@ -154,12 +154,11 @@
 
 /* Who We Are: a Downtown Cairo corner house, drawn by tools/building.py in the city's flat colours. Its windows are
    open and the rooms sit behind them (building.css says where). The lights come on as you reach a room (about.js) */
-.bd{position:relative;width:calc(var(--width)*1.32);margin:20vh 0 0 calc(var(--width)*-.16);aspect-ratio:var(--ratio);color:#0a0a0a}
+.bd{position:relative;width:calc(var(--width)*1.08);margin:20vh 0 0 calc(var(--width)*-.04);aspect-ratio:var(--ratio);color:#0a0a0a}
 .only-read{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .bd-rooms{margin:0;padding:0;list-style:none}
 .bw{position:absolute}
 .bw-win{position:absolute;inset:0;overflow:hidden;background:#1b1a19}
-.bw-win:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),transparent 24%),linear-gradient(90deg,rgba(0,0,0,.35),transparent 14%,transparent 86%,rgba(0,0,0,.35))}
 .bd{--st:#d3cfc8;--st2:#c6c2ba;--hi:#e9e6e0;--lt:#f7f5f1;--lo:#b3aea6;--sh:#8f8a82;--sd:rgba(60,55,48,.13);--ir:#171615;--wd:#34322f;--slat:#56534e;--tx:#0a0a0a}
 [data-theme=night] .bd{--st:#2d2b29;--st2:#262422;--hi:#3e3b38;--lt:#4b4844;--lo:#1f1d1c;--sh:#141312;--sd:rgba(0,0,0,.22);--ir:#0b0b0a;--wd:#171615;--slat:#33302d;--tx:#f2eee6}
 .bd-face{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;pointer-events:none}
@@ -168,21 +167,23 @@
 .b-st{fill:var(--st)}.b-st2{fill:var(--st2)}.b-hi{fill:var(--hi)}.b-lt{fill:var(--lt)}.b-lo{fill:var(--lo)}.b-sh{fill:var(--sh)}.b-sd{fill:var(--sd)}.b-gl{fill:#121211}.b-wd{fill:var(--wd)}.b-irf{fill:var(--ir)}
 .b-ir,.b-irt,.b-slat,.b-slat2,.b-joint,.b-bar{fill:none;stroke:var(--ir);stroke-width:4.3}.b-irt{stroke-width:2.8;stroke-linecap:round}
 .b-slat{stroke:var(--slat);stroke-width:5}.b-slat2{stroke:var(--lo);stroke-width:4.5}.b-joint{stroke:var(--sh);stroke-opacity:.55;stroke-width:2.7}.b-bar{stroke:var(--slat)}
-/* Who we are: stone letters standing out of a panel on the tower */
-.bd{--face:#fbf9f5;--side:#6f6a62;--panel:#a8a299}
-[data-theme=night] .bd{--face:#cfc9c0;--side:#0d0c0b;--panel:#1b1918}
-.b-face{fill:var(--face)}.b-side{fill:var(--side)}.b-panel{fill:var(--panel)}.b-cast{fill:rgba(20,17,13,.34)}
+/* Who we are: carved into a stone panel on the tower. At night the letters are lit */
+.bd{--cut:#5b554c;--deep:#35312b}
+[data-theme=night] .bd{--cut:#e6dcc6;--deep:#a89c80}
+.b-cut{fill:var(--cut)}.b-deep{fill:var(--deep)}
 /* the jobs are part of the drawing (tools/building.py): they bend with the balconies and grow with the house. These are for screen readers */
 .bw-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .b-name{fill:var(--tx);font-family:var(--display);font-weight:800;letter-spacing:-.03em;transition:fill var(--theme-time)}
 .b-name{text-rendering:geometricPrecision}
-.bw--models .rm{object-position:78% 50%}
 /* a foot below its doors, hidden by the Gigs roof: nothing can show between the two */
 .bd:after{content:"";position:absolute;left:3%;right:3%;top:calc(100% - 1px);height:60px;background:var(--st2)}
 .bd-crest{position:absolute;z-index:2;transform:translate(-50%,-50%);color:#f2eee6}
 .bd-crest .mono{display:block;width:100%;height:auto}
 /* rooms */
-.rm{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.3);transition:filter 1.4s cubic-bezier(.3,0,.2,1) .15s}
+.rm{position:relative;display:block;width:100%;height:100%;filter:brightness(.3);transition:filter 1.4s cubic-bezier(.3,0,.2,1) .15s}
+/* two drawings in each window (tools/rooms.py): dark by day, lit at night */
+.rm img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.rm-night{opacity:0;transition:opacity var(--theme-time)}[data-theme=night] .rm-night{opacity:1}
 .is-revealed .rm{filter:none}
 .bw:nth-child(3n+2) .rm{transition-delay:.35s}.bw:nth-child(3n) .rm{transition-delay:.55s}
 @media (max-width:1080px){
@@ -190,7 +191,7 @@
 }
 @media (max-width:767px){
   .bd-face--wide{display:none}.bd-face--tall{display:block}
-  .bd{width:94vw;margin:16vh 0 0 -6vw}
+  .bd{width:88vw;margin:16vh 0 0 -3vw}
   .s-about.astro-am7g2yfn{--width:82vw;padding:30vh 0 80px}
 }
 @media (prefers-reduced-motion:reduce){.rm{transition-duration:.01s;transition-delay:0s}}
