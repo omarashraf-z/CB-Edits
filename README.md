@@ -1,7 +1,7 @@
-# City Boys (merged)
+# City Boys (CB Edits)
 
 City Boys 1 with the main page of City Boys 3. The main page, the street, About and Who We Are are new;
-Gigs scrolls like City Boys 1, with a room made in Blender (`tools/room/`); the last page is City Boys 3's.
+the Work page is City Boys 3's "Selected work" on a brick wall; the last page is City Boys 3's.
 No build step: plain HTML, CSS and JavaScript.
 
 | What | Where |
@@ -9,6 +9,8 @@ No build step: plain HTML, CSS and JavaScript.
 | Look of the new parts (colours day/night, fonts, header, About, Who We Are) | `assets/css/city.css` |
 | Main page and last page: the skyline and the flight in and out | `assets/js/main-page.js`, `assets/js/cairo-skyline.js` |
 | The buildings on both sides of About / Who We Are | `CONFIG` in `assets/js/street.js` |
+| The campaigns on the Work page: names, photos, tags, credits | `assets/js/campaigns.js` |
+| Look of the Work page, and its brick wall | `assets/css/work.css`, `assets/js/work-wall.js` |
 | Header: Cairo time, links, night switch | `assets/js/header.js`, `assets/js/theme.js` |
 
 ## Structure
@@ -18,12 +20,12 @@ index.html              the whole page (all sections and text)
 assets/css/style.css    styles
 assets/js/              page scripts (ES modules)
   main.js               smooth scroll (Lenis) + page setup
-  gigs-facade.js        Gigs section: the building facade and the big window whose panes swing open
-  gigs-room.js          Gigs section: the round 3D gallery room behind that window (canvas)
-  gigs-workers.js       Gigs section: the crew at work in the building's windows (character + props per job)
+  campaigns.js          Work page: the list of campaigns (edit this one)
+  work.js               Work page: the strip, the counter and arrows, settling on a campaign
+  work-wall.js          Work page: draws the brick wall
   contact.js            last page: "Hit up the boys" form (opens Gmail with the message written)
-  about.js work.js work-item.js scrollbar.js
-  project-detail.js     the Gigs pop-up with extra photos
+  about.js              About and Who We Are
+  project-detail.js     the pop-up of a campaign: its photos and credits
   gsap.js scroll-trigger.js ticker.js emitter.js   animation libraries
 assets/fonts/           ZT Nature (all text) and Space Mono (labels): the brand book's fonts
 assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
@@ -32,21 +34,14 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 ## Editing
 
 - **Text** (about, team list, footer): edit `index.html`.
-- **Gig projects**: each project is an `<a-work>` element in `index.html` with a `data-project`
-  attribute holding its caption, description, main photo and `extraImages` (paths like `assets/images/7.jpg`).
-- **Photos**: replace files in `assets/images/` (keep the same names, or update the paths in `index.html`).
+- **Campaigns**: edit the list in `assets/js/campaigns.js`: add, remove or move a block and the page follows.
+- **Photos**: replace files in `assets/images/` (keep the same names, or update the paths in `assets/js/campaigns.js`).
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
   contrast toggle.
-- **Gigs crew**: the characters are the crew drawings in `assets/images/crew/` (used as drawn). Which
-  job sits in which window is `jobs` in the facade's `CONFIG`; each window's props are in
-  `assets/js/gigs-workers.js` (brand palette only, the `--cb-*` colours in `style.css`).
-- **Gigs facade** (window columns, floors, lit share, when the panes open, how far the dark reaches as
-  it scrolls in from About): the `CONFIG` object at the top of `assets/js/gigs-facade.js`. The big window's size is the `.s__ruler` rule in `style.css`.
-- **Gigs room** (room size, print size, which wall slices hold prints, when the turn starts and ends,
-  how long it pauses at each print): the `CONFIG` object at the top of `assets/js/gigs-room.js`.
-  The furniture is built slice by slice in `buildScene()` in the same file. The prints are the
-  `<a-work>` projects in `index.html`, in order; clicking the lit one opens that project.
+- **Work page** (how much scrolling per campaign, when it settles): the `CONFIG` object at the top of `assets/js/work.js`.
+  Brick size: `CONFIG` in `assets/js/work-wall.js`; brick colours for day and night: the top of `assets/css/work.css`.
+- **Before publishing**: run `python3 tools/stamp.py`, so browsers fetch the new scripts and styles.
 - **Last page** (text, email, socials): the `.ct` section near the end of `index.html`; the form's address is in `assets/js/contact.js`.
 - The JavaScript files are the original minified build output, so they're harder to edit by hand.
 
@@ -69,6 +64,8 @@ When you move to a new domain, update the `canonical`, `og:url` and `og:image` t
 `index.html` (they still point to the old cityboyys.com address).
 
 ## Notes
+
+- `tools/room/` and `assets/images/crew/` belong to the old Gigs room (still live in CB4); nothing on this site uses them.
 
 - ZT Nature is the brand's font: check its licence allows hosting it on the site.
 

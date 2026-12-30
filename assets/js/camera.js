@@ -2,11 +2,11 @@
  * The camera between the pages: it never cuts, it only moves through the city.
  *
  *   About and Who We Are come up from down the street: a little smaller, settling into place as they arrive.
- *   After Gigs the wall stays put: the skyline rises in front of it (main-page.js) and the sky covers it.
+ *   After the work the wall stays put: the skyline rises in front of it (main-page.js) and the sky covers it.
  *
- * The flight into the skyline is in main-page.js, the street in street.js, the way into the room in work.js.
+ * The flight into the skyline is in main-page.js, the street in street.js, the campaigns in work.js.
  */
-import { aboutDrift, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=81018b4e';
+import { aboutDrift, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=e62fa0bd';
 
 const CONFIG = {
   far: 0.84,       // size of a building when it first shows at the bottom of the screen
@@ -15,7 +15,7 @@ const CONFIG = {
 };
 
 const win = document.querySelector('.ab-win'), house = document.querySelector('.bd'), inner = document.querySelector('.ab-inner');
-const gigs = document.querySelector('#work'), scene = gigs.querySelector('.js-scene');
+const work = document.querySelector('#work');
 const set = (el, name, value) => { if (el[name] !== value) { el[name] = value; el.style[name] = value; } };
 
 /** Where something sits on screen without its own scaling. */
@@ -30,19 +30,17 @@ function arrive(el, vh, leaves) {
   set(el, 'transform', s === 1 ? 'none' : `scale(${s.toFixed(4)})`);
 }
 
-/** The way from the Gigs building to the last page: 0 = in front of the wall, 1 = over the city. */
+/** The way from the work to the last page: 0 = in front of the wall, 1 = over the city. */
 export function leaving() {
-  const len = exitLength(), left = gigs.getBoundingClientRect().bottom - window.innerHeight;
-  const e = clamp(1 - left / len, 0, 1), inside = parseFloat(scene.style.getPropertyValue('--state')) || 0;
-  return e * (1 - smooth(clamp(inside * 4, 0, 1))); // never before you're back out of the window
+  return clamp(1 - (work.getBoundingClientRect().bottom - window.innerHeight) / exitLength(), 0, 1);
 }
 
 function pull() {
   if (touch) return; // main-page.js does it, together with the skyline
   const e = leaving();
-  gigs.classList.toggle('is-leaving', e > 0 && e < 1);
-  gigs.classList.toggle('is-covered', e > 0.35);
-  gigs.classList.toggle('is-gone', e >= 1);
+  work.classList.toggle('is-leaving', e > 0 && e < 1);
+  work.classList.toggle('is-covered', e > 0.35);
+  work.classList.toggle('is-gone', e >= 1);
 }
 
 function frame() {
@@ -55,6 +53,4 @@ function frame() {
 }
 onScroll(frame);
 window.addEventListener('resize', frame, { passive: true });
-// the way out of the room is a little behind the scroll, so keep looking while it settles
-new IntersectionObserver(([e]) => { frame.on = e.isIntersecting; const tick = () => { if (frame.on) { pull(); requestAnimationFrame(tick); } }; tick(); }).observe(gigs.nextElementSibling?.parentElement.querySelector('#contact') || gigs);
 frame();

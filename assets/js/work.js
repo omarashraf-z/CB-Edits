@@ -1,8 +1,148 @@
-import{touch}from"./scroll.js?v=81018b4e";import{E as k}from"./emitter.js?v=81018b4e";import{T as I}from"./ticker.js?v=81018b4e";import{g as j}from"./gsap.js?v=81018b4e";import{S as T}from"./scroll-trigger.js?v=81018b4e";/*!
- * EasePack 3.13.0
- * https://gsap.com
+/**
+ * The Work page: "Selected work" from City Boys 3, on the brick wall.
  *
- * @license Copyright 2008-2025, GreenSock. All rights reserved.
- * Subject to the terms at https://gsap.com/standard-license
- * @author: Jack Doyle, jack@greensock.com
-*/var p,M,z=function(){return p||typeof window<"u"&&(p=window.gsap)&&p.registerPlugin&&p},_=function(t,s){return!!(typeof t>"u"?s:t&&!~(t+"").indexOf("false"))},X=function(t){if(p=t||z(),p){M=p.registerEase;var s=p.parseEase(),e=function(l){return function(o){var i=.5+o/2;l.config=function(a){return l(2*(1-a)*a*i+a*a)}}},n;for(n in s)s[n].config||e(s[n]);M("slow",S),M("expoScale",q),M("rough",v);for(n in E)n!=="version"&&p.core.globals(n,E[n])}},W=function(t,s,e){t=Math.min(1,t||.7);var n=t<1?s||s===0?s:.7:0,h=(1-t)/2,l=h+t,o=_(e);return function(i){var a=i+(.5-i)*n;return i<h?o?1-(i=1-i/h)*i:a-(i=1-i/h)*i*i*i*a:i>l?o?i===1?0:1-(i=(i-l)/h)*i:a+(i-a)*(i=(i-l)/h)*i*i*i:o?1:a}},R=function(t,s,e){var n=Math.log(s/t),h=s-t;return e&&(e=p.parseEase(e)),function(l){return(t*Math.exp(n*(e?e(l):l))-t)/h}},L=function(t,s,e){this.t=t,this.v=s,e&&(this.next=e,e.prev=this,this.c=e.v-s,this.gap=e.t-t)},O=function(t){typeof t!="object"&&(t={points:+t||20});for(var s=t.taper||"none",e=[],n=0,h=(+t.points||20)|0,l=h,o=_(t.randomize,!0),i=_(t.clamp),a=p?p.parseEase(t.template):0,u=(+t.strength||1)*.4,r,c,g,f,m,w,b;--l>-1;)r=o?Math.random():1/h*l,c=a?a(r):r,s==="none"?g=u:s==="out"?(f=1-r,g=f*f*u):s==="in"?g=r*r*u:r<.5?(f=r*2,g=f*f*.5*u):(f=(1-r)*2,g=f*f*.5*u),o?c+=Math.random()*g-g*.5:l%2?c+=g*.5:c-=g*.5,i&&(c>1?c=1:c<0&&(c=0)),e[n++]={x:r,y:c};for(e.sort(function(x,d){return x.x-d.x}),w=new L(1,1,null),l=h;l--;)m=e[l],w=new L(m.x,m.y,w);return b=new L(0,0,w.t?w:w.next),function(x){var d=b;if(x>d.t){for(;d.next&&x>=d.t;)d=d.next;d=d.prev}else for(;d.prev&&x<=d.t;)d=d.prev;return b=d,d.v+(x-d.t)/d.gap*d.c}},S=W(.7);S.ease=S;S.config=W;var q=R(1,2);q.config=R;var v=O();v.ease=v;v.config=O;var E={SlowMo:S,RoughEase:v,ExpoScaleEase:q};for(var A in E)E[A].register=X,E[A].version="3.13.0";z()&&p.registerPlugin(S);j.registerPlugin(T,S);class B{el;container;ruler;scene;canvas;ctx;title;images;mask;bounding;letters;works;points;tl;animationProgress;pointsProgress;last;scrollProgress;smoothScrollProgress;state;speed;isPaused;loadIsStarted;constructor(){this.el=document.querySelector(".s-work"),this.container=this.el.querySelector(".js-container"),this.ruler=this.el.querySelector(".js-ruler"),this.scene=this.container.querySelector(".js-scene"),this.canvas=this.container.querySelector(".js-canvas"),this.ctx=this.canvas.getContext("2d"),this.title=this.container.querySelector(".js-title"),this.images=this.container.querySelectorAll("img"),this.mask={width:0,height:0,maxScale:1,lines:[],el:this.el.querySelector(".js-mask"),svg:this.el.querySelector(".js-mask-svg"),pathOuter:this.el.querySelector(".js-mask-path-outer"),pathInner:this.el.querySelector(".js-mask-path-inner"),pathLines:this.el.querySelector(".js-mask-path-lines")},this.letters=[],this.title.querySelectorAll(".js-letter").forEach(t=>{const s={el:t,ghosts:[]};this.letters.push(s)}),this.works=[],this.container.querySelectorAll(".js-work").forEach(t=>{const s={el:t};this.works.push(s)}),this.points=[],this.scrollProgress=0,this.smoothScrollProgress=0,this.last={animationProgress:0,pointsProgress:0},this.isPaused=!0,this.loadIsStarted=!1,document.readyState==="complete"?I.nextTick(this.init,this):k.once("siteLoaded",this.init,this)}init(){this.setSize(),this.setMask(),this.setWorks(),this.setTimeline(),this.bindEvents()}bindEvents(){k.on("resize",this.onResize,this),this.el.addEventListener("intersect",this.onIntersect.bind(this),{passive:!0})}onResize(t){t&&(this.setSize(),this.setMask(),this.setWorks(),this.setTimeline())}onIntersect(t){this.isPaused=!t.detail.isIntersecting,touch||(this.isPaused?k.off("tick",this.tick,this):k.on("tick",this.tick,this)),this.loadIsStarted||(this.loadNextImage(),this.loadIsStarted=!0)}setCtxStyle(){const t=getComputedStyle(this.el).getPropertyValue("--color-primary");I.nextTick(()=>{this.ctx.strokeStyle=t})}setSize(){this.el.style.setProperty("--height",this.works.length*80+"lvh");const t=this.container.getBoundingClientRect();this.bounding={left:t.left,top:t.top,width:window.safeWidth,height:window.safeHeight},this.speed=Math.hypot(this.bounding.width,this.bounding.height)*4}setMask(){const{mask:t}=this,s=t.el.clientWidth,e=t.el.clientHeight;t.width=s,t.height=e,t.svg.style.width=t.width+"px",t.svg.style.height=t.height+"px";const n=this.el.getBoundingClientRect(),h=this.ruler.getBoundingClientRect(),l=h.width,o=h.height,i=h.left-n.left,a=h.top-n.top,u=`M -1 0 L ${s+2} 0 L ${s+2} ${e} L -1 ${e} Z`,r={tl:{x:i,y:a},tr:{x:i+l,y:a},br:{x:i+l,y:a+o},bl:{x:i,y:a+o}};let c=(r.tr.x-r.tl.x)/2;t.maxScale=Math.max(window.safeWidth/c,2.1*e/o);const rise=l*.3,arch=(q,k)=>`M ${q.bl.x} ${q.bl.y} L ${q.tl.x} ${q.tl.y+k} A ${(q.tr.x-q.tl.x)/2} ${k} 0 0 1 ${q.tr.x} ${q.tr.y+k} L ${q.br.x} ${q.br.y} Z`;let g=arch(r,rise);const f=`${u} ${g}`;t.pathOuter.setAttribute("d",`${u} ${g}`);const m=l*.028;r.tl.x+=m,r.tl.y+=m,r.tr.x-=m,r.tr.y+=m,r.br.x-=m,r.br.y-=m,r.bl.x+=m,r.bl.y-=m,c=(r.tr.x-r.tl.x)/2,g=arch(r,rise),t.pathInner.setAttribute("d",`${u} ${g}`),t.lines=[];const w=window.safeWidth>767?12:8,b=s/w,x=e*.1,d=Math.ceil(e/x);for(let y=1;y<w;y++){const $=b*y;t.lines.push({p1:{x:$,y:0},p2:{x:$,y:e}})}for(let y=0;y<d;y++){const $=x*y;t.lines.push({p1:{x:0,y:$},p2:{x:s,y:$}})}let C="";t.lines.forEach(y=>{C+=`M ${y.p1.x} ${y.p1.y} L ${y.p2.x} ${y.p2.y} `}),t.pathLines.setAttribute("d",C),t.pathLines.style.clipPath=`path(evenodd, '${f}')`,this.el.dispatchEvent(new CustomEvent("maskupdate",{detail:{width:s,height:e,outer:{x:i,y:a,w:l,h:o},rise,inset:m}}))}setLetters(){const{letters:t,scene:s}=this;t.forEach((e,n)=>{e.ghosts.forEach(o=>{o.el.remove()}),e.ghosts=[];const h=e.el.getBoundingClientRect();e.width=h.width,e.height=h.height,e.top=h.top-this.bounding.top,e.left=h.left,e.freq=1+Math.random();const l=window.safeWidth>767?.75:.5;e.total=Math.round(this.bounding.width/e.width*l)+2;for(let o=0;o<e.total;o++){const i=document.createElement("span");i.classList.add("s__scene__letter"),i.classList.add("js-letter"),i.innerText=e.el.innerText,i.dataset.letter=e.el.innerText,s.appendChild(i);const a={el:i,x:e.left,y:e.top,z:Math.random()*100,i:o-e.total*.5,p:(o/e.total-.5)*2,ap:Math.abs(o/e.total-.5)*2,mx:0,my:0};i.style.top=a.y+"px",i.style.left=a.x+"px",i.style.zIndex=String(n!==1&&n!==2&&(n+t.length+o)%5===0?3:1),i.style.setProperty("--ix",String(a.i)),i.style.setProperty("--iy",String(((n+1)/(t.length+1)-.5)*2)),i.style.setProperty("--ap",String(a.ap)),i.style.setProperty("--p",String(a.p)),e.ghosts.push(a)}})}setWorks(){const{works:t}=this;t.forEach((s,e)=>{const n=s.el;n.style.setProperty("--size",String(.5+Math.random()*.5)),n.style.setProperty("--y",String((.5+Math.random()*.5)*(e%2?-1:1)))})}setTimeline(){const{el:t,container:s,works:e,scene:n,mask:h}=this,l=e.map(i=>i.el);let{tl:o}=this;const box=touch?{}:s,stand=touch?{}:n;const zoomIn=t=>(Math.pow(h.maxScale,t*t*(3-2*t))-1)/(h.maxScale-1),zoomOut=t=>1-zoomIn(1-t);o&&o.kill(),o=j.timeline({scrollTrigger:{trigger:t,start:"top 25%",end:()=>"bottom-="+this.el.querySelector(".s__mask-outer").clientHeight+" 100%",scrub:touch?.45:1},onUpdate:()=>{const v=String(this.state);v!==this.shown&&(this.shown=v,n.style.setProperty("--state",v))}}),o.fromTo(h.el,{scale:1},{scale:h.maxScale,duration:.75,ease:zoomIn},0),touch||o.fromTo(n,{scale:.75},{scale:1,duration:.75,ease:"power3.in"},0),touch||o.fromTo(s,{clipPath:"inset(0 1rem)"},{clipPath:"inset(0 0rem)",duration:.75,ease:"power3.in"},0),o.fromTo(this,{pointsProgress:0},{pointsProgress:1,duration:1,ease:"power4.inOut"},0),o.fromTo(this,{state:0},{state:1,duration:.75,ease:zoomIn},0),o.to({},{duration:.5+.25*(l.length-1)},.75),o.fromTo(this,{animationProgress:0},{animationProgress:1e4,duration:o.totalDuration(),ease:"power1.out"},.75),o.fromTo(this,{state:1},{state:0,duration:.75,ease:zoomOut,immediateRender:!1},"-=1"),o.fromTo(h.el,{scale:h.maxScale},{scale:1,duration:.75,ease:zoomOut,immediateRender:!1},"-=1"),touch||o.fromTo(n,{scale:1},{scale:.75,duration:.75,ease:"power3.out",immediateRender:!1},"-=1"),touch||o.fromTo(s,{clipPath:"inset(0 0rem)"},{clipPath:"inset(0 1rem)",duration:.75,ease:"power3.out",immediateRender:!1},"-=1"),o.fromTo(this,{pointsProgress:1},{pointsProgress:0,duration:1,ease:"power4.inOut"},"-=1")}loadNextImage(){const t=Array.from(this.images).find(s=>!s.classList.contains("is-loaded"));t&&(t.complete?this.imageLoaded(t):t.addEventListener("load",()=>{this.imageLoaded(t)},{once:!0}))}imageLoaded(t){t.classList.add("is-loaded"),this.loadNextImage()}moveLetters(){const{speed:t,letters:s,animationProgress:e}=this;s.forEach((n,h)=>{const l=t*n.freq;n.ghosts.forEach((o,i)=>{let a=(e%l/l+i/n.total)%1/.7-.15;o.el.style.setProperty("--progress",String(a))})})}setPoints(){const{bounding:t}=this;this.points=[];const s=24,e=Math.ceil(t.width*1.2/s),n=Math.ceil(t.height*1.2/s),h=(t.width-e*s)*.5,l=(t.height-n*s)*.5,o=t.width*.5,i=t.height*.5;for(let a=0;a<e;a++)for(let u=0;u<n;u++){const r=a*s+h,c=u*s+l,g=o-r,f=i-c;this.points.push({x:r,y:c,dx:g,dy:f,m:Math.random(),flowX:0})}}movePoints(){const{points:t,animationProgress:s}=this;t.forEach(e=>{e.flowX=s*-.05%24})}drawPoints(){const{bounding:t,ctx:s,points:e,animationProgress:n,pointsProgress:h,last:l}=this,o=Math.round(n*100)/100,i=Math.round(h*100)/100;i===l.pointsProgress&&o===l.animationProgress||(s.clearRect(0,0,t.width,t.height),s.beginPath(),e.forEach(a=>{const u=a.x+a.dx*(1-h)*.2+a.flowX,r=a.y+a.dy*(1-h)*.2;s.rect(u,r,.5,.5)}),s.stroke(),l.pointsProgress=i,l.animationProgress=o)}tick(){const p=Math.max(Math.min(1,T.positionInViewport(this.el,"top")),0)*-1+(1-Math.max(Math.min(1,T.positionInViewport(this.el,"bottom")),0));p!==this.scrollProgress&&(this.scrollProgress=p,this.el.style.setProperty("--scroll-progress",String(p)))}}new B;
+ * The wall scrolls in under Who We Are and stays; from there scrolling moves along the strip of campaigns, and when you
+ * stop it settles on one. The arrows, a sideways swipe and the Tab key go from one to the next; a click opens it
+ * (project-detail.js). After the last one the city rises in front of the wall (camera.js, main-page.js).
+ *
+ * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
+ */
+import { E as events } from './emitter.js?v=e62fa0bd';
+import { CAMPAIGNS } from './campaigns.js?v=e62fa0bd';
+import { layBricks } from './work-wall.js?v=e62fa0bd';
+import { onSwipe } from './swipe.js?v=e62fa0bd';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=e62fa0bd';
+
+const CONFIG = {
+  step: 0.6,    // from one campaign to the next, in screens of scrolling
+  rest: 0.25,   // the first and the last one stay this long, in screens
+  settle: 180,  // ms after you stop scrolling
+  nudge: 0.18,  // scrolled further than this share of a step: on to the next one, less: back
+  ahead: 5,     // photos loaded before you reach them
+  follow: 0.24, // phones report their scrolling in steps; the strip follows softly (see main-page.js)
+};
+const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
+
+const el = document.querySelector('#work'), $ = s => el.querySelector(s);
+const stage = $('.wk-stage'), wall = $('.wk-wall'), gallery = $('.wk-gallery'), strip = $('.wk-strip');
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+const open = c => events.emit('project:open', { caption: c.name, src: c.cover, description: c.text, extraImages: c.photos });
+
+// ── what is on the page ──
+const cards = CAMPAIGNS.map((c, i) => {
+  const li = make('li', 'wk-card'), b = make('button', 'wk-open'), frame = make('span', 'wk-photo'), img = make('img');
+  b.type = 'button';
+  b.setAttribute('aria-label', `${c.name}: see the campaign`);
+  img.alt = ''; img.decoding = 'async'; img.style.objectPosition = c.focus;
+  const n = c.photos.length + 1;
+  frame.append(img, make('span', 'wk-more label', `${n} photo${n > 1 ? 's' : ''}${c.text ? ' · credits' : ''} ↗`));
+  b.append(frame);
+  b.addEventListener('click', () => open(c));
+  li.append(b, make('h3', 'wk-title', c.title));
+  if (c.line) li.append(make('p', 'wk-line', c.line));
+  if (c.tags.length) { const ul = make('ul', 'wk-tags'); ul.append(...c.tags.map(t => make('li', '', t))); li.append(ul); }
+  strip.append(li);
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) go(i); });
+  return { li, img, src: c.cover };
+});
+const infos = CAMPAIGNS.map(c => {
+  const d = make('div', 'wk-info'), b = make('button', 'btn btn-solid', 'See the campaign');
+  b.type = 'button';
+  b.insertAdjacentHTML('beforeend', '<svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5L9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>');
+  b.addEventListener('click', () => open(c));
+  d.append(make('p', '', c.blurb), b);
+  $('.wk-infos').append(d);
+  return d;
+});
+const roll = $('.wk-roll span'), track = $('.wk-track i'), arrows = [...el.querySelectorAll('[data-move]')];
+roll.append(...CAMPAIGNS.map((_, i) => make('b', '', two(i + 1))));
+$('.wk-of').textContent = `/${two(N)}`;
+el.style.setProperty('--run', CONFIG.rest * 2 + (N - 1) * CONFIG.step);
+
+// ── where you are ──
+let pitch = 0, unit = 1, wide = [],  shown = -1, glide = new Glide(CONFIG.follow), chasing = 0;
+const top = () => el.getBoundingClientRect().top + window.scrollY;
+/** Which campaign the scroll position is at: 0 = the first, 1.5 = halfway from the second to the third. */
+const at = () => clamp((-el.getBoundingClientRect().top / unit - CONFIG.rest) / CONFIG.step, 0, N - 1);
+/** …and the scroll position of a campaign. */
+const stop = i => top() + (CONFIG.rest + i * CONFIG.step) * unit;
+
+function measure() {
+  unit = stage.clientHeight;
+  pitch = N > 1 ? (cards[N - 1].li.getBoundingClientRect().left - cards[0].li.getBoundingClientRect().left) / (N - 1) : 0;
+  wide = [...roll.children].map(b => b.getBoundingClientRect().width);
+  layBricks(wall);
+  shown = -1;
+  frame();
+}
+
+function show(p) {
+  if (p === shown) return;
+  shown = p;
+  strip.style.transform = `translate3d(${(-p * pitch).toFixed(2)}px,0,0)`;
+  roll.style.transform = `translate3d(0,${(-p).toFixed(4)}em,0)`;
+  const a = Math.floor(p), z = Math.min(N - 1, a + 1); // 11 is narrower than 02: the total stays right beside it
+  roll.parentNode.style.width = `${(wide[a] + (wide[z] - wide[a]) * (p - a)).toFixed(2)}px`;
+  track.style.transform = `scaleX(${((p + 1) / N).toFixed(4)})`;
+  cards.forEach(({ li }, i) => li.style.setProperty('--lit', clamp(1 - Math.abs(p - i) * 2, 0, 1).toFixed(3)));
+  infos.forEach((d, i) => {
+    const o = smooth(clamp((0.46 - Math.abs(p - i)) / 0.16, 0, 1));
+    d.style.opacity = o.toFixed(3);
+    d.style.visibility = o ? 'visible' : 'hidden';
+    d.style.transform = `translate3d(0,${((1 - o) * (i < p ? -12 : 12)).toFixed(1)}px,0)`;
+  });
+  const i = Math.round(p);
+  arrows.forEach(b => b.setAttribute('aria-disabled', i + +b.dataset.move < 0 || i + +b.dataset.move >= N));
+}
+
+/** The photos near you are fetched, once the page is close. */
+function load(p) {
+  const { top: t, bottom } = el.getBoundingClientRect();
+  if (t > unit * 2 || bottom < -unit) return;
+  cards.forEach((c, i) => { if (!c.on && Math.abs(i - p) <= CONFIG.ahead) { c.on = true; c.img.src = c.src; } });
+}
+
+function frame() {
+  const p = reduced.matches ? Math.round(at()) : at();
+  load(p);
+  if (!touch || reduced.matches) show(p);
+  else if (!chasing && p !== shown) { chasing = performance.now(); requestAnimationFrame(chase); }
+}
+/** Phones: softly after the finger; straight there behind the curtain of a menu link, or when it was off screen. */
+function chase(now) {
+  const p = at(), jump = shown < 0 || document.querySelector('.curtain.is-on');
+  show(jump ? glide.set(p) : glide.go(p, now - chasing));
+  chasing = shown === p ? 0 : now;
+  if (chasing) requestAnimationFrame(chase);
+}
+
+// ── from one to the next ──
+let aim = null, settled = 0, timer = 0, finger = false;
+function go(i) {
+  aim = settled = clamp(i, 0, N - 1);
+  const y = stop(aim), { lenis } = window;
+  if (Math.abs(y - window.scrollY) < 2) return;
+  if (!lenis || reduced.matches) window.scrollTo(0, y); else lenis.scrollTo(y, { duration: 0.9, easing: smooth });
+}
+const move = d => go((aim ?? Math.round(at())) + d);
+arrows.forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') move(+b.dataset.move); }));
+onSwipe(gallery, move);
+
+/** You stopped scrolling: settle on a campaign, on in the direction you were going. */
+function settle() {
+  aim = null;
+  if (finger || document.querySelector('.is-scroll-blocked,dialog[open],.curtain.is-on')) return;
+  const p = at(), d = p - settled;
+  if (p <= 0 || p >= N - 1) { settled = p; return; } // on the way in or out nothing pulls at you
+  go(d > CONFIG.nudge ? Math.ceil(p - CONFIG.nudge) : d < -CONFIG.nudge ? Math.floor(p + CONFIG.nudge) : settled);
+}
+const soon = () => { clearTimeout(timer); timer = setTimeout(settle, CONFIG.settle); };
+window.addEventListener('touchstart', () => { finger = true; aim = null; }, { passive: true });
+for (const e of ['touchend', 'touchcancel']) window.addEventListener(e, t => { finger = t.touches.length > 0; soon(); }, { passive: true });
+window.addEventListener('wheel', () => { aim = null; }, { passive: true });
+
+onScroll(() => { frame(); soon(); });
+new ResizeObserver(measure).observe(stage);
+document.fonts?.ready.then(measure);
+measure();

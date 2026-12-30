@@ -2,10 +2,10 @@
  * Menu links. A page close by: a smooth scroll. Further away: a skyline rises over the screen, the page
  * changes behind it, and it rises on out of the way, instead of racing through everything in between.
  */
-import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=81018b4e';
-import { isNight } from './theme.js?v=81018b4e';
-import { reduced } from './scroll.js?v=81018b4e';
-import { S as ScrollTrigger } from './scroll-trigger.js?v=81018b4e';
+import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=e62fa0bd';
+import { isNight } from './theme.js?v=e62fa0bd';
+import { reduced } from './scroll.js?v=e62fa0bd';
+import { S as ScrollTrigger } from './scroll-trigger.js?v=e62fa0bd';
 
 const CONFIG = {
   near: 1.4,                             // screens: up to here it scrolls
@@ -74,7 +74,6 @@ export async function goTo(y) {
     await frames(2);
     ScrollTrigger.update();
     ScrollTrigger.getAll().forEach(t => t.getTween?.()?.progress(1));
-    if (window.gigsRoom?.cam) window.gigsRoom.cam.set = false;
     await wait(CONFIG.hold);
     await move('-200%', '-400%', CONFIG.away, CONFIG.easeAway);
   } finally {

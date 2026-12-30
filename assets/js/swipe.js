@@ -9,7 +9,7 @@ export function onSwipe(el, fn) {
   }, { passive: true });
 }
 
-// the photos of an opened gig
+// the photos of an opened campaign
 const box = document.querySelector('.js-lightbox');
 if (box) onSwipe(box, way => {
   const b = box.querySelector(way > 0 ? '.js-lightbox-next' : '.js-lightbox-prev');

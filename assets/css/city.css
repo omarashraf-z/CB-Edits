@@ -1,5 +1,5 @@
 /* City Boys, the merged look: the main page (from City Boys 3), the street, About and Who We Are.
-   Loaded after style.css, which still styles everything from Gigs down. Change the look here. */
+   Loaded after style.css, which still has the reset and the opened campaign; the Work page is in work.css. Change the look here. */
 @font-face{font-family:"ZT Nature";font-weight:100 900;font-display:swap;src:url(../fonts/zt-nature.woff2) format("woff2")}
 @font-face{font-family:"Gochi Hand";font-weight:400;font-display:swap;src:url(../fonts/gochi-hand.woff2) format("woff2")}
 @font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url(../fonts/space-mono-400.woff2) format("woff2")}
@@ -15,7 +15,6 @@
   --wall:#1c1b1a; --frame:#121212; --sill:#3b3a38;
   --pane:#f2eee6; --pane-ink:#0a0a0a; --off:#2f2e2c; --off-ink:#f2eee6;
   --glow:0 0 0 rgba(255,186,96,0);
-  --gw:#b5b1a9; /* the Gigs building: the joints between its bricks */
   --theme-time:1.2s;
   --header-h:60px;
   /* one design unit: 1px of the 1440 x 900 design, scaled to the screen */
@@ -26,9 +25,8 @@
   --wall:#0f0f0e; --frame:#060606; --sill:#1c1b1a;
   --pane:#f2eee6; --off:#1f1e1d;
   --glow:0 0 5rem rgba(255,186,96,.2);
-  --gw:#191817;
 }
-/* Gigs and the shopfront keep their design, in the main page's off-white instead of cream */
+/* These keep their design, in the main page's off-white instead of cream */
 .theme-contrasted{--color-primary:#f2eee6;--color-white:#f4f3f0;--color-secondary:#0a0a0a;--color-shadow:#4a4846}
 @media (max-width:600px){:root{--header-h:54px}}
 
@@ -41,7 +39,7 @@
 .hd a:focus-visible,.hd button:focus-visible,.btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
 /* ── header ── */
-/* keep --header a touch see-through: a fully solid bar makes Chrome trim the wrong edge of the 3D room under it */
+/* keep --header a touch see-through: a fully solid bar can make Chrome trim the wrong edge of what is under it */
 .hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:stretch;height:var(--header-h);background:var(--header);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--display);letter-spacing:0;transition:background-color var(--theme-time),color var(--theme-time),border-color var(--theme-time)}
 .hd a{color:inherit;text-decoration:none}
 .hd-cell{display:flex;align-items:center;gap:10px;padding:0 24px;border-right:1px solid var(--line);transition:border-color var(--theme-time),background-color var(--theme-time),color var(--theme-time)}
@@ -129,7 +127,6 @@
 
 .s-about.astro-am7g2yfn:after{display:none}
 
-
 /* About: three cloth banners tied across the street, like the ones all over Cairo (banners.js draws cloth and ropes) */
 .ab-win{--cloth:#f8f5ee;--fold:#dfd9cd;--hem:#cfc8ba;--rope:#1c1b1a;--shade:rgba(40,34,26,.16);position:relative;padding-top:2.6rem;color:#0a0a0a}
 [data-theme=night] .ab-win{--cloth:#ece6da;--fold:#cdc5b6;--hem:#b9b0a0;--rope:#8a837a;--shade:rgba(0,0,0,.4)}
@@ -175,7 +172,7 @@
 .bw-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .b-name{fill:var(--tx);font-family:var(--display);font-weight:800;letter-spacing:-.03em;transition:fill var(--theme-time)}
 .b-name{text-rendering:geometricPrecision}
-/* a foot below its doors, hidden by the Gigs roof: nothing can show between the two */
+/* a foot below its doors, hidden by the roof of the brick building: nothing can show between the two */
 .bd:after{content:"";position:absolute;left:3%;right:3%;top:calc(100% - 1px);height:60px;background:var(--st2)}
 .bd-crest{position:absolute;z-index:2;transform:translate(-50%,-50%);color:#f2eee6}
 .bd-crest .mono{display:block;width:100%;height:auto}
@@ -196,47 +193,15 @@
 }
 @media (prefers-reduced-motion:reduce){.rm{transition-duration:.01s;transition-delay:0s}}
 
-/* nothing of the Gigs building is kept in graphics memory while it's off screen */
-.s-work.is-out-of-view .s__inner{visibility:hidden}
-.s-work.is-out-of-view :is(.s__mask,.s__mask *){will-change:auto!important}
+/* sections far off screen take no graphics memory */
+
 .is-far{visibility:hidden}
 .is-far *{will-change:auto!important}
-
-/* ── the Gigs building: the main page's buildings, close up (gigs-facade.js). Brick, by day and by night ── */
-.s-work.astro-doefkd43{--color-building:var(--gw)}
-.s-work .s__mask__path-outer,.s-work .s__inner,.s__facade path{transition:fill var(--theme-time),background-color var(--theme-time)}
-.s__facade{--b1:#d3cfc8;--b2:#c9c5bd;--b3:#dcd9d3;--con:#e9e6e0;--con2:rgba(40,32,24,.2);--home:#5b5650;--empty:#2b2a29;--curtain:#cfcac1;--ac:#efece6;--ac2:#aaa59c}
-[data-theme=night] .s__facade{--b1:#2d2b29;--b2:#262422;--b3:#33312e;--con:#3e3b38;--con2:rgba(0,0,0,.35);--home:#e9c98c;--empty:#0d0c0c;--curtain:#f7e6c4;--ac:#5d5851;--ac2:#332f2b}
-.s__facade__brick1{fill:var(--b1)}.s__facade__brick2{fill:var(--b2)}.s__facade__brick3{fill:var(--b3)}.s__facade__beam{fill:var(--con)}.s__facade__beam-lo{fill:var(--con2)}
-.s__facade__wall-frame{fill:var(--hi)}.s__facade__wall-lit{fill:var(--home)}.s__facade__wall-glass{fill:var(--empty)}.s__facade__curtain{fill:var(--curtain);opacity:.85}.s__facade__wall-bar{fill:var(--ir)}
-.s__facade__ac{fill:var(--ac)}.s__facade__ac-lo,.s__facade__ac-fan{fill:var(--ac2)}.s__facade__ac-line{fill:none;stroke:var(--ac);stroke-width:1.5}.s__facade__cable{fill:none;stroke:var(--ir);stroke-width:2}
-.s__sheet{position:absolute;overflow:visible;transform-origin:0 0;pointer-events:none;will-change:transform}
-/* the window and the note are ways in */
-.s-work .s__hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}
-.s-work:is(.is-inside,.is-covered) :is(.s__hit,.s__note,.s__note *){pointer-events:none}
-/* the note on the wall */
-.s__note{pointer-events:auto;cursor:pointer}
-.s__note text{font:400 50px var(--hand);fill:var(--orange)}
-.s__note path{fill:none;stroke:var(--orange);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-.s__note:hover path{transform:translate(9px,4px)}
-.s__note:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
-.s-work .s__mask__path-inner{display:none}
-.s-work .s__inner.astro-doefkd43{clip-path:none!important;will-change:auto} /* the room is as wide as the screen all the way in */
-.s__facade{--hi:#e9e6e0;--lt:#f9f8f5;--lo:#aaa59c;--sh:#8f8a82;--ir:#171615;--wd:#34322f;--slat:#56534e}
-[data-theme=night] .s__facade{--hi:#5d5851;--lt:#78716a;--lo:#2d2a26;--sh:#0f0e0d;--ir:#0a0a09;--wd:#2c2825;--slat:#4a443e}
-.s__facade :is(.s__facade__stone,.s__facade__glass-frame,.s__facade__stone-lo){fill-rule:evenodd}
-.s__facade__stone,.s__facade__key,.s__facade__slab{fill:var(--hi)}.s__facade__edge{fill:var(--lt)}.s__facade__stone-lo,.s__facade__key-lo,.s__facade__bracket{fill:var(--lo)}.s__facade__under{fill:var(--sh)}
-.s__facade__glass-frame{fill:#111010}.s__facade__shutter{fill:var(--wd)}.s__facade__rail{fill:var(--ir)}
-.s__facade__slat,.s__facade__iron{fill:none;stroke:var(--slat);stroke-width:1.6}.s__facade__iron{stroke:var(--ir);stroke-width:1.5}
-.s__facade .s__facade__pane{fill:#111010;stroke:none}
-.s__facade .s__facade__pane-bars{stroke:#111010}
-.s__facade .s__facade__pane-glass{fill:#141312;fill-opacity:.34}
-.s__facade .s__facade__pane-shine{fill:#fff;fill-opacity:.08}
 
 /* ── a project, opened ── */
 /* in the middle when it fits; on short screens it starts under the close button and scrolls */
 project-detail.project-detail{height:100vh;height:100dvh}
-/* the page behind stays exactly where it is while a gig is open */
+/* the page behind stays exactly where it is while a campaign is open */
 html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{height:auto;overflow:visible}
 project-detail.project-detail .project-detail__content.project-detail__content{height:100%;min-height:0;padding-top:4.75rem;padding-bottom:3rem;justify-content:flex-start;overscroll-behavior:contain}
 project-detail.project-detail .project-detail__content>*{flex:none}
@@ -252,7 +217,7 @@ project-detail.project-detail .project-detail__close.project-detail__close:hover
 project-detail.project-detail .project-detail__close-icon.project-detail__close-icon{color:var(--bg);font-family:var(--display)}
 @media (max-width:767px){project-detail.project-detail .project-detail__title.project-detail__title{font-size:1.7rem}project-detail.project-detail .project-detail__description.project-detail__description{font-size:.8rem}}
 
-/* ── the last page (from City Boys 3): pinned behind the Gigs building, which slides up off it ── */
+/* ── the last page (from City Boys 3): over the brick wall ── */
 .ct-stage{position:relative;overflow-x:clip}
 .ct{--in:1;position:sticky;bottom:0;z-index:1;height:100vh;height:100svh;overflow:hidden;background:var(--sky);color:var(--ink);font-family:var(--display);letter-spacing:0;transition:background-color var(--theme-time),color var(--theme-time)}
 .ct .ct-sky{position:absolute;inset:0;height:100%;margin:0}
@@ -295,27 +260,13 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 .hit-alt{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5;opacity:.6}
 .hit-alt a{color:inherit}
 @media (max-width:600px){.hit-form form{padding:24px 20px}.hit-form h3{font-size:30px}}
-/* its flat roof: the Who We Are building stands right on it, and its windows start below */
-.s-work.astro-doefkd43:before{display:block;top:0;left:0;z-index:6;width:100%;height:17px;background:linear-gradient(#f7f5f1 0 9px,#a39e94 9px)}
-[data-theme=night] .s-work.astro-doefkd43:before{background:linear-gradient(#4b4844 0 9px,#0b0b0a 9px)}
-.gigs-roof{position:absolute;bottom:100%;width:150px;height:78px;fill:#a39e94;pointer-events:none}
-.gigs-roof--l{left:5vw}.gigs-roof--r{right:6vw}
-[data-theme=night] .gigs-roof{fill:#3e3b38}
-@media (max-width:1080px){.gigs-roof{display:none}}
+/* after the work (camera.js): the wall stays where it is, the skyline rises in front of it, and the sky covers it */
 
-/* the window you fly in through: a square in the middle of the wall */
-.s-work.astro-doefkd43 .s__outer .s__ruler.astro-doefkd43{--size:min(40lvh,56vw);left:calc(50% - var(--size)/2);top:calc(50lvh - var(--size)/2);width:var(--size);height:var(--size)}
-
-/* after Gigs (camera.js): the wall stays where it is, the skyline rises in front of it, and the sky covers it */
-.s-work.astro-doefkd43,.s-work.astro-doefkd43 .s__outer.astro-doefkd43{height:calc(var(--height) + 100lvh)}
-.s-work.astro-doefkd43{background:none}
 .ct-stage{background:var(--sky);transition:background-color var(--theme-time)}
 .ct-stage .ct{z-index:3;margin-top:-100vh;margin-top:-100svh;background:none}
 .ct:before{content:"";position:absolute;inset:0;background:var(--sky);opacity:var(--cover,1);transition:background-color var(--theme-time)}
 .ct[inert]{pointer-events:none}
 .ct-start{position:relative;top:-60vh;height:0;pointer-events:none}
-.s-work.is-leaving{pointer-events:none}
-.s-work.is-gone{visibility:hidden;pointer-events:none}
 
 /* the curtain for menu links (curtain.js): a skyline that rises over the page, under the header */
 .curtain{position:fixed;inset:0;z-index:40;overflow:hidden;visibility:hidden}
@@ -339,25 +290,8 @@ project-detail.project-detail .project-detail__close-icon.project-detail__close-
 body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opacity:.1;background:url(../images/grain.png) 0 0/180px}
 @media (max-width:767px){.hd-cb{width:34px;height:34px}.cx-wm{width:min(78vw,340px)}}
 
-/* the name under the gig in front of you (gigs-room.js) */
-.gig-cap{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;gap:7px;width:max-content;max-width:92vw;color:#f2eee6;font-family:var(--display);letter-spacing:0;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.4);opacity:0;pointer-events:none;will-change:transform,opacity}
-.gig-cap strong{font-size:clamp(22px,2.3vw,36px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:none}
-.gig-cap .label{opacity:.85}
-/* the arrows beside it, to the next gig and back: one thin light line */
-.gig-go{position:absolute;z-index:3;display:grid;place-items:center;padding:0;border:0;background:none;color:#f2eee6;cursor:pointer;opacity:0;visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s}
-.gig-go:focus-visible{opacity:1!important}
-.gig-go svg{width:88%;height:88%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7;filter:drop-shadow(0 1px 7px rgba(0,0,0,.6));transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-.gig-go--back svg{scale:-1 1}
-@media (hover:hover){.gig-go:hover{color:var(--orange)}.gig-go:hover svg{transform:translateX(8%)}}
-.gig-go:active svg{transform:translateX(10%) scale(.94)}
-.gig-go:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-/* phones: a label on the wall, like in a gallery, so it reads over any furniture */
-@media (max-width:767px){
-  .gig-cap{padding:11px 16px 12px;background:var(--bg);color:var(--ink);text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.28)}
-  .gig-cap .label:last-child{color:var(--orange-ink,var(--ink));opacity:1}
-}
-/* phones: sideways is for the next gig, up and down for scrolling */
-@media (pointer:coarse){.s-work,project-detail.project-detail .js-lightbox{touch-action:pan-y pinch-zoom}}
+/* phones: sideways is for the next photo, up and down for scrolling */
+@media (pointer:coarse){project-detail.project-detail .js-lightbox{touch-action:pan-y pinch-zoom}}
 @media (max-width:767px){
   .hit-field input,.hit-field textarea{font-size:16px} /* any smaller and iPhones zoom in on the form */
   .hit-form .hit-close{width:44px;height:44px;margin:-6px -12px -6px 0}
@@ -372,7 +306,7 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
   .ct-copy{gap:28px;padding:52px 40px 0}.ct-head h2{font-size:min(11vw,104px)}
 }
 @media (max-width:767px){
-  /* an opened gig: its photos fill the two columns, the same gap both ways */
+  /* an opened campaign: its photos fill the two columns, the same gap both ways */
   project-detail.project-detail .project-detail__grid-image{width:100%;max-width:min(13rem,23vh)}
 }
 
@@ -391,7 +325,7 @@ body:after{content:"";position:fixed;inset:0;z-index:900;pointer-events:none;opa
 
 /* ── phones and tablets ── */
 html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{background-color:var(--sky)}
-.s__facade__ground{fill:var(--gw)}
+
 .cx-layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
 :root{--under:0px;--near:#1c1b1a}[data-theme=night]{--near:#0b0b0a}
 @media (pointer:coarse){
@@ -400,40 +334,32 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   .ab-inner{margin-bottom:-3px;will-change:auto}.ab-win,.bd{will-change:auto}
   .street-still{position:absolute;top:0;left:0;z-index:0;pointer-events:none}.street-still.is-right{left:auto;right:0}
   /* iPhones colour the part behind the clock like the header, if it is solid and nothing lies on top of it: no film grain here */
-  @supports (-webkit-touch-callout:none){.hd{background-color:var(--bg)}} /* only there: under a header without any see-through, Chrome leaves out a strip of the room */
+  @supports (-webkit-touch-callout:none){.hd{background-color:var(--bg)}} /* only there: under a header without any see-through, Chrome can leave out a strip of the page */
   body:after{display:none}
   /* nothing that isn't open may depend on the address bar: the phone would lay out the page again for every step it moves */
   project-detail.project-detail:not([data-state=open]),project-detail.project-detail .js-lightbox:not([data-state=open]){height:100svh}
   project-detail.project-detail:not([data-state=open]){visibility:hidden;transition:opacity .4s,visibility 0s .4s}
   /* cutting out shapes makes the phone put the whole page together again for every frame: simple edges only */
   .site-wrapper.astro-j7pv25f6{clip-path:none;overflow-x:clip}
-  .s-work.astro-doefkd43 .s__outer.astro-doefkd43{clip-path:none}
-  .s-work.astro-doefkd43 .s__inner.astro-doefkd43{position:sticky;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;transform:none}
-  .s-work .s__scene.astro-doefkd43 :is(.s__scene__work,.s__scene__letter),.s-work .s__scene.astro-doefkd43{will-change:auto;perspective:none}
-  .s-work .s__scene.astro-doefkd43 .s__scene__work.js-work{display:none}
-  .s-work .s__canvas,.s-work .s__title{display:none}
-  /* painted into pictures (bitmap.js, gigs-facade.js) */
+
+  /* painted into pictures (bitmap.js) */
   .bd-face.is-painted path:not([id]){display:none}
-  .is-painted svg{display:none}
-  .s__picture.s__note{pointer-events:auto}
-  .s__press{position:absolute;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .s-work:is(.is-inside,.is-covered) .s__press{pointer-events:none}
+
   .ct:before{display:none}.ct-fade{position:absolute;inset:0;background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
   .ct-fade,.ct-copy,.ct-strip{will-change:opacity,transform}
   .ct:not([style*=visibility]){visibility:hidden} /* also before the scripts are here */
-  .s__picture{position:absolute;pointer-events:none;will-change:transform}
-  .is-through .s__mask{visibility:hidden}
-  .bd-face path,.s__facade path{transition:none}
+
+  .bd-face path{transition:none}
   /* the rooms' lights: see-through over black instead of a filter */
   .rm{filter:none;opacity:.3;transition-property:opacity}.is-revealed .rm{opacity:1}
 }
 /* iPhones show the page behind their address bar, below what they call the screen: every pinned scene goes on there */
 @supports (-webkit-touch-callout:none){:root{--under:96px}}
-.s-work .s__room{height:calc(100% + var(--under))}
+
 @media (pointer:coarse){
-  .cx-stage>.cx-sky,.s-work .s__mask-outer.astro-doefkd43{overflow-x:clip;overflow-y:visible}
+  .cx-stage>.cx-sky{overflow-x:clip;overflow-y:visible}
   .ct-stage{overflow:clip}
-  .s-work .s__mask__svg.js-mask-svg{overflow:visible}
+
   .cx-stage>.cx-sky:after{content:"";position:absolute;z-index:30;left:0;right:0;top:calc(100% - 1px);height:calc(var(--under) + 1px);background:var(--near);transition:background-color var(--theme-time)}
   .hd.is-open .hd-nav{box-shadow:0 var(--under) 0 var(--near)}
   .curtain{bottom:calc(var(--under)*-1)}
