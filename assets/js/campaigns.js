@@ -11,6 +11,32 @@
  */
 export const CAMPAIGNS = [
   {
+    "id": "streetwear-7zqlv",
+    "title": "Streetwear",
+    "line": "",
+    "name": "Streetwear",
+    "blurb": "",
+    "tags": [
+      "photography",
+      "film",
+      "video",
+      "production",
+      "creative production",
+      "direction",
+      "styling",
+      "art direction"
+    ],
+    "cover": "assets/images/campaigns/streetwear-7zqlv-36b6bje4m6.webp",
+    "focus": "50% 50%",
+    "photos": [
+      "assets/images/campaigns/streetwear-7zqlv-buxihd04ip.webp",
+      "assets/images/campaigns/streetwear-7zqlv-bfxxe7mdqs.webp",
+      "assets/images/campaigns/streetwear-7zqlv-cq6ln8oktg.webp",
+      "assets/images/campaigns/streetwear-7zqlv-a8p9gxh27f.webp"
+    ],
+    "credits": []
+  },
+  {
     "id": "sameer-x-mazen",
     "title": "Sameer x Mazen",
     "line": "",
