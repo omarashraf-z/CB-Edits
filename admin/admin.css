@@ -5,7 +5,6 @@
 [data-theme=night]{--bg:#0e0e0d;--card:#191817;--ink:#f2eee6;--soft:rgba(242,238,230,.66);--line:rgba(255,255,255,.18);--bad:#ff8a80;--good:#7fd6a0;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* only for screen readers */
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "ZT Nature",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2{margin:0;font-weight:900;letter-spacing:-.05em;line-height:.95}h1{font-size:clamp(38px,7vw,60px)}h2{font-size:26px}
 p{margin:0}a{color:inherit}ol{margin:0;padding-left:1.3em}ol li{margin:8px 0}
@@ -71,7 +70,11 @@ textarea{min-height:92px;resize:vertical}
 .busy .btn{margin-top:24px}
 @keyframes beat{to{opacity:.35}}
 .error{padding:12px 14px;border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
-.login{display:grid;gap:22px;max-width:560px}.check{display:flex;align-items:center;gap:10px}.check input{width:20px;height:20px;accent-color:var(--orange)}
+.login{display:grid;gap:22px;max-width:440px;margin:0 auto}
+.is-out .top{display:none}.is-out main{padding-top:clamp(40px,11vh,110px)}
+.logo{margin-bottom:14px;line-height:0}
+.logo a{display:block;width:min(300px,76%);margin:0 auto;aspect-ratio:1510/630;background:currentColor;-webkit-mask:url(../assets/images/logo.svg) center/contain no-repeat;mask:url(../assets/images/logo.svg) center/contain no-repeat}
+.login .btn{width:100%}.check{display:flex;align-items:center;gap:10px}.check input{width:20px;height:20px;accent-color:var(--orange)}
 details{padding:14px 16px;background:var(--card)}summary{cursor:pointer;font-weight:700}
 @media (max-width:640px){.two{grid-template-columns:1fr}main{padding-top:26px}.head .btn{width:100%}.row{gap:8px}.photos{grid-template-columns:1fr 1fr;gap:10px}.photo .tools .link{padding:10px 5px;font-size:13px}.photo .grip{width:30px}}
 @media (prefers-reduced-motion:reduce){.busy li.on:before{animation:none}}
