@@ -34,6 +34,12 @@ export const CAMPAIGNS = [
       "assets/images/campaigns/streetwear-7zqlv-cq6ln8oktg.webp",
       "assets/images/campaigns/streetwear-7zqlv-a8p9gxh27f.webp"
     ],
+    "film": {
+      "src": "assets/video/streetwear-7zqlv-2bb468.mp4",
+      "small": "assets/video/streetwear-7zqlv-2bb468-720.mp4",
+      "poster": "assets/video/streetwear-7zqlv-2bb468.webp",
+      "ratio": "1920 / 1080"
+    },
     "credits": []
   },
   {
