@@ -2,7 +2,7 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=14002c99';
+import * as github from './github.js?v=ee54fb6e';
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
@@ -98,7 +98,7 @@ function login(problem) {
     } catch (e) { error.textContent = e.message; error.hidden = false; go.disabled = false; go.textContent = 'Log in'; }
   };
   go.onclick = enter; name.onkeydown = key.onkeydown = e => { if (e.key === 'Enter') enter(); };
-  app.replaceChildren(make('div.login', {}, make('h1', {}, 'Campaigns'), make('p', {}, 'Log in to add or change campaigns.'), error, make('label.field', {}, make('span.label', {}, 'Username'), name), make('label.field', {}, make('span.label', {}, 'Passkey'), key),
+  app.replaceChildren(make('div.login', {}, make('h1.unseen', {}, 'Log in'), error, make('label.field', {}, make('span.label', {}, 'Username'), name), make('label.field', {}, make('span.label', {}, 'Passkey'), key),
     make('label.check', {}, keep, 'Keep me logged in on this device (only on your own)'), make('div', {}, go),
     make('details', {}, make('summary', {}, 'How do I get a passkey?'), make('ol', {},
       make('li', {}, 'Open ', make('a', { href: 'https://github.com/settings/personal-access-tokens/new?name=City+Boys+admin&description=Admin+page+of+the+website&contents=write&expires_in=365', target: '_blank', rel: 'noopener' }, 'this page on GitHub'), ' and log in with the account that owns the website.'),
