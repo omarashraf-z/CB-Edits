@@ -103,8 +103,8 @@
 }
 /* phones and upright tablets: title and count, the photos, the button and the arrows; all of it in the middle of the wall */
 @media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){
-  .wk{--left:22px;--head:84px;--foot:64px;--small:.88;--ph:min(100svh - var(--header-h) - 250px,94vw);
-    --above:calc(var(--header-h) + (100svh - var(--header-h) - var(--head) - var(--ph) - var(--cap) - var(--foot))/2);--top:calc(var(--above) + var(--head))}
+  .wk{--left:22px;--head:84px;--foot:64px;--sign:41px;--small:.88;--ph:min(100svh - var(--header-h) - 277px,94vw);
+    --above:calc(var(--header-h) + (100svh - var(--header-h) - var(--head) - var(--ph) - var(--cap) - var(--foot) - var(--sign))/2);--top:calc(var(--above) + var(--head))}
   .wk-column,.wk-track,.wk-slate,.wk-info p,.wk-info .wk-did{display:none}
   .wk-panel{right:var(--left);top:var(--above);display:block;width:auto;height:calc(var(--head) + var(--ph) + var(--cap) + var(--foot));pointer-events:none}
   .wk .wk-head h2{margin-top:8px;font-size:min(10.4vw,44px);line-height:.9}
@@ -118,7 +118,7 @@
   .wk-room:before{background:linear-gradient(rgba(236,233,227,.4),rgba(236,233,227,.2))}
 }
 @media (min-width:600px) and (max-aspect-ratio:9/10){
-  .wk{--left:40px;--head:124px;--foot:76px;--ph:min(100svh - var(--header-h) - 330px,76vw)}
+  .wk{--left:40px;--head:124px;--foot:76px;--ph:min(100svh - var(--header-h) - 345px,76vw)}
   .wk .wk-head h2{font-size:66px}.wk-num{font-size:34px}.wk-strip{column-gap:22px}
 }
 @media (pointer:coarse){
@@ -129,7 +129,7 @@
   .wk-panel{transition:opacity .28s}
   .wk-num{contain:layout}
 }
-/* phones and tablets have no room under the photos: there the sign is in the corner of the last photo */
-@media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){.wk-down{right:calc(100% - var(--left) - var(--pw) + 12px);top:calc(var(--top) + var(--ph) - 44px);bottom:auto}}
-@media (max-height:560px) and (min-aspect-ratio:9/10){.wk-down{right:calc(var(--left) + 12px);top:calc(var(--top) + var(--ph) - 44px);bottom:auto}}
+/* phones and tablets: the sign is under the arrows (--sign keeps that room free) */
+@media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){.wk-down{right:var(--left);top:calc(var(--above) + var(--head) + var(--ph) + var(--cap) + var(--foot) + 10px);bottom:auto}}
+@media (max-height:560px) and (min-aspect-ratio:9/10){.wk-down{right:calc(100% - var(--left) - var(--side));top:calc(var(--top) + var(--ph) + 12px);bottom:auto}}
 @media (max-width:350px){.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */
