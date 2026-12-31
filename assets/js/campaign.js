@@ -2,10 +2,10 @@
  * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its film, if there is one, and all its photos on the right.
  * Click a photo to see it on its own. The look is in assets/css/campaign.css, the campaigns in campaigns.js.
  */
-import { CAMPAIGNS } from './campaigns.js?v=37b78c06';
-import { makeFilm } from './film.js?v=37b78c06';
-import { onSwipe } from './swipe.js?v=37b78c06';
-import { reduced } from './scroll.js?v=37b78c06';
+import { CAMPAIGNS } from './campaigns.js?v=7437ff19';
+import { makeFilm } from './film.js?v=7437ff19';
+import { onSwipe } from './swipe.js?v=7437ff19';
+import { reduced } from './scroll.js?v=7437ff19';
 
 const STRETCH = 1.2; // a photo on its own is never enlarged further past its own pixels: it would go soft
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -52,10 +52,11 @@ function words(i) {
   if (c.line) body.append(make('p', 'cg-line', c.line));
   if (c.blurb) body.append(make('p', 'cg-blurb', c.blurb));
   if (c.tags.length) { const ul = make('ul', 'cg-tags'); ul.append(...c.tags.map(t => make('li', '', t))); body.append(ul); }
-  if (c.credits.length) { const ul = make('ul', 'cg-credits'); ul.append(...c.credits.map(credit)); body.append(make('h3', 'label', 'Credits'), ul); }
+  const parts = [body]; // on phones the film and the photos come between these two (campaign.css)
+  if (c.credits.length) { const who = make('div', 'cg-who'), ul = make('ul', 'cg-credits'); ul.append(...c.credits.map(credit)); who.append(make('h3', 'label', 'Credits'), ul); parts.push(who); }
   const on = button('cg-on', '', `Next campaign: ${CAMPAIGNS[next].name}`, () => { show(next); closer.focus({ preventScroll: true }); });
   on.append(make('span', 'label', 'Next campaign'), make('strong', '', CAMPAIGNS[next].title), make('i', '', '→'));
-  side.replaceChildren(body, on);
+  side.replaceChildren(...parts, on);
 }
 
 /**
