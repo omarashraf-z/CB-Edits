@@ -2,7 +2,7 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=cec48a51';
+import * as github from './github.js?v=7b601448';
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
@@ -99,13 +99,7 @@ function login(problem) {
   };
   go.onclick = enter; name.onkeydown = key.onkeydown = e => { if (e.key === 'Enter') enter(); };
   app.replaceChildren(make('div.login', {}, make('h1.logo', {}, make('a', { href: '../', 'aria-label': 'City Boys: to the website' })), error, make('label.field', {}, make('span.label', {}, 'Username'), name), make('label.field', {}, make('span.label', {}, 'Passkey'), key),
-    make('label.check', {}, keep, 'Keep me logged in on this device (only on your own)'), make('div', {}, go),
-    make('details', {}, make('summary', {}, 'How do I get a passkey?'), make('ol', {},
-      make('li', {}, 'Open ', make('a', { href: 'https://github.com/settings/personal-access-tokens/new?name=City+Boys+admin&description=Admin+page+of+the+website&contents=write&expires_in=365', target: '_blank', rel: 'noopener' }, 'this page on GitHub'), ' and log in with the account that owns the website.'),
-      make('li', {}, 'Token name: City Boys admin. Expiration: choose how long it should work, for example a year.'),
-      make('li', {}, 'Repository access: "Only select repositories", then choose CB-Edits.'),
-      make('li', {}, 'Permissions: Repository permissions, Contents: "Read and write". Nothing else.'),
-      make('li', {}, 'Generate the token, copy it and paste it here. Treat it like a password: GitHub shows it only once.')))));
+    make('label.check', {}, keep, 'Keep me logged in on this device (only on your own)'), make('div', {}, go)));
   (name.value ? key : name).focus();
 }
 out.onclick = () => { if ((half?.() || news().length) && !confirm('Your changes are not published yet. Log out anyway?')) return; forget(STORE, WHO); who = ''; github.useKey(''); base = null; half = null; login(); };
