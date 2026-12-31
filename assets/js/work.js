@@ -8,10 +8,10 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=276fd8ec';
-import { CAMPAIGNS } from './campaigns.js?v=276fd8ec';
-import { layBricks } from './work-wall.js?v=276fd8ec';
-import { Glide, clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=276fd8ec';
+import { openCampaign } from './campaign.js?v=e38d3953';
+import { CAMPAIGNS } from './campaigns.js?v=e38d3953';
+import { layBricks } from './work-wall.js?v=e38d3953';
+import { Glide, clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=e38d3953';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling
@@ -119,6 +119,7 @@ function show(p) {
   });
   if (!turned) return;
   show.i = i;
+  el.classList.toggle('is-last', i === N - 1); // the sign: there is more below
   arrows.forEach(b => b.setAttribute('aria-disabled', i + +b.dataset.move < 0 || i + +b.dataset.move >= N));
 }
 
