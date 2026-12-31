@@ -2,7 +2,7 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=7b601448';
+import * as github from './github.js?v=276fd8ec';
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
@@ -49,18 +49,48 @@ const news = () => {
 // ── moving things around: with the grip, or the arrow keys on it ──
 function sortable(box, done) {
   const finish = () => done([...box.children].map(e => +e.dataset.i));
+  // While you drag, nothing really moves: the one you hold follows you and the others make room. The new order counts when you let go.
   box.addEventListener('pointerdown', e => {
     const grip = e.target.closest('.grip'), item = grip?.closest('[data-i]');
-    if (!item) return;
-    e.preventDefault(); grip.setPointerCapture(e.pointerId); item.classList.add('is-dragged');
-    const move = m => {
-      const over = document.elementsFromPoint(m.clientX, m.clientY).map(x => x.closest('[data-i]')).find(x => x && x !== item && x.parentNode === box);
-      if (m.clientY < 90) scrollBy(0, -12); else if (m.clientY > innerHeight - 110) scrollBy(0, 12);
-      if (over) box.insertBefore(item, item.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING ? over.nextSibling : over);
+    if (!item || e.button || box.classList.contains('is-sorting')) return;
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const all = [...box.children], from = all.indexOf(item);
+    const spots = all.map(x => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height }; }), me = spots[from];
+    const rows = spots.every(s => Math.abs(s.x - me.x) < 2); // a list, or photos beside each other
+    const start = { x: e.clientX, y: e.clientY + scrollY }, lowest = document.documentElement.scrollHeight - innerHeight;
+    const keep = (v, a, b) => Math.min(b, Math.max(a, v)), left = Math.min(...spots.map(s => s.x)), top = Math.min(...spots.map(s => s.y)), right = Math.max(...spots.map(s => s.x + s.w)), bottom = Math.max(...spots.map(s => s.y + s.h));
+    let to = from, x = e.clientX, y = e.clientY, frame = 0;
+    box.classList.add('is-sorting'); item.classList.add('is-dragged');
+    const draw = () => {
+      const dx = rows ? 0 : keep(x - start.x, left - me.x, right - me.x - me.w), dy = keep(y + scrollY - start.y, top - me.y, bottom - me.y - me.h); // never out of the list
+      const cx = me.x + me.w / 2 + dx, cy = me.y + me.h / 2 + dy;
+      if (rows) to = spots.filter((s, i) => i !== from && s.y + s.h / 2 < cy + (i < from ? -me.h / 2 : me.h / 2)).length; // its edge passed the middle of that one
+      else to = spots.reduce((best, s, i) => { const d = Math.hypot(s.x + s.w / 2 - cx, s.y + s.h / 2 - cy); return d < best.d ? { d, i } : best; }, { d: Infinity }).i;
+      item.style.transform = `translate(${dx}px,${dy}px)`;
+      all.forEach((o, i) => {
+        if (o === item) return;
+        const step = i > from && i <= to ? -1 : i < from && i >= to ? 1 : 0, s = spots[i], n = spots[i + step];
+        o.style.transform = !step ? '' : rows ? `translateY(${step * me.h}px)` : `translate(${n.x - s.x}px,${n.y - s.y}px)`;
+      });
     };
-    const end = () => { grip.removeEventListener('pointermove', move); item.classList.remove('is-dragged'); finish(); };
+    const tick = () => { // near the top or the bottom of the screen the page moves along
+      const up = Math.max(0, 90 - y), down = Math.max(0, y - (innerHeight - 120));
+      if (up || down) scrollTo({ top: keep(scrollY + Math.min(16, (up + down) / 5) * (up ? -1 : 1), 0, lowest), behavior: 'instant' });
+      draw(); frame = requestAnimationFrame(tick);
+    };
+    const move = m => { x = m.clientX; y = m.clientY; };
+    const end = ev => {
+      cancelAnimationFrame(frame);
+      for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.removeEventListener(k, end);
+      grip.removeEventListener('pointermove', move);
+      if (ev.type === 'pointerup') { move(ev); draw(); } else to = from;
+      box.classList.remove('is-sorting'); item.classList.remove('is-dragged'); all.forEach(o => { o.style.transform = ''; });
+      if (to === from) return;
+      const order = all.filter(o => o !== item); order.splice(to, 0, item); box.replaceChildren(...order); finish();
+    };
     grip.addEventListener('pointermove', move);
-    grip.addEventListener('lostpointercapture', end, { once: true });
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(k, end);
+    tick();
   });
   box.addEventListener('keydown', e => {
     const item = e.target.closest('.grip')?.closest('[data-i]'), back = ['ArrowUp', 'ArrowLeft'].includes(e.key), on = ['ArrowDown', 'ArrowRight'].includes(e.key);
@@ -125,8 +155,8 @@ function home() {
     const bits = [w.line, `${w.images.length} photo${w.images.length === 1 ? '' : 's'}`, (w.film || w.upload) && 'film', !w.credits.length && 'no credits yet'].filter(Boolean).join(' · '), b = base.list.find(c => c.id === w.id);
     return make('li.row', { 'data-i': i }, grip(w.title), picture(w.images[0].src), make('button.open', { onclick: () => edit(i) }, make('strong', {}, w.title), make('small', {}, bits, (!b || w.upload || !same(b, close(w))) && make('span.new', {}, b ? ' · changed' : ' · new'))));
   }));
-  sortable(box, order => { list = order.map(i => list[i]); home(); });
-  app.replaceChildren(make('div.head', {}, make('h1', {}, 'Campaigns'), make('button.btn.main', { onclick: () => edit(-1) }, 'Add a campaign')), box, make('p.hint', { style: 'margin-top:16px' }, 'This is the order on the website. Drag the dots to change it. ', make('a', { href: `https://github.com/${github.REPO}/commits/${github.BRANCH}/${github.LIST}`, target: '_blank', rel: 'noopener' }, 'See who changed what')));
+  sortable(box, order => { list = order.map(i => list[i]); home.y = scrollY; home(); }); // (stay where you are on the page)
+  app.replaceChildren(make('div.head', {}, make('h1', {}, 'Campaigns'), make('button.btn.main', { onclick: () => edit(-1) }, 'Add a campaign')), box, make('p.hint', { style: 'margin-top:16px' }, 'This is the order on the website. Drag the dots to change it.'));
   footer();
   scrollTo(0, home.y || 0); home.y = 0;
 }
