@@ -16,9 +16,15 @@ export const CAMPAIGNS = [
     "line": "",
     "name": "Sameer x Mazen",
     "blurb": "",
-    "tags": [],
+    "tags": [
+      "photography",
+      "production",
+      "creative production",
+      "art direction",
+      "styling"
+    ],
     "cover": "assets/images/gigs/sameer-mazen-1.webp",
-    "focus": "50% 50%",
+    "focus": "49% 47%",
     "photos": [
       "assets/images/gigs/sameer-mazen-2.webp",
       "assets/images/gigs/sameer-mazen-3.webp",
