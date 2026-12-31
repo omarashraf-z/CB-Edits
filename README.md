@@ -9,7 +9,7 @@ No build step: plain HTML, CSS and JavaScript.
 | Look of the new parts (colours day/night, fonts, header, About, Who We Are) | `assets/css/city.css` |
 | Main page and last page: the skyline and the flight in and out | `assets/js/main-page.js`, `assets/js/cairo-skyline.js` |
 | The buildings on both sides of About / Who We Are | `CONFIG` in `assets/js/street.js` |
-| The campaigns on the Work page: names, photos, tags, credits | `assets/js/campaigns.js` |
+| The campaigns on the Work page: names, photos, tags, credits, films | the admin page, `/admin/` (it writes `assets/js/campaigns.js`) |
 | Look of the Work page, and its brick wall | `assets/css/work.css`, `assets/js/work-wall.js` |
 | Header: Cairo time, links, night switch | `assets/js/header.js`, `assets/js/theme.js` |
 
@@ -20,7 +20,7 @@ index.html              the whole page (all sections and text)
 assets/css/style.css    styles
 assets/js/              page scripts (ES modules)
   main.js               smooth scroll (Lenis) + page setup
-  campaigns.js          Work page: the list of campaigns (edit this one)
+  campaigns.js          Work page: the list of campaigns (written by the admin page)
   work.js               Work page: the strip, the counter and arrows, settling on a campaign
   film.js               the film in an opened campaign: plays by itself, with controls
   work-wall.js          Work page: draws the brick wall
@@ -28,6 +28,8 @@ assets/js/              page scripts (ES modules)
   about.js              About and Who We Are
   campaign.js           a campaign, opened: full screen, words left, photos right (look: assets/css/campaign.css)
   gsap.js scroll-trigger.js ticker.js emitter.js   animation libraries
+admin/                  the admin page: add, change, order and delete campaigns
+tools/film.py           makes the web copies of a film sent by the admin page (run by .github/workflows/film.yml)
 assets/fonts/           ZT Nature (all text) and Space Mono (labels): the brand book's fonts
 assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 ```
@@ -35,8 +37,10 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 ## Editing
 
 - **Text** (about, team list, footer): edit `index.html`.
-- **Campaigns**: edit the list in `assets/js/campaigns.js`: add, remove or move a block and the page follows.
-- **A campaign's film**: put the file in `assets/video/` and add a `film: { … }` line to the campaign. Keep files well under 100 MB (GitHub's limit).
+- **Campaigns**: open `/admin/` on the site and log in with a GitHub key (fine-grained token, only this repository, Contents: read and write).
+  Publishing there makes a commit on `main` that starts with the name you logged in with. Give every person a key of their own. You can also edit `assets/js/campaigns.js` by hand; keep the list plain JSON.
+- **A campaign's film**: add it on the admin page. It goes to a `film/…` branch, where a GitHub Action makes the web copies, puts them on
+  `main` and deletes the branch.
 - **Photos**: replace files in `assets/images/` (keep the same names, or update the paths in `assets/js/campaigns.js`).
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
