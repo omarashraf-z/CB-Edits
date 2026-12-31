@@ -42,12 +42,12 @@ textarea{min-height:92px;resize:vertical}
 .chip{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:none;font-size:15px;text-transform:capitalize}
 .chip[aria-pressed=true]{border-color:var(--orange);background:var(--orange);color:#0a0a0a;font-weight:700}
 .add{display:flex;gap:8px;max-width:340px}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:0;padding:0;list-style:none}
 .photo{position:relative;background:var(--card)}
 .photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .photo .cover{position:absolute;left:0;top:0;padding:3px 8px;background:var(--orange);color:#0a0a0a}
 .photo .tools{display:flex;align-items:center;justify-content:space-between}
-.photo .tools .link{padding:10px 8px;font-size:14px;white-space:nowrap}.photo .grip{width:36px}
+.photo .tools .link{padding:10px 7px;font-size:14px;white-space:nowrap}.photo .grip{width:36px}
 .photo:first-child .js-cover{visibility:hidden}.photo:not(:first-child) .cover{display:none}
 .drop{display:grid;place-items:center;gap:4px;padding:26px 16px;border:1.5px dashed var(--line);text-align:center;cursor:pointer}
 .drop:hover,.drop.is-over{border-color:var(--orange)}.drop input{position:absolute;width:1px;height:1px;opacity:0}
