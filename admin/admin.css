@@ -71,7 +71,7 @@ textarea{min-height:92px;resize:vertical}
 @keyframes beat{to{opacity:.35}}
 .error{padding:12px 14px;border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .login{display:grid;gap:22px;max-width:440px;margin:0 auto}
-.is-out .top{display:none}.is-out main{padding-top:clamp(40px,11vh,110px)}
+.is-out main{padding-top:clamp(32px,8vh,80px)}
 .logo{margin-bottom:14px;line-height:0}
 .logo a{display:block;width:min(300px,76%);margin:0 auto;aspect-ratio:1510/630;background:currentColor;-webkit-mask:url(../assets/images/logo.svg) center/contain no-repeat;mask:url(../assets/images/logo.svg) center/contain no-repeat}
 .login .btn{width:100%}.check{display:flex;align-items:center;gap:10px}.check input{width:20px;height:20px;accent-color:var(--orange)}
