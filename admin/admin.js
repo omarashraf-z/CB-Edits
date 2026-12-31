@@ -2,7 +2,7 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=455d3cd0';
+import * as github from './github.js?v=ab85d911';
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
@@ -83,12 +83,12 @@ const tidy = s => s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, ' ').re
 function login(problem) {
   out.hidden = true; bar.hidden = true; me.textContent = '';
   const name = make('input', { type: 'text', autocomplete: 'given-name', maxLength: 30, value: saved(WHO), placeholder: 'For example: Omar' });
-  const key = make('input', { type: 'password', autocomplete: 'off', spellcheck: false, 'aria-label': 'Your key', placeholder: 'github_pat_…' }), keep = make('input', { type: 'checkbox' }), go = make('button.btn.main', {}, 'Log in');
+  const key = make('input', { type: 'password', autocomplete: 'off', spellcheck: false }), keep = make('input', { type: 'checkbox' }), go = make('button.btn.main', {}, 'Log in');
   const error = make('p.error', { role: 'alert', hidden: !problem }, problem || '');
   const enter = async () => {
     const k = key.value.trim(), n = tidy(name.value), miss = t => { error.textContent = t; error.hidden = false; };
-    if (!n) { miss('Fill in your name.'); name.focus(); return; }
-    if (!k) { miss('Paste your key.'); key.focus(); return; }
+    if (!n) { miss('Fill in your username.'); name.focus(); return; }
+    if (!k) { miss('Paste your passkey.'); key.focus(); return; }
     go.disabled = true; go.textContent = 'Checking…'; error.hidden = true;
     try {
       github.useKey(k); await github.check();
@@ -98,9 +98,9 @@ function login(problem) {
     } catch (e) { error.textContent = e.message; error.hidden = false; go.disabled = false; go.textContent = 'Log in'; }
   };
   go.onclick = enter; name.onkeydown = key.onkeydown = e => { if (e.key === 'Enter') enter(); };
-  app.replaceChildren(make('div.login', {}, make('h1', {}, 'Campaigns'), make('p', {}, 'Log in to add or change campaigns.'), error, make('label.field', {}, make('span.label', {}, 'Your name'), make('span.hint', {}, 'It is written next to every change you publish. A first name is enough.'), name), make('label.field', {}, make('span.label', {}, 'Your key'), key),
+  app.replaceChildren(make('div.login', {}, make('h1', {}, 'Campaigns'), make('p', {}, 'Log in to add or change campaigns.'), error, make('label.field', {}, make('span.label', {}, 'Username'), name), make('label.field', {}, make('span.label', {}, 'Passkey'), key),
     make('label.check', {}, keep, 'Keep me logged in on this device (only on your own)'), make('div', {}, go),
-    make('details', {}, make('summary', {}, 'How do I get a key?'), make('ol', {},
+    make('details', {}, make('summary', {}, 'How do I get a passkey?'), make('ol', {},
       make('li', {}, 'Open ', make('a', { href: 'https://github.com/settings/personal-access-tokens/new?name=City+Boys+admin&description=Admin+page+of+the+website&contents=write&expires_in=365', target: '_blank', rel: 'noopener' }, 'this page on GitHub'), ' and log in with the account that owns the website.'),
       make('li', {}, 'Token name: City Boys admin. Expiration: choose how long it should work, for example a year.'),
       make('li', {}, 'Repository access: "Only select repositories", then choose CB-Edits.'),

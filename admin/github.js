@@ -20,9 +20,9 @@ async function ask(path, { method = 'GET', body, raw } = {}) {
   } catch { throw new Problem('No connection to GitHub. Check your internet and try again.', 0); }
   if (r.ok) return r.status === 204 ? null : raw ? r.text() : r.json();
   const text = (await r.json().catch(() => ({}))).message || '';
-  if (r.status === 401) throw new Problem('GitHub does not accept this key. It may be mistyped, expired or cancelled.', 401);
+  if (r.status === 401) throw new Problem('GitHub does not accept this passkey. It may be mistyped, expired or cancelled.', 401);
   if (r.status === 403 && /rate limit/i.test(text)) throw new Problem('GitHub asks for a short break. Try again in a few minutes.', 429);
-  if (r.status === 403 || (r.status === 404 && (method !== 'GET' || path === ''))) throw new Problem('This key may look but not change anything. Make a new one with "Contents: Read and write" for this website.', 403);
+  if (r.status === 403 || (r.status === 404 && (method !== 'GET' || path === ''))) throw new Problem('This passkey may look but not change anything. Make a new one with "Contents: Read and write" for this website.', 403);
   throw new Problem(`GitHub said no: ${text || r.status}`, r.status);
 }
 
