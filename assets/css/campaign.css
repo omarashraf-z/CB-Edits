@@ -16,7 +16,8 @@
 .cg .cg-blurb{margin-top:20px;font-size:max(16px,calc(19*var(--u)));font-weight:500;line-height:1.45}
 .cg .cg-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
 .cg-tags li{padding:5px 11px;border:1px solid currentColor;border-radius:999px;font:700 10px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
-.cg-words h3{margin-top:max(30px,calc(44*var(--u)));opacity:.65}
+.cg-who{margin-bottom:auto}
+.cg-who h3{margin-top:max(30px,calc(44*var(--u)));opacity:.65}
 .cg .cg-credits{margin-top:12px;border-bottom:1px solid var(--line)}
 .cg-credits li{padding:9px 0;border-top:1px solid var(--line);font-size:max(14px,calc(15.5*var(--u)));line-height:1.5}
 .cg-credits a{color:inherit;font-weight:700;text-decoration:none;transition:color .2s}
@@ -83,18 +84,18 @@
 .cg-viewer .cg-view-close{right:20px;top:20px}.cg-view-close svg{width:22px;height:22px}
 .cg-viewer .cg-prev{left:20px;top:calc(50% - 24px)}.cg-viewer .cg-next{right:20px;top:calc(50% - 24px)}
 
-/* phones and upright tablets: one page to scroll, the words first, then the photos */
+/* phones and upright tablets: one page to scroll: the name and what we did, the film, the photos, the credits, the next one */
 @media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){
   .cg{--pad:22px;--gap:10px}
   .cg-inner{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
   .cg-side,.cg-photos{flex:none;overflow:visible}
   .cg-side{display:contents}
   .cg-words{padding:28px var(--pad) 26px}
-  /* the words, then the film on top of the photos */
   .cg-photos{display:contents}
   .cg-film,.cg-row{order:1;margin:0 var(--gap) var(--gap)}
   .cg .cg-film-big{width:64px;height:64px;margin:-32px}.cg-film-bar{gap:0;padding:40px 6px 4px}
-  .cg .cg-on{order:2;box-sizing:border-box;width:auto;margin:10px var(--pad) 34px}
+  .cg-who{order:2;margin:0;padding:14px var(--pad) 10px}.cg-who h3{margin-top:0}
+  .cg .cg-on{order:3;box-sizing:border-box;width:auto;margin:10px var(--pad) 34px}
   .cg-top{justify-content:flex-start;gap:14px}
   .cg h2{margin-top:18px;padding-right:44px;font-size:clamp(42px,13vw,88px)}
   .cg .cg-close{right:14px;top:14px;width:42px;height:42px;background:rgba(10,10,10,.45)} /* a little bigger for a thumb, and darker: it also passes over the light page */
