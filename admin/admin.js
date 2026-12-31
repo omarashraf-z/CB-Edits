@@ -2,7 +2,10 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=7b601448';
+import * as github from './github.js?v=322a897a';
+
+// never inside somebody else's page, where they could trick you into pressing a button here
+if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('The admin page only opens on its own.'); }
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];

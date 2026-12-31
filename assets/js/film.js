@@ -2,7 +2,7 @@
  * The film on top of an opened campaign's photos: it plays by itself once you see it, without sound, with its own controls: play and pause,
  * sound with a volume line, full screen, and a line to jump along. The look is in assets/css/campaign.css.
  */
-import { reduced } from './scroll.js?v=7b601448';
+import { reduced } from './scroll.js?v=322a897a';
 
 const ICONS = {
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
@@ -23,10 +23,11 @@ export function makeFilm({ src, small, poster, ratio }, name) {
   const el = document.createElement('div');
   el.className = 'cg-film is-quiet';
   el.style.aspectRatio = ratio;
-  el.innerHTML = `<video playsinline muted preload="none" aria-label="${name}: the film"></video>
+  el.innerHTML = `<video playsinline muted preload="none"></video>
     <button type="button" class="cg-film-big" tabindex="-1" aria-hidden="true">${icon('play')}</button>
     <div class="cg-film-bar"><button type="button" class="js-play"></button><input type="range" min="0" max="1000" value="0" step="1" aria-label="Where you are in the film"><span class="label"></span><span class="cg-vol"><span class="cg-vol-line"><input type="range" min="0" max="100" value="0" step="1" aria-label="Volume" aria-orientation="vertical"></span><button type="button" class="js-sound"></button></span><button type="button" class="js-full"></button></div>`;
   const $ = s => el.querySelector(s), video = $('video'), play = $('.js-play'), sound = $('.js-sound'), full = $('.js-full'), line = $('.cg-film-bar>input'), volume = $('.cg-vol input'), time = $('.label');
+  video.setAttribute('aria-label', `${name}: the film`);
   video.poster = poster;
   video.muted = true; // (the attribute alone doesn't count for a video made by a script)
   let held = false, wanted = false, idle = 0, off = false, dragging = false, turning = false;
