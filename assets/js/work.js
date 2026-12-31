@@ -8,10 +8,10 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=72cf36af';
-import { CAMPAIGNS } from './campaigns.js?v=72cf36af';
-import { layBricks } from './work-wall.js?v=72cf36af';
-import { Glide, clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=72cf36af';
+import { openCampaign } from './campaign.js?v=455d3cd0';
+import { CAMPAIGNS } from './campaigns.js?v=455d3cd0';
+import { layBricks } from './work-wall.js?v=455d3cd0';
+import { Glide, clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=455d3cd0';
 
 const CONFIG = {
   step: 0.6,    // from one campaign to the next, in screens of scrolling

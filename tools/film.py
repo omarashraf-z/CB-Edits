@@ -9,6 +9,7 @@ def run(*cmd, cwd=ROOT, get=False):
 
 job = json.load(open(f'{ROOT}/film-job/job.json', encoding='utf8'))
 name, start, target = str(job['id']), float(job.get('start') or 0), str(job['target'])
+by = re.sub(r"[^\w .'-]", '', str(job.get('by') or '')).strip()[:30]
 if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,80}', name): sys.exit('bad id')
 if not 0 <= start <= 3600: sys.exit('bad start')
 if not re.fullmatch(r'main|test-[a-z0-9-]{1,40}', target): sys.exit('bad target')
@@ -67,7 +68,7 @@ for turn in range(4):  # the admin page may publish something at the same moment
         if re.fullmatch(r'assets/video/[\w.-]+', p) and p not in text and os.path.exists(f'{site}/{p}'): os.remove(f'{site}/{p}')
     run('python3', 'tools/stamp.py', cwd=site)
     run('git', 'add', '-A', cwd=site)
-    run('git', 'commit', '-q', '-m', f'Film of {c["title"]}', cwd=site)
+    run('git', 'commit', '-q', '-m', f'{by or "Admin"}: film of {c["title"]}', cwd=site)
     if subprocess.run(['git', 'push', '-q', 'origin', f'HEAD:refs/heads/{target}'], cwd=site).returncode == 0:
         print('done', files, w, h)
         break

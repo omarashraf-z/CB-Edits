@@ -12,6 +12,7 @@ p{margin:0}a{color:inherit}ol{margin:0;padding-left:1.3em}ol li{margin:8px 0}
 .top{display:flex;align-items:center;gap:12px;padding:16px max(20px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
 .brand{font-weight:900;font-size:20px;letter-spacing:-.05em;text-decoration:none}.grow{flex:1}
 main{max-width:980px;margin:0 auto;padding:34px 20px 140px}
+.me{overflow:hidden;max-width:40vw;color:var(--soft);text-overflow:ellipsis;white-space:nowrap}
 .wait{color:var(--soft)}
 button,.btn{font:inherit;color:inherit;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:1px solid var(--ink);border-radius:0;background:none;font-weight:700;text-decoration:none}

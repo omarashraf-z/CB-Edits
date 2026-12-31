@@ -56,14 +56,14 @@ export async function commit(parent, message, add, drop = []) {
 export const publish = sha => ask(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha, force: false } });
 
 /** Hand a film to the helper in GitHub (.github/workflows/film.yml): it goes up in pieces on a branch of its own. */
-export async function sendFilm(id, file, start, progress) {
+export async function sendFilm(id, file, start, by, progress) {
   const parts = Math.ceil(file.size / PART), add = [];
   for (let i = 0; i < parts; i++) {
     progress(i / parts);
     add.push({ path: `film-job/part-${String(i).padStart(3, '0')}`, sha: await upload(file.slice(i * PART, (i + 1) * PART)) });
   }
-  add.push({ path: 'film-job/job.json', content: JSON.stringify({ id, start, target: BRANCH }) });
-  const name = `film/${id}-${Date.now().toString(36)}`, sha = await commit(await head(), `Film for ${id}`, add);
+  add.push({ path: 'film-job/job.json', content: JSON.stringify({ id, start, by, target: BRANCH }) });
+  const name = `film/${id}-${Date.now().toString(36)}`, sha = await commit(await head(), `${by}: film for ${id}`, add);
   await ask('/git/refs', { method: 'POST', body: { ref: `refs/heads/${name}`, sha } });
   progress(1);
   return name;

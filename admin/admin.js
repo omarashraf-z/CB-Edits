@@ -2,12 +2,12 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=72cf36af';
+import * as github from './github.js?v=455d3cd0';
 
-const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key';
+const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
 const LONGEST = 2000, QUALITY = 0.84, FILM_MAX = 900; // px, share, MB
-const app = document.querySelector('#app'), bar = document.querySelector('#bar'), busy = document.querySelector('#busy'), out = document.querySelector('#out');
+const app = document.querySelector('#app'), bar = document.querySelector('#bar'), busy = document.querySelector('#busy'), out = document.querySelector('#out'), me = document.querySelector('#me');
 const GRIP = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><circle cx="7" cy="4" r="1.7"/><circle cx="13" cy="4" r="1.7"/><circle cx="7" cy="10" r="1.7"/><circle cx="13" cy="10" r="1.7"/><circle cx="7" cy="16" r="1.7"/><circle cx="13" cy="16" r="1.7"/></svg>';
 
 /** make('p.hint', {onclick}, 'text', child…): all text goes in as text, never as code. */
@@ -75,25 +75,30 @@ function sortable(box, done) {
 }
 const grip = name => { const b = make('button.grip', { 'aria-label': `Move ${name}: drag, or use the arrow keys` }); b.innerHTML = GRIP; return b; };
 
-// ── logging in ──
-const saved = () => { try { return localStorage.getItem(STORE) || sessionStorage.getItem(STORE); } catch { return null; } };
-function forget() { try { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); } catch { /* nothing kept */ } }
+// ── logging in: the key opens the door, the name says who made a change ──
+let who = '';
+const saved = k => { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch { return ''; } };
+function forget(...keys) { try { for (const k of keys) { localStorage.removeItem(k); sessionStorage.removeItem(k); } } catch { /* nothing kept */ } }
+const tidy = s => s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 30).trim();
 function login(problem) {
-  out.hidden = true; bar.hidden = true;
+  out.hidden = true; bar.hidden = true; me.textContent = '';
+  const name = make('input', { type: 'text', autocomplete: 'given-name', maxLength: 30, value: saved(WHO), placeholder: 'For example: Omar' });
   const key = make('input', { type: 'password', autocomplete: 'off', spellcheck: false, 'aria-label': 'Your key', placeholder: 'github_pat_…' }), keep = make('input', { type: 'checkbox' }), go = make('button.btn.main', {}, 'Log in');
   const error = make('p.error', { role: 'alert', hidden: !problem }, problem || '');
   const enter = async () => {
-    const k = key.value.trim();
-    if (!k) { key.focus(); return; }
+    const k = key.value.trim(), n = tidy(name.value), miss = t => { error.textContent = t; error.hidden = false; };
+    if (!n) { miss('Fill in your name.'); name.focus(); return; }
+    if (!k) { miss('Paste your key.'); key.focus(); return; }
     go.disabled = true; go.textContent = 'Checking…'; error.hidden = true;
     try {
       github.useKey(k); await github.check();
-      try { (keep.checked ? localStorage : sessionStorage).setItem(STORE, k); } catch { /* private mode: only for now */ }
+      try { const box = keep.checked ? localStorage : sessionStorage; box.setItem(STORE, k); box.setItem(WHO, n); } catch { /* private mode: only for now */ }
+      who = n;
       await start();
     } catch (e) { error.textContent = e.message; error.hidden = false; go.disabled = false; go.textContent = 'Log in'; }
   };
-  go.onclick = enter; key.onkeydown = e => { if (e.key === 'Enter') enter(); };
-  app.replaceChildren(make('div.login', {}, make('h1', {}, 'Campaigns'), make('p', {}, 'Enter your key to add or change campaigns.'), error, make('label.field', {}, make('span.label', {}, 'Your key'), key),
+  go.onclick = enter; name.onkeydown = key.onkeydown = e => { if (e.key === 'Enter') enter(); };
+  app.replaceChildren(make('div.login', {}, make('h1', {}, 'Campaigns'), make('p', {}, 'Log in to add or change campaigns.'), error, make('label.field', {}, make('span.label', {}, 'Your name'), make('span.hint', {}, 'It is written next to every change you publish. A first name is enough.'), name), make('label.field', {}, make('span.label', {}, 'Your key'), key),
     make('label.check', {}, keep, 'Keep me logged in on this device (only on your own)'), make('div', {}, go),
     make('details', {}, make('summary', {}, 'How do I get a key?'), make('ol', {},
       make('li', {}, 'Open ', make('a', { href: 'https://github.com/settings/personal-access-tokens/new?name=City+Boys+admin&description=Admin+page+of+the+website&contents=write&expires_in=365', target: '_blank', rel: 'noopener' }, 'this page on GitHub'), ' and log in with the account that owns the website.'),
@@ -101,14 +106,14 @@ function login(problem) {
       make('li', {}, 'Repository access: "Only select repositories", then choose CB-Edits.'),
       make('li', {}, 'Permissions: Repository permissions, Contents: "Read and write". Nothing else.'),
       make('li', {}, 'Generate the token, copy it and paste it here. Treat it like a password: GitHub shows it only once.')))));
-  key.focus();
+  (name.value ? key : name).focus();
 }
-out.onclick = () => { if ((half?.() || news().length) && !confirm('Your changes are not published yet. Log out anyway?')) return; forget(); github.useKey(''); base = null; half = null; login(); };
+out.onclick = () => { if ((half?.() || news().length) && !confirm('Your changes are not published yet. Log out anyway?')) return; forget(STORE, WHO); who = ''; github.useKey(''); base = null; half = null; login(); };
 
 async function start() {
   base = await github.read();
   list = base.list.map(open);
-  out.hidden = false;
+  out.hidden = false; me.textContent = who;
   home();
 }
 
@@ -127,7 +132,7 @@ function home() {
     return make('li.row', { 'data-i': i }, grip(w.title), picture(w.images[0].src), make('button.open', { onclick: () => edit(i) }, make('strong', {}, w.title), make('small', {}, bits, (!b || w.upload || !same(b, close(w))) && make('span.new', {}, b ? ' · changed' : ' · new'))));
   }));
   sortable(box, order => { list = order.map(i => list[i]); home(); });
-  app.replaceChildren(make('div.head', {}, make('h1', {}, 'Campaigns'), make('button.btn.main', { onclick: () => edit(-1) }, 'Add a campaign')), box, make('p.hint', { style: 'margin-top:16px' }, 'This is the order on the website. Drag the dots to change it.'));
+  app.replaceChildren(make('div.head', {}, make('h1', {}, 'Campaigns'), make('button.btn.main', { onclick: () => edit(-1) }, 'Add a campaign')), box, make('p.hint', { style: 'margin-top:16px' }, 'This is the order on the website. Drag the dots to change it. ', make('a', { href: `https://github.com/${github.REPO}/commits/${github.BRANCH}/${github.LIST}`, target: '_blank', rel: 'noopener' }, 'See who changed what')));
   footer();
   scrollTo(0, home.y || 0); home.y = 0;
 }
@@ -277,7 +282,7 @@ async function publish() {
       catchUp(await github.read());
       const next = list.map(w => close(w, paths)), old = used(base.list), stays = used(next);
       text = github.write(base.text, next);
-      sha = await github.commit(base.sha, `Admin: ${what.join(', ')}`, [...add, { path: github.LIST, content: text }], [...old].filter(p => !stays.has(p) && /^assets\/(images|video)\//.test(p)));
+      sha = await github.commit(base.sha, `${who}: ${what.join(', ')}`, [...add, { path: github.LIST, content: text }], [...old].filter(p => !stays.has(p) && /^assets\/(images|video)\//.test(p)));
       try { await github.publish(sha); base = { sha, text, list: next }; break; } catch (e) { if (turn > 2 || e.status !== 422) throw e; } // somebody was a second faster: once more, on top of theirs
     }
     const later = films.map(w => ({ id: w.id, title: w.title, ...w.upload }));
@@ -286,7 +291,7 @@ async function publish() {
     const jobs = [];
     for (const f of later) {
       now = step(`Sending the film of ${f.title}`);
-      jobs.push({ ...f, branch: await github.sendFilm(f.id, f.file, f.start, p => now.say(`Sending the film of ${f.title}: ${Math.round(p * 100)}%`)) });
+      jobs.push({ ...f, branch: await github.sendFilm(f.id, f.file, f.start, who, p => now.say(`Sending the film of ${f.title}: ${Math.round(p * 100)}%`)) });
       now.ok(`The film of ${f.title} is sent`);
     }
     now = null; working = false; home();
@@ -324,5 +329,6 @@ async function filmReady(job, step) {
 
 window.addEventListener('beforeunload', e => { if (working || half?.() || (base && news().length)) e.preventDefault(); });
 try { if (localStorage.getItem('cityboys-theme') === 'night') document.documentElement.dataset.theme = 'night'; } catch { /* day */ }
-const k = saved();
-if (k) { github.useKey(k); start().catch(e => { if (e.status === 401) forget(); login(e.message); }); } else login();
+const k = saved(STORE);
+who = tidy(saved(WHO));
+if (k && who) { github.useKey(k); start().catch(e => { if (e.status === 401) forget(STORE); login(e.message); }); } else login();
