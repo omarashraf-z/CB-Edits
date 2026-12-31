@@ -2,7 +2,7 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js';
+import * as github from './github.js?v=f39058ba';
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
@@ -26,6 +26,7 @@ const size = b => (b > 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.max(1, Math.r
 
 let base = null; // the site as it was when this page read it: {sha, text, list}
 let list = [];   // the campaigns as you have them here
+let half = null; // while a campaign is open: has anything in it changed that is not saved yet?
 const at = src => (/^(https?|blob):/.test(src) ? src : new URL(src, SITE).href);
 /** A picture; one that was published a moment ago may not be on the site yet, but it is on GitHub. */
 const picture = (src, props = {}) => { const i = make('img', { alt: '', loading: 'lazy', ...props, src: at(src) }); if (!/^(https?|blob):/.test(src)) i.onerror = () => { i.onerror = null; i.src = `https://raw.githubusercontent.com/${github.REPO}/${github.BRANCH}/${src}`; }; return i; };
@@ -102,7 +103,7 @@ function login(problem) {
       make('li', {}, 'Generate the token, copy it and paste it here. Treat it like a password: GitHub shows it only once.')))));
   key.focus();
 }
-out.onclick = () => { if (news().length && !confirm('Your changes are not published yet. Log out anyway?')) return; forget(); github.useKey(''); base = null; login(); };
+out.onclick = () => { if ((half?.() || news().length) && !confirm('Your changes are not published yet. Log out anyway?')) return; forget(); github.useKey(''); base = null; half = null; login(); };
 
 async function start() {
   base = await github.read();
@@ -120,6 +121,7 @@ function footer() {
     make('button.btn.main', { onclick: publish }, 'Publish'));
 }
 function home() {
+  half = null;
   const box = make('ul.list', {}, list.map((w, i) => {
     const bits = [w.line, `${w.images.length} photo${w.images.length === 1 ? '' : 's'}`, (w.film || w.upload) && 'film', !w.credits.length && 'no credits yet'].filter(Boolean).join(' · '), b = base.list.find(c => c.id === w.id);
     return make('li.row', { 'data-i': i }, grip(w.title), picture(w.images[0].src), make('button.open', { onclick: () => edit(i) }, make('strong', {}, w.title), make('small', {}, bits, (!b || w.upload || !same(b, close(w))) && make('span.new', {}, b ? ' · changed' : ' · new'))));
@@ -217,6 +219,8 @@ function edit(i) {
   drawFilm();
 
   const credits = make('textarea', { rows: 8, value: w.credits.join('\n'), placeholder: 'Photographer @name\nStylist @name\nModels @name @name' });
+  const state = () => JSON.stringify([w.title, w.line, w.blurb, w.tags, w.focus, w.images.map(p => p.src), w.film, w.upload?.url, w.upload?.start, credits.value]), before = state();
+  half = () => loading > 0 || state() !== before;
   const done = () => {
     w.title = w.title.trim(); w.line = w.line.trim(); w.blurb = w.blurb.trim(); w.credits = credits.value.split('\n').map(l => l.trim()).filter(Boolean);
     if (loading) { say('One moment: the photos are still being prepared.'); return; }
@@ -229,7 +233,7 @@ function edit(i) {
     } else list[i] = w;
     home();
   };
-  app.replaceChildren(make('div.head', {}, make('h1', {}, fresh ? 'New campaign' : w.title), make('button.link', { onclick: home }, 'Back without saving')), make('div.form', {}, error,
+  app.replaceChildren(make('div.head', {}, make('h1', {}, fresh ? 'New campaign' : w.title), make('button.link', { onclick: () => { if (!half() || confirm('Forget what you changed in this campaign?')) home(); } }, 'Back without saving')), make('div.form', {}, error,
     make('div.two', {}, labelled('Name', 'For example: Hermanos', text('title')), labelled('Small line under it', 'For example: Launch campaign', text('line'))),
     labelled('Short description', 'One sentence. You can leave it empty.', text('blurb')),
     field('What you did', '', chips, make('div.add', {}, other, make('button.btn', { onclick: more }, 'Add'))),
@@ -296,8 +300,13 @@ async function publish() {
     foot.replaceChildren(make('p.error', { style: 'margin-top:18px', role: 'alert' }, e.message), make('p.hint', { style: 'margin-top:10px' }, base && !news().length ? 'The campaigns are saved, but not everything after that.' : 'Nothing on the website has changed. Your changes are still here.'), make('button.btn', { onclick: () => { busy.close(); home(); } }, 'Close'));
   }
 }
+/** Browsers keep the list for ten minutes; this one should show you the new one right away. */
+async function refresh() {
+  const page = await (await fetch(SITE, { cache: 'reload' })).text(), v = /work\.js\?v=(\w+)/.exec(page)?.[1];
+  await fetch(new URL(`${github.LIST}${v ? `?v=${v}` : ''}`, SITE), { cache: 'reload' });
+}
 async function onSite(text) {
-  for (let i = 0; i < 60; i++) { await wait(6000); try { const t = await (await fetch(`${new URL(github.LIST, SITE)}?${Date.now()}`, { cache: 'no-store' })).text(); if (t === text || base.text !== text) return true; } catch { /* offline for a moment */ } }
+  for (let i = 0; i < 60; i++) { await wait(6000); try { const t = await (await fetch(`${new URL(github.LIST, SITE)}?${Date.now()}`, { cache: 'no-store' })).text(); if (t === text || base.text !== text) { await refresh(); return true; } } catch { /* offline for a moment */ } }
   return false;
 }
 async function filmReady(job, step) {
@@ -313,7 +322,7 @@ async function filmReady(job, step) {
   s.say(`The film of ${job.title} takes longer than usual. Look again later.`);
 }
 
-window.addEventListener('beforeunload', e => { if (working || (base && news().length)) e.preventDefault(); });
+window.addEventListener('beforeunload', e => { if (working || half?.() || (base && news().length)) e.preventDefault(); });
 try { if (localStorage.getItem('cityboys-theme') === 'night') document.documentElement.dataset.theme = 'night'; } catch { /* day */ }
 const k = saved();
 if (k) { github.useKey(k); start().catch(e => { if (e.status === 401) forget(); login(e.message); }); } else login();
