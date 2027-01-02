@@ -59,9 +59,11 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "",
-    "focus": "50% 50%",
-    "photos": [],
+    "cover": "assets/images/campaigns/one-denim-many-lives-streetwear-denim-campaign-alb5i9u2eo.webp",
+    "focus": "61% 48%",
+    "photos": [
+      "assets/images/campaigns/one-denim-many-lives-streetwear-denim-campaign-qjkxasm8pu.webp"
+    ],
     "credits": [
       "Director, DOP @alyabolaban",
       "Executive producer @youssefhesham_7",
@@ -170,9 +172,15 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "",
+    "cover": "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-pplh3as96z.webp",
     "focus": "50% 50%",
-    "photos": [],
+    "photos": [
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-dbhkogr5hj.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-ss2dij57l0.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-543qkoto33.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-ntmenj56pj.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-47s4291jm0.webp"
+    ],
     "credits": [
       "Photography @ysnraws",
       "Production @cityboystudio",
@@ -273,9 +281,19 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "",
+    "cover": "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ifbh9i5mou.webp",
     "focus": "50% 50%",
-    "photos": [],
+    "photos": [
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-qyntp1o5br.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-f9k8n6yqtb.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ax2vdhf950.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ejql3fn5ws.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-qy0zsqxr2x.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-f2ztmg5k65.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-2t3jp2737d.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-4ga4u39yti.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-4etub4q3vm.webp"
+    ],
     "credits": [
       "Production @cityboystudio",
       "Photography / Creative Direction @franarciso",
@@ -326,9 +344,15 @@ export const CAMPAIGNS = [
       "creative direction",
       "production"
     ],
-    "cover": "",
+    "cover": "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-tdifhoe8tk.webp",
     "focus": "50% 50%",
-    "photos": [],
+    "photos": [
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-yjfzdd4au2.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-gcl5vrmxdk.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-un095zvz7m.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-2blh0a9dv0.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-9d852jlqwm.webp"
+    ],
     "credits": [
       "Director @ysnraws",
       "Creative Direction @cityboystudio",
@@ -352,9 +376,14 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "",
+    "cover": "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-tdaipjbmt3.webp",
     "focus": "50% 50%",
-    "photos": [],
+    "photos": [
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-8g8ui5cwhg.webp",
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-ct939u2brb.webp",
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-yxvugj57ms.webp",
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-u2i6g06bup.webp"
+    ],
     "credits": [
       "DOP @khaledvli",
       "Executive Producer @youssefhesham_7",
@@ -379,9 +408,19 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "",
+    "cover": "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-b4mfbguncl.webp",
     "focus": "50% 50%",
-    "photos": [],
+    "photos": [
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-g96nazsv46.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-gyk5nv8q1i.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-l9ivotq5i2.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-i1vqf88756.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-atjgaqbkzx.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-ah1qcxb8wr.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-b96jasn96h.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-4ooibonie6.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-sclxjsw7og.webp"
+    ],
     "credits": [
       "Creative direction and styling @mazen.zakiiii",
       "Photography @arriveinart (Sameer Khatri)",
@@ -431,9 +470,13 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "",
-    "focus": "50% 50%",
-    "photos": [],
+    "cover": "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-tgdvxuv3vu.webp",
+    "focus": "49% 86%",
+    "photos": [
+      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-ur68kp30a9.webp",
+      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-7pmagq88ek.webp",
+      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-gj9i4nw29o.webp"
+    ],
     "credits": [
       "Producer @youssefhesham_7",
       "Creative & Art Direction @ri.brie",
