@@ -239,7 +239,11 @@ export const CAMPAIGNS = [
     ],
     "films": [
       {
-        "id": "testaa1"
+        "id": "testaa1",
+        "src": "assets/video/a-journey-to-the-world-cup-y-studios-world-cup-26-testaa1.mp4",
+        "small": "assets/video/a-journey-to-the-world-cup-y-studios-world-cup-26-testaa1-720.mp4",
+        "poster": "assets/video/a-journey-to-the-world-cup-y-studios-world-cup-26-testaa1.webp",
+        "ratio": "1080 / 1920"
       },
       {
         "id": "testbb2"

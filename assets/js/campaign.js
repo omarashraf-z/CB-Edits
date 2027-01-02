@@ -2,10 +2,10 @@
  * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its films, if there are any, and all its photos on the right.
  * Click a photo to see it on its own. The look is in assets/css/campaign.css, the campaigns in campaigns.js.
  */
-import { CAMPAIGNS } from './shown.js?v=8f6352a2';
-import { makeReel } from './film.js?v=8f6352a2';
-import { onSwipe } from './swipe.js?v=8f6352a2';
-import { reduced } from './scroll.js?v=8f6352a2';
+import { CAMPAIGNS } from './shown.js?v=c1748aad';
+import { makeReel } from './film.js?v=c1748aad';
+import { onSwipe } from './swipe.js?v=c1748aad';
+import { reduced } from './scroll.js?v=c1748aad';
 
 const STRETCH = 1.2; // a photo on its own is never enlarged further past its own pixels: it would go soft
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
