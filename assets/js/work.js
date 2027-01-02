@@ -8,10 +8,10 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=67559027';
-import { CAMPAIGNS } from './shown.js?v=67559027';
-import { layBricks } from './work-wall.js?v=67559027';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=67559027';
+import { openCampaign } from './campaign.js?v=49a2de00';
+import { CAMPAIGNS } from './shown.js?v=49a2de00';
+import { layBricks } from './work-wall.js?v=49a2de00';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=49a2de00';
 
 const CONFIG = {
   settle: 120,  // ms after the last push on a trackpad
@@ -275,6 +275,9 @@ gallery.addEventListener('pointerdown', e => {
 
 onScroll(() => load(pos));
 new ResizeObserver(measure).observe(stage);
+new ResizeObserver(() => layBricks(wall)).observe(wall);
+// the wall is at the bottom of the screen
+new IntersectionObserver(([e]) => document.documentElement.classList.toggle('is-on-wall', e.isIntersecting), { rootMargin: '-98% 0px 0px 0px' }).observe(el);
 new ResizeObserver(() => { base = el.getBoundingClientRect().top + window.scrollY; }).observe(document.body);
 document.fonts?.ready.then(measure);
 measure();

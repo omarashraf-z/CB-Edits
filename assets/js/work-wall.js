@@ -20,7 +20,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 /** Lay the bricks, from the middle outwards. */
 export function layBricks(svg) {
-  const W = svg.clientWidth, H = svg.clientHeight, screen = svg.parentElement.clientHeight;
+  const W = svg.clientWidth, H = svg.clientHeight, screen = svg.closest('.wk').querySelector('.wk-stage').clientHeight;
   if (!W || !H || svg.dataset.size === `${W}x${H}`) return;
   svg.dataset.size = `${W}x${H}`;
   const u = Math.min(CONFIG.unit[0] * screen, CONFIG.unit[1] * W) / 360, [bw, bh, joint] = CONFIG.brick.map(v => v * u);
