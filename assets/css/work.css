@@ -22,21 +22,22 @@
 @media (max-width:1080px){.wk-roof{display:none}}
 
 /* the wall */
-/* The bricks belong to the whole section, not to the stage: Safari cuts off what hangs out of a stage, and then the page
-   ended in a black strip when its address bar got small. The stage is as high as the screen with the whole address bar, so
-   at the end of the page the words never move up under the header. */
-.wk-bricks{position:absolute;inset:0;z-index:0;overflow:hidden}
-.wk-stage{position:sticky;top:0;z-index:1;height:100vh;height:100svh}
+/* The stage is as high as the screen with the phone's whole address bar, so at the end of the page the words never move up
+   under the header. The bricks stand still with it and go on below it, for when that bar gets small. They are a layer of their
+   own, and the stage has no overflow rule at all: with one, Safari cuts them off at its edge. */
+.wk{background-color:var(--b2)}
+.wk-stage{position:sticky;top:0;height:100vh;height:100svh}
+.wk-bricks{position:absolute;left:0;right:0;top:0;height:calc(100vh + var(--under));height:calc(100lvh + var(--under));overflow:hidden;will-change:transform}
 .wk-wall{position:absolute;left:0;top:0;display:block;width:100%;height:100%;background:var(--joint);transition:background-color var(--theme-time)}
 .wk-b1{fill:var(--b1)}.wk-b2{fill:var(--b2)}.wk-b3{fill:var(--b3)}
 .wk-wall path{transition:fill var(--theme-time)}
 .wk-room{position:absolute;inset:0 0 auto;height:100vh;height:100svh}
 /* daylight falls in from the left and calms the bricks behind the words; at night lamps light the wall behind the photos */
 .wk-bricks:before,.wk-bricks:after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity var(--theme-time)}
-.wk-bricks:before{z-index:1;opacity:var(--sun);background:linear-gradient(90deg,rgba(236,233,227,.46),rgba(236,233,227,.3) 24%,transparent 46%),linear-gradient(transparent 55%,rgba(70,60,48,.16))}
-.wk-bricks:after{z-index:1;opacity:var(--lamps);background:radial-gradient(ellipse 44% 62% at 56% 46%,rgba(255,196,120,.24),transparent 74%),radial-gradient(ellipse 28% 46% at 12% 50%,rgba(255,196,120,.1),transparent 74%)}
+.wk-bricks:before{opacity:var(--sun);background:linear-gradient(90deg,rgba(236,233,227,.46),rgba(236,233,227,.3) 24%,transparent 46%),linear-gradient(transparent 55%,rgba(70,60,48,.16))}
+.wk-bricks:after{opacity:var(--lamps);background:radial-gradient(ellipse 44% 62% at 56% 46%,rgba(255,196,120,.24),transparent 74%),radial-gradient(ellipse 28% 46% at 12% 50%,rgba(255,196,120,.1),transparent 74%)}
 .wk-room>*{z-index:1}
-.wk-column{position:absolute;left:var(--col);top:0;bottom:0;z-index:2;width:var(--col-w);background:var(--con);box-shadow:3px 0 0 var(--con-lo);transition:background-color var(--theme-time);pointer-events:none}
+.wk-column{position:absolute;left:var(--col);top:0;z-index:2;width:var(--col-w);height:calc(100vh + var(--under));height:calc(100lvh + var(--under));background:var(--con);box-shadow:3px 0 0 var(--con-lo);transition:background-color var(--theme-time);pointer-events:none}
 
 /* the words on the left: the title starts where the photo starts, the counter ends where it ends */
 .wk-panel{position:absolute;left:var(--left);top:var(--top);display:flex;flex-direction:column;width:var(--side);height:var(--ph)}
@@ -133,8 +134,11 @@
 }
 @media (max-width:350px){.wk .wk-title{font-size:16px}.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */
 
-/* what a phone shows around its own bar, and when you pull the page past its end: more wall, not black (work.js) */
+/* What a phone shows around its own bar, and when you pull the page past its end: more wall. iPhones take that colour from
+   something fixed along the edge of the screen (or keep an old one, such as the dark city of the main page): that is .wk-edge */
+.wk-edge{display:none}
 @media (pointer:coarse){
-  html.is-on-wall:not(.is-at-last,.is-scroll-blocked),html.is-on-wall:not(.is-at-last,.is-scroll-blocked) body{background-color:#b9b5ad}
-  html[data-theme=night].is-on-wall:not(.is-at-last,.is-scroll-blocked),html[data-theme=night].is-on-wall:not(.is-at-last,.is-scroll-blocked) body{background-color:#262422}
+  html.is-on-wall{--around:#cbc7bf}html[data-theme=night].is-on-wall{--around:#262422}
+  html.is-on-wall:not(.is-at-last,.is-scroll-blocked),html.is-on-wall:not(.is-at-last,.is-scroll-blocked) body{background-color:var(--around)}
+  html.is-on-wall:not(.is-at-last,.is-scroll-blocked) .wk-edge{position:fixed;left:0;right:0;bottom:0;z-index:3;display:block;height:4px;background-color:var(--around);pointer-events:none}
 }
