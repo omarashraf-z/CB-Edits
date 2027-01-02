@@ -3,12 +3,13 @@
  *
  * Main page: scrolling flies the camera in: the near rooftops rush past, the far city hazes out, and the
  * street of the About section (street.js) rises on both sides. The skyline stays pinned behind it as the sky.
- * Last page: "Hit up the boys" and Contact take you there. The same skyline rises in front of wherever you are, and the sky
- * covers the page. It stands alone: you leave it with a link in the header, or the browser's Back.
+ * Last page: "Hit up the boys" and Contact take you there. It comes and goes
+ * behind the curtain (curtain.js), and stands alone: you leave it with a link in the header, or the browser's Back.
  */
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=4dfea838';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=4dfea838';
-import { isNight } from './theme.js?v=4dfea838';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=0d56dbda';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=0d56dbda';
+import { behind } from './curtain.js?v=0d56dbda';
+import { isNight } from './theme.js?v=0d56dbda';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -321,54 +322,40 @@ function arrive(e) {
   if (end.inert !== e < 0.8) end.inert = e < 0.8;
 }
 
-// ── to the last page and back ──
-let way = 0, trip = 0, open = false;
-export const atLast = () => open;
-const rest = [hero, about, work];
-function travel(to, ms) {
-  const from = way, t0 = performance.now(), mine = ++trip;
-  return new Promise(done => {
-    const step = now => {
-      if (mine !== trip) return;
-      const t = reduced.matches ? 1 : clamp((now - t0) / ms, 0, 1);
-      way = from + (to - from) * smooth(t);
-      arrive(way);
-      if (t < 1) requestAnimationFrame(step); else done();
-    };
-    requestAnimationFrame(step);
-  });
+// ── to the last page and back, behind the curtain ──
+let way = 0, open = false, want = false, going = false; // way: what arrive() was told last
+export const atLast = () => open && want; // (not any more once you are leaving)
+/** @param y where the page should stand when you come back; nothing: where you were */
+function put(on, y) {
+  const { lenis } = window;
+  open = on; way = +on;
+  root.classList.toggle('is-at-last', on); root.classList.toggle('is-scroll-blocked', on);
+  if (on) { lenis?.stop(); last.show(true); } else if (y !== undefined) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); }
+  arrive(way);
+  end.style.visibility = on ? 'visible' : 'hidden';
+  if (!on && !touch) last.show(false);
+  for (const e of [hero, about, work]) e.inert = on;
+  document.dispatchEvent(new CustomEvent('lastpage'));
 }
-const tell = () => document.dispatchEvent(new CustomEvent('lastpage'));
-export function openLast(again) {
-  if (open) return;
-  open = true;
-  if (!again) history.pushState({ last: true }, '', '#contact'); // a page of its own, so Back leaves it and not the site
-  root.classList.add('is-at-last', 'is-scroll-blocked');
-  window.lenis?.stop();
-  last.show(true); arrive(way);
-  end.style.visibility = 'visible';
-  for (const e of rest) e.inert = true;
-  tell();
-  travel(1, 1350);
+async function travel(y) {
+  if (going) return;
+  going = true;
+  while (want !== open) if (!await behind(() => put(want, y))) await new Promise(r => setTimeout(r, 120)); // (pressed again, or Back, while it was still moving)
+  going = false;
 }
-/** Back to the page: to scroll position y, or to where you were. */
-export async function closeLast(y) {
-  if (!open) return;
-  open = false;
-  if (history.state?.last) history.replaceState(null, '', location.pathname + location.search);
-  const { lenis } = window, mine = trip + 1;
-  lenis?.stop(); // (closing the form starts it)
-  if (y !== undefined) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); } // behind the sky, where nobody sees it
-  for (const e of rest) e.inert = false;
-  tell();
-  await travel(0, 950);
-  if (open || trip !== mine) return;
-  end.style.visibility = 'hidden';
-  if (!touch) last.show(false);
-  root.classList.remove('is-at-last', 'is-scroll-blocked');
-  lenis?.start();
+export function openLast() {
+  if (want) return;
+  want = true;
+  history.pushState({ last: true }, '', '#contact'); // a page of its own, so Back leaves it and not the site
+  travel();
 }
-window.addEventListener('popstate', e => { if (e.state?.last) openLast(true); else closeLast(); });
+export function closeLast(y) {
+  if (!want) return;
+  want = false;
+  history.replaceState(null, '', location.pathname + location.search);
+  travel(y);
+}
+window.addEventListener('popstate', e => { want = !!e.state?.last; travel(); });
 onScroll(frame);
 
 function fit() {
@@ -381,7 +368,7 @@ function fit() {
 window.addEventListener('resize', fit, { passive: true });
 art.fit();
 frame();
-if (location.hash === '#contact') openLast(true);
+if (location.hash === '#contact') { want = true; history.replaceState({ last: true }, ''); put(true); }
 art.get(isNight() ? 'night' : 'day').then(() => {
   first.open(); last.draw();
   if (touch) setTimeout(() => quiet().then(() => { last.show(true); arrive(way); first.sharpen(); }), 2200); // ready before you need it
