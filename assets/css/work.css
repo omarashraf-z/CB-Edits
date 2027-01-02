@@ -131,6 +131,8 @@
   .wk-card>:not(.wk-open){transition:opacity .32s}
   .wk-panel{transition:opacity .28s}
   .wk-num{contain:layout}
+  .wk-info p{animation:wk-in .28s}
+  @keyframes wk-in{from{opacity:0}}
 }
 @media (max-width:350px){.wk .wk-title{font-size:16px}.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */
 
