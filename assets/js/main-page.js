@@ -3,13 +3,12 @@
  *
  * Main page: scrolling flies the camera in: the near rooftops rush past, the far city hazes out, and the
  * street of the About section (street.js) rises on both sides. The skyline stays pinned behind it as the sky.
- * Last page: the same flight backwards. The skyline waits behind the brick wall, and as the building
- * slides away the camera pulls back out until the whole city is there again.
+ * Last page: "Hit up the boys" and Contact take you there. The same skyline rises in front of wherever you are, and the sky
+ * covers the page. It stands alone: you leave it with a link in the header, or the browser's Back.
  */
-import { Glide, clamp, exitLength, onScroll, reduced, smooth, touch } from './scroll.js?v=e8402858';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=e8402858';
-import { isNight } from './theme.js?v=e8402858';
-import { leaving } from './camera.js?v=e8402858';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=4dfea838';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=4dfea838';
+import { isNight } from './theme.js?v=4dfea838';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -131,7 +130,7 @@ class City {
   /** Phones: scrolling comes in uneven steps, so the camera follows it softly. */
   chase(now) {
     const [p] = this.to, glide = this.glide ||= new Glide(CONFIG.follow, this.p);
-    this.p = document.querySelector('.curtain.is-on') ? glide.set(p) : glide.go(p, now - this.chasing); // behind the curtain: straight there
+    this.p = document.querySelector('.curtain.is-on,.is-at-last') ? glide.set(p) : glide.go(p, now - this.chasing); // behind the curtain: straight there
     this.draw();
     greet(this.p);
     this.chasing = this.p === p ? 0 : now;
@@ -284,7 +283,8 @@ const work = document.querySelector('#work');
 const about = document.querySelector('#about');
 // phones: the sky that covers the wall is a sheet of its own, so fading it paints nothing
 const copy = end.querySelector('.ct-copy'), strip = end.querySelector('.ct-strip'), fade = touch ? document.createElement('div') : null;
-if (fade) { fade.className = 'ct-fade'; end.prepend(fade); end.style.visibility = 'hidden'; } // out of sight from the very start, until you get there (exit)
+if (fade) { fade.className = 'ct-fade'; end.prepend(fade); }
+end.style.visibility = 'hidden'; // until you go there
 
 function frame() {
   const p = clamp(window.scrollY / hero.offsetHeight, 0, 1), vh = window.innerHeight;
@@ -298,12 +298,6 @@ function frame() {
   first.fly(p, clamp((window.scrollY - hero.offsetHeight) / street, 0, 1));
   if (!touch) work.classList.toggle('is-far', g.top > vh * 2.2); // (switching this in the middle of a scroll costs phones more than it saves)
   if (!touch) about.classList.toggle('is-far', b.top > vh * 2.2 || b.bottom < -vh * 1.2);
-  // the last page: its skyline rises in front of the brick wall and the sky covers the wall
-  const left = (g.bottom - vh) / exitLength(), e = clamp(1 - left, 0, 1);
-  if (!touch) end.style.visibility = left < 1 ? '' : 'hidden';
-  last.show(left < 1.7);
-  if (touch) { if (left < 1.7 || exit.e > 0) exit.start(); }
-  else if ((left < 1.7 || frame.e > 0) && e !== frame.e) { frame.e = e; arrive(e); } // (a menu link can jump far away from here in one go)
 }
 
 /** The words on the main page fade as you leave it. */
@@ -327,25 +321,54 @@ function arrive(e) {
   if (end.inert !== e < 0.8) end.inert = e < 0.8;
 }
 
-/** Phones: the way to the last page follows your finger softly too, and the wall leaves with it. */
-const exit = {
-  e: -1, on: 0, glide: new Glide(CONFIG.follow),
-  start() { if (!this.on) { this.on = performance.now(); requestAnimationFrame(t => this.step(t)); } },
-  step(now) {
-    const to = leaving(), dt = now - this.on;
-    this.on = now;
-    const e = this.e < 0 || document.querySelector('.curtain.is-on') ? this.glide.set(to) : this.glide.go(to, dt);
-    if (e !== this.e) {
-      this.e = e;
-      arrive(e);
-      end.style.visibility = e > 0 ? 'visible' : 'hidden';
-      work.classList.toggle('is-leaving', e > 0 && e < 1); work.classList.toggle('is-covered', e > 0.35); work.classList.toggle('is-gone', e > 0.98); // (a phone's last pixel of scrolling never quite comes)
-    }
-    // keep looking while it moves
-    const near = work.getBoundingClientRect().bottom - window.innerHeight < exitLength();
-    if (e !== to || (near && e < 1 && now - moved < 1500)) requestAnimationFrame(t => this.step(t)); else this.on = 0;
-  },
-};
+// ── to the last page and back ──
+let way = 0, trip = 0, open = false;
+export const atLast = () => open;
+const rest = [hero, about, work];
+function travel(to, ms) {
+  const from = way, t0 = performance.now(), mine = ++trip;
+  return new Promise(done => {
+    const step = now => {
+      if (mine !== trip) return;
+      const t = reduced.matches ? 1 : clamp((now - t0) / ms, 0, 1);
+      way = from + (to - from) * smooth(t);
+      arrive(way);
+      if (t < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  });
+}
+const tell = () => document.dispatchEvent(new CustomEvent('lastpage'));
+export function openLast(again) {
+  if (open) return;
+  open = true;
+  if (!again) history.pushState({ last: true }, '', '#contact'); // a page of its own, so Back leaves it and not the site
+  root.classList.add('is-at-last', 'is-scroll-blocked');
+  window.lenis?.stop();
+  last.show(true); arrive(way);
+  end.style.visibility = 'visible';
+  for (const e of rest) e.inert = true;
+  tell();
+  travel(1, 1350);
+}
+/** Back to the page: to scroll position y, or to where you were. */
+export async function closeLast(y) {
+  if (!open) return;
+  open = false;
+  if (history.state?.last) history.replaceState(null, '', location.pathname + location.search);
+  const { lenis } = window, mine = trip + 1;
+  lenis?.stop(); // (closing the form starts it)
+  if (y !== undefined) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); } // behind the sky, where nobody sees it
+  for (const e of rest) e.inert = false;
+  tell();
+  await travel(0, 950);
+  if (open || trip !== mine) return;
+  end.style.visibility = 'hidden';
+  if (!touch) last.show(false);
+  root.classList.remove('is-at-last', 'is-scroll-blocked');
+  lenis?.start();
+}
+window.addEventListener('popstate', e => { if (e.state?.last) openLast(true); else closeLast(); });
 onScroll(frame);
 
 function fit() {
@@ -358,7 +381,8 @@ function fit() {
 window.addEventListener('resize', fit, { passive: true });
 art.fit();
 frame();
+if (location.hash === '#contact') openLast(true);
 art.get(isNight() ? 'night' : 'day').then(() => {
   first.open(); last.draw();
-  if (touch) setTimeout(() => quiet().then(() => { last.show(true); exit.e = -1; exit.start(); first.sharpen(); }), 2200); // ready before you scroll, not while you do
+  if (touch) setTimeout(() => quiet().then(() => { last.show(true); arrive(way); first.sharpen(); }), 2200); // ready before you need it
 });

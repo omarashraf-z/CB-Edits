@@ -49,9 +49,6 @@ export function steadyHeight() {
   return size[1];
 }
 
-/** How long the camera pulls back from the brick wall, in pixels (#work is this much taller in work.css). */
-export const exitLength = () => document.querySelector('.wk-stage')?.clientHeight || window.innerHeight;
-
 /**
  * How far the banners and the Who We Are building are shifted down at scroll position y: they drift a little against
  * the scroll, and from the moment the roof of the brick building shows, the building stands on it and moves with it exactly.

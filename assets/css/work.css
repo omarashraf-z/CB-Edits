@@ -7,13 +7,9 @@
   --ph:min(100vh - var(--header-h) - 170px,75vh - var(--header-h),40vw);--ph:min(100svh - var(--header-h) - 170px,75svh - var(--header-h),40vw);
   --pw:calc(var(--ph)/1.2);--cap:62px;--small:.84;--top:calc(var(--header-h) + (100vh - var(--header-h) - var(--ph) - var(--cap))/2);--top:calc(var(--header-h) + (100svh - var(--header-h) - var(--ph) - var(--cap))/2);
   --side:max(250px,calc(340*var(--u)));--left:calc(56*var(--u));--col-w:calc(26*var(--u));--col:calc(var(--left) + var(--side) + 36*var(--u));
-  position:relative;z-index:2;height:212vh;height:212lvh;color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
+  position:relative;z-index:2;height:calc(100vh + 24px);height:calc(100lvh + 24px);color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
 [data-theme=night] .wk{--joint:#191817;--b1:#2d2b29;--b2:#262422;--b3:#33312e;--con:#3e3b38;--con-lo:rgba(0,0,0,.35);--shade:.58;--lamps:1;--sun:0}
 .wk{touch-action:pan-y pinch-zoom} /* sideways is for the strip (work.js) */
-/* phones and tablets: a strong flick runs out in front of the wall, which stands still meanwhile (work.js) */
-.wk.is-soft{height:462vh;height:462lvh}
-.wk.is-leaving{pointer-events:none}
-.wk.is-gone{visibility:hidden;pointer-events:none}
 .wk :is(p,h2,h3,ol,ul){margin:0;padding:0;list-style:none}
 .wk button{border-radius:0;cursor:pointer}
 
@@ -26,8 +22,9 @@
 @media (max-width:1080px){.wk-roof{display:none}}
 
 /* the wall */
-.wk-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow-x:clip}
-.wk-wall{position:absolute;left:0;top:0;display:block;width:100%;height:calc(100% + var(--under));background:var(--joint);transition:background-color var(--theme-time)}
+/* as high as the screen with the phone's address bar, so at the end of the page it never moves up under the header; the bricks go on below */
+.wk-stage{position:sticky;top:0;height:100vh;height:100svh;overflow-x:clip}
+.wk-wall{position:absolute;left:0;top:0;display:block;width:100%;height:calc(100vh + var(--under));height:calc(100lvh + var(--under));background:var(--joint);transition:background-color var(--theme-time)}
 .wk-b1{fill:var(--b1)}.wk-b2{fill:var(--b2)}.wk-b3{fill:var(--b3)}
 .wk-wall path{transition:fill var(--theme-time)}
 .wk-room{position:absolute;inset:0 0 auto;height:100vh;height:100svh}
@@ -87,13 +84,6 @@
 
 .wk-slate{position:absolute;right:var(--left);bottom:22px;font-size:10.5px;pointer-events:none}
 
-/* at the last campaign "Scroll" takes the place of "Scroll sideways", and looks just the same: the page goes on */
-.wk-down{position:absolute;right:var(--left);bottom:22px;z-index:3;color:inherit;font-size:10.5px;text-decoration:none;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-.wk-down:before{content:"";position:absolute;inset:-12px -14px} /* easier to press */
-.wk.is-last .wk-down{opacity:calc(1 - var(--out,0));visibility:visible;transition:opacity .3s}
-.wk-slate{transition:opacity .3s}.wk.is-last .wk-slate{opacity:0}
-@media (hover:hover){.wk-down:hover{color:var(--orange)}}
-
 /* low windows: only what fits */
 @media (max-height:640px) and (min-aspect-ratio:9/10){.wk-info p:not(.label){display:none}}
 /* phones on their side */
@@ -107,8 +97,8 @@
 }
 /* phones and upright tablets: title and count, the photos, the button and the arrows; all of it in the middle of the wall */
 @media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){
-  .wk{--left:22px;--head:84px;--foot:64px;--sign:41px;--small:.88;--ph:min(100svh - var(--header-h) - 277px,94vw);
-    --above:calc(var(--header-h) + (100svh - var(--header-h) - var(--head) - var(--ph) - var(--cap) - var(--foot) - var(--sign))/2);--top:calc(var(--above) + var(--head))}
+  .wk{--left:22px;--head:84px;--foot:64px;--small:.88;--ph:min(100svh - var(--header-h) - 250px,94vw);
+    --above:calc(var(--header-h) + (100svh - var(--header-h) - var(--head) - var(--ph) - var(--cap) - var(--foot))/2);--top:calc(var(--above) + var(--head))}
   .wk-column,.wk-track,.wk-slate,.wk-info p,.wk-info .wk-did{display:none}
   .wk-panel{right:var(--left);top:var(--above);display:block;width:auto;height:calc(var(--head) + var(--ph) + var(--cap) + var(--foot));pointer-events:none}
   .wk .wk-head h2{margin-top:8px;font-size:min(10.4vw,44px);line-height:.9}
@@ -122,7 +112,7 @@
   .wk-room:before{background:linear-gradient(rgba(236,233,227,.4),rgba(236,233,227,.2))}
 }
 @media (min-width:600px) and (max-aspect-ratio:9/10){
-  .wk{--left:40px;--head:124px;--foot:76px;--ph:min(100svh - var(--header-h) - 345px,76vw)}
+  .wk{--left:40px;--head:124px;--foot:76px;--ph:min(100svh - var(--header-h) - 330px,76vw)}
   .wk .wk-head h2{font-size:66px}.wk-num{font-size:34px}.wk-strip{column-gap:22px}
 }
 @media (pointer:coarse){
@@ -133,7 +123,4 @@
   .wk-panel{transition:opacity .28s}
   .wk-num{contain:layout}
 }
-/* phones and tablets: the sign is under the arrows (--sign keeps that room free) */
-@media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){.wk-down{right:var(--left);top:calc(var(--above) + var(--head) + var(--ph) + var(--cap) + var(--foot) + 10px);bottom:auto}}
-@media (max-height:560px) and (min-aspect-ratio:9/10){.wk-down{right:calc(100% - var(--left) - var(--side));top:calc(var(--top) + var(--ph) + 12px);bottom:auto}}
 @media (max-width:350px){.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */
