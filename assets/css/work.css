@@ -88,11 +88,12 @@
 
 .wk-slate{position:absolute;right:var(--left);bottom:22px;font-size:10.5px;pointer-events:none}
 
-/* at the last campaign: the main page's "Scroll" sign (.cx-scroll in city.css) once more, because the page goes on */
-.wk-down{position:absolute;right:32px;bottom:24px;z-index:3;padding:8px 12px;background:#1c1b1a;color:#f2eee6;text-decoration:none;white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s,transform .3s,visibility 0s .3s}
-.wk.is-last .wk-down{opacity:calc(.9*(1 - var(--out,0)));visibility:visible;transform:none;transition:opacity .3s,transform .3s}
-.wk.is-last .wk-slate{opacity:0}
-@media (hover:hover){.wk-down:hover{background:var(--orange);color:#0a0a0a}}
+/* at the last campaign "Scroll" takes the place of "Scroll sideways", and looks just the same: the page goes on */
+.wk-down{position:absolute;right:var(--left);bottom:22px;z-index:3;color:inherit;font-size:10.5px;text-decoration:none;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.wk-down:before{content:"";position:absolute;inset:-12px -14px} /* easier to press */
+.wk.is-last .wk-down{opacity:calc(1 - var(--out,0));visibility:visible;transition:opacity .3s}
+.wk-slate{transition:opacity .3s}.wk.is-last .wk-slate{opacity:0}
+@media (hover:hover){.wk-down:hover{color:var(--orange)}}
 
 /* low windows: only what fits */
 @media (max-height:640px) and (min-aspect-ratio:9/10){.wk-info p:not(.label){display:none}}
