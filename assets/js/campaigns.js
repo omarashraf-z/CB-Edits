@@ -236,6 +236,17 @@ export const CAMPAIGNS = [
       "Script writing @halwagyyy",
       "Art direction @zee_studiooo",
       "Gaffer @_mohamed.shendi"
+    ],
+    "films": [
+      {
+        "id": "testaa1"
+      },
+      {
+        "id": "testbb2"
+      },
+      {
+        "id": "testcc3"
+      }
     ]
   },
   {
