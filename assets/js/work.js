@@ -8,13 +8,13 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=69ffff2f';
-import { CAMPAIGNS } from './campaigns.js?v=69ffff2f';
-import { layBricks } from './work-wall.js?v=69ffff2f';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=69ffff2f';
+import { openCampaign } from './campaign.js?v=e8402858';
+import { CAMPAIGNS } from './campaigns.js?v=e8402858';
+import { layBricks } from './work-wall.js?v=e8402858';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=e8402858';
 
 const CONFIG = {
-  stop: 24,     // where the page stops: this far past the top of the wall, in pixels (work.css: .wk-stop)
+  stop: 24,     // where the page stops: this far past the top of the wall, in pixels
   settle: 120,  // ms after the last push on a trackpad
   nudge: 0.18,  // pushed further than this share of the way: on to the next one, less: back
   ahead: 5,     // photos loaded before you reach them
@@ -235,7 +235,7 @@ gallery.addEventListener('pointerdown', e => {
 });
 
 // ── up and down: the page stops in front of the wall, and the next scroll goes on ──
-// Phones and tablets do that themselves (work.css: .wk-stop); this is for the wheel and the trackpad of a laptop.
+// This is for the wheel and the trackpad of a laptop; phones and tablets: see below.
 let held = null;
 window.addEventListener('wheel', e => {
   const { lenis } = window, dy = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode ? unit : 1), v = Math.abs(dy), now = e.timeStamp;
@@ -256,23 +256,35 @@ window.addEventListener('wheel', e => {
   if (reduced.matches) lenis.scrollTo(g, { immediate: true }); else lenis.scrollTo(g, { lerp: 0.1 });
 }, { passive: false, capture: true });
 
-// Between the wall and the last page you never get stuck: once you let go, the page finishes the way by itself
-let finger = false, from = 0, began = null, stood = 0, idle = 0; // began: where a finger started to scroll (a tap on a link is not a scroll)
-/** The stop (work.css) catches you when you arrive; once you stand there it lets go, so you can leave. */
-const free = () => el.classList.toggle('is-free', Math.abs(window.scrollY - gate()) <= 2);
-function finish() {
-  const y = window.scrollY, g = gate(), end = document.documentElement.scrollHeight - window.innerHeight, { lenis } = window;
+/**
+ * Once the page has come to rest. Between the wall and the last page you never get stuck: it finishes the way by itself.
+ *
+ * Phones and tablets scroll on their own, and nothing may pull at that. So on the way to the work the section is longer
+ * (.is-soft in work.css): a strong flick runs out there, while you see the wall standing still. When it has, that length is
+ * taken away again, which you can't see either, and the next swipe goes straight on to the last page. The same on the way up.
+ */
+let finger = false, stood = 0, idle = 0;
+const soft = on => { if (touch && el.classList.contains('is-soft') !== on) el.classList.toggle('is-soft', on); };
+const last = () => document.documentElement.scrollHeight - window.innerHeight;
+/** Where the city starts to rise in front of the wall. */
+const edge = () => base + el.offsetHeight - unit - window.innerHeight;
+function stand() { const g = gate(); if (window.scrollY > g + 2) window.scrollTo(0, g); soft(false); stood = g; }
+function rest() {
+  const y = window.scrollY, g = gate(), end = last(), { lenis } = window;
   if (finger || blocked()) return;
-  const past = began !== null && began < g - 40 && y > g + 2; // one flick from above went right past the work
-  began = null;
-  if (!past && (y <= g + 2 || y >= end - 2)) { stood = y; free(); return; }
-  const up = stood >= end - 2, gone = (up ? end - y : y - g) / (end - g), to = past ? g : (gone > CONFIG.leave) === up ? g : end;
-  if (!lenis || reduced.matches) window.scrollTo(0, to); else lenis.scrollTo(to, { duration: 0.7, easing: outCubic });
+  if (y < g - 2) { stood = y; soft(true); return; }
+  if (y >= end - 2) { stood = Infinity; if (touch && !el.classList.contains('is-soft')) { soft(true); window.scrollTo(0, last()); } return; }
+  const e = touch ? edge() : g;
+  if (y <= e + 2) { if (touch) stand(); else stood = y; return; }
+  const up = stood === Infinity, gone = (up ? end - y : y - e) / (end - e), to = (gone > CONFIG.leave) === up ? e : end;
+  if (touch || !lenis || reduced.matches) window.scrollTo({ top: to, behavior: reduced.matches ? 'auto' : 'smooth' }); else lenis.scrollTo(to, { duration: 0.7, easing: outCubic });
 }
-const soon = () => { clearTimeout(idle); idle = setTimeout(finish, CONFIG.pause); };
-window.addEventListener('touchstart', () => { finger = true; from = window.scrollY; began = null; free(); }, { passive: true });
-window.addEventListener('touchmove', () => { began ??= from; }, { passive: true });
-for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, e => { finger = e.touches.length > 0; soon(); }, { passive: true });
+const soon = () => { clearTimeout(idle); idle = setTimeout(rest, CONFIG.pause); };
+if (touch) {
+  soft(true);
+  window.addEventListener('touchstart', () => { finger = true; const y = window.scrollY; if (!blocked() && y > gate() + 2 && y <= edge() + 2) stand(); }, { passive: true }); // it was still running out: you stand at the work
+  for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, e => { finger = e.touches.length > 0; soon(); }, { passive: true });
+}
 
 onScroll(() => { load(pos); soon(); });
 new ResizeObserver(measure).observe(stage);

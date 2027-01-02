@@ -10,9 +10,8 @@
   position:relative;z-index:2;height:212vh;height:212lvh;color:var(--ink);font-family:var(--display);letter-spacing:0;transition:color var(--theme-time)}
 [data-theme=night] .wk{--joint:#191817;--b1:#2d2b29;--b2:#262422;--b3:#33312e;--con:#3e3b38;--con-lo:rgba(0,0,0,.35);--shade:.58;--lamps:1;--sun:0}
 .wk{touch-action:pan-y pinch-zoom} /* sideways is for the strip (work.js) */
-/* phones and tablets: however hard you flick, the page stops in front of the wall; the next swipe goes on to the last page */
-.wk-stop{position:absolute;left:0;top:24px;width:1px;height:1px;pointer-events:none}
-@media (pointer:coarse){html{scroll-snap-type:y proximity}.wk:not(.is-free) .wk-stop{scroll-snap-align:start;scroll-snap-stop:always}} /* .is-free: you stand there and start to leave (work.js) */
+/* phones and tablets: a strong flick runs out in front of the wall, which stands still meanwhile (work.js) */
+.wk.is-soft{height:462vh;height:462lvh}
 .wk.is-leaving{pointer-events:none}
 .wk.is-gone{visibility:hidden;pointer-events:none}
 .wk :is(p,h2,h3,ol,ul){margin:0;padding:0;list-style:none}
