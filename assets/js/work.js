@@ -8,10 +8,10 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=0d56dbda';
-import { CAMPAIGNS } from './campaigns.js?v=0d56dbda';
-import { layBricks } from './work-wall.js?v=0d56dbda';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=0d56dbda';
+import { openCampaign } from './campaign.js?v=1d3d0005';
+import { CAMPAIGNS } from './campaigns.js?v=1d3d0005';
+import { layBricks } from './work-wall.js?v=1d3d0005';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=1d3d0005';
 
 const CONFIG = {
   settle: 120,  // ms after the last push on a trackpad
@@ -58,6 +58,10 @@ const infos = CAMPAIGNS.map((c, i) => {
   $('.wk-infos').append(d);
   return d;
 });
+if (!N) { // no campaigns yet: the wall, the title and a line of text
+  el.classList.add('is-empty');
+  $('.wk-infos').append(make('p', 'wk-soon', 'New work coming soon.'));
+}
 const roll = $('.wk-roll span'), track = $('.wk-track i'), arrows = [...el.querySelectorAll('[data-move]')];
 roll.append(...CAMPAIGNS.map((_, i) => make('b', '', two(i + 1))));
 $('.wk-of').textContent = `/${two(N)}`;
@@ -70,6 +74,7 @@ let base = 0; // where the section starts on the page; measured, not looked up i
 function measure() {
   base = el.getBoundingClientRect().top + window.scrollY;
   unit = stage.clientHeight;
+  if (!N) { layBricks(wall); return; }
   const css = getComputedStyle(el), g = getComputedStyle(gallery), w = parseFloat(getComputedStyle(cards[0].li).width);
   const gap = parseFloat(getComputedStyle(strip).columnGap) || 0, small = parseFloat(css.getPropertyValue('--small')) || 1;
   // the strip stops when the last photo reaches the right margin: the wall is never empty (phones show one at a time)
@@ -136,11 +141,12 @@ function slide(i, ms) {
   requestAnimationFrame(step);
 }
 function go(i, now, ms = CONFIG.slide) {
+  if (!N) return;
   aim = clamp(i, 0, N - 1);
   if (now || reduced.matches) { run++; float(aim); } else if (pos !== aim) slide(aim, ms);
 }
 /** In front of the wall, or as good as: then sideways is ours. */
-const here = () => { return el.getBoundingClientRect().top < unit * 0.3; };
+const here = () => { return N > 0 && el.getBoundingClientRect().top < unit * 0.3; };
 const blocked = () => document.querySelector('.is-scroll-blocked,dialog[open],.curtain.is-on');
 /** One campaign further, in pixels of the strip. */
 const pitch = () => size.w * size.small + size.gap;
