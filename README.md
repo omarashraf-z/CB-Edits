@@ -74,6 +74,14 @@ When you move to a new domain, update the `canonical`, `og:url` and `og:image` t
 
 The site is published from `main`: a merge goes live after about a minute.
 
+## Security
+
+- `index.html` and `admin/index.html` say what they may load and run (Content-Security-Policy): only this site's own files. Before using
+  files from another address (Cloudflare, a font, a visitor counter), add that address there, or browsers refuse it.
+- `node tools/security-test.js` tries the attacks and uses the site the normal way; run it after a change to any of this.
+- Give every person their own admin passkey, only for this repository, with an end date. Delete it on GitHub when someone leaves.
+- Protect `main` against deleting and force pushing (GitHub: Settings, Rules), so every change can always be undone.
+
 ## Notes
 
 - `tools/room/` and `assets/images/crew/` belong to the old Gigs room (still live in CB4); nothing on this site uses them.
