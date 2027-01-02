@@ -1,11 +1,12 @@
 /**
  * Menu links. A page close by: a smooth scroll. Further away: a skyline rises over the screen, the page
- * changes behind it, and it rises on out of the way, instead of racing through everything in between.
+ * changes behind it, and it rises on out of the way, instead of racing through everything in between. The last page always
+ * comes and goes like that (main-page.js).
  */
-import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=4dfea838';
-import { isNight } from './theme.js?v=4dfea838';
-import { reduced } from './scroll.js?v=4dfea838';
-import { S as ScrollTrigger } from './scroll-trigger.js?v=4dfea838';
+import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=0d56dbda';
+import { isNight } from './theme.js?v=0d56dbda';
+import { reduced } from './scroll.js?v=0d56dbda';
+import { S as ScrollTrigger } from './scroll-trigger.js?v=0d56dbda';
 
 const CONFIG = {
   near: 1.4,                             // screens: up to here it scrolls
@@ -55,11 +56,18 @@ export async function goTo(y) {
   y = Math.min(Math.max(0, y), max);
   if (busy) return;
   const jump = () => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
-  if (reduced.matches) { jump(); return; }
-  if (lenis && Math.abs(y - window.scrollY) < CONFIG.near * window.innerHeight) {
+  if (!reduced.matches && lenis && Math.abs(y - window.scrollY) < CONFIG.near * window.innerHeight) {
     lenis.scrollTo(y, { duration: 1.3, easing: t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) });
     return;
   }
+  await behind(jump);
+}
+
+/** Bring the skyline up over the screen, let change() happen behind it, and take it away. @returns {boolean} false: it is busy */
+export async function behind(change) {
+  const { lenis } = window;
+  if (busy) return false;
+  if (reduced.matches) { change(); return true; }
   busy = true;
   if (!el) build();
   paint();
@@ -69,7 +77,7 @@ export async function goTo(y) {
   try {
     await frames(2);
     await move('0', '-200%', CONFIG.up, CONFIG.ease);
-    jump();
+    change();
     // behind the curtain everything goes straight to its place
     await frames(2);
     ScrollTrigger.update();
@@ -79,7 +87,8 @@ export async function goTo(y) {
   } finally {
     parts.forEach(p => p.getAnimations().forEach(a => a.cancel()));
     el.classList.remove('is-on');
-    lenis?.start();
+    if (!document.documentElement.classList.contains('is-at-last')) lenis?.start();
     busy = false;
   }
+  return true;
 }

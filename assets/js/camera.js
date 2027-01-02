@@ -2,11 +2,11 @@
  * The camera between the pages: it never cuts, it only moves through the city.
  *
  *   About and Who We Are come up from down the street: a little smaller, settling into place as they arrive.
- *   The last page: the skyline rises in front of wherever you are, and the sky covers it (main-page.js).
+ *   The last page comes behind the curtain (curtain.js, main-page.js).
  *
  * The flight into the skyline is in main-page.js, the street in street.js, the campaigns in work.js.
  */
-import { aboutDrift, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=4dfea838';
+import { aboutDrift, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=0d56dbda';
 
 const CONFIG = {
   far: 0.84,       // size of a building when it first shows at the bottom of the screen
