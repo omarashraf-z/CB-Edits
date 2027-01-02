@@ -2,7 +2,7 @@
  * Phones and tablets: the page scrolls the way the phone does it. (The smooth-scroll helper of the laptop version has
  * to look at every touch first, and the phone waits for it.) Same few functions, so the rest of the site can use either.
  */
-import { smooth } from './scroll.js?v=49a2de00';
+import { smooth } from './scroll.js?v=727e595d';
 
 export class NativeScroll {
   isScrolling = false;
