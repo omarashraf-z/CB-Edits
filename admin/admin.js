@@ -2,7 +2,8 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=727e595d';
+import { LIGHT, light } from '../assets/js/photo.js?v=916c3585';
+import * as github from './github.js?v=916c3585';
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
@@ -166,16 +167,21 @@ async function lighten(file) {
   const url = URL.createObjectURL(file), img = new Image();
   img.src = url;
   try { await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error(`"${file.name}" can't be opened as a photo here. Save it as JPG and try again.`); }
-  const k = Math.min(1, LONGEST / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
-  URL.revokeObjectURL(url);
-  const save = type => new Promise(r => c.toBlob(r, type, QUALITY));
-  let blob = await save('image/webp');
-  if (blob?.type !== 'image/webp') blob = await save('image/jpeg'); // Safari can't write WebP
-  c.width = c.height = 0;
-  if (!blob) throw new Error(`"${file.name}" is too big for this device.`);
-  return { src: URL.createObjectURL(blob), blob };
+  const c = document.createElement('canvas'), save = type => new Promise(r => c.toBlob(r, type, QUALITY));
+  const draw = async (k, type) => {
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+    let blob = await save(type);
+    if (blob?.type !== type) blob = await save('image/jpeg'); // Safari can't write WebP
+    if (!blob) throw new Error(`"${file.name}" is too big for this device.`);
+    return blob;
+  };
+  const k = Math.min(1, LONGEST / Math.max(img.naturalWidth, img.naturalHeight));
+  try {
+    const blob = await draw(k, 'image/webp'), size = `${c.width}x${c.height}`;
+    const small = await draw(Math.min(k, LIGHT / Math.min(img.naturalWidth, img.naturalHeight)), blob.type); // for phones
+    return { src: URL.createObjectURL(blob), blob, small, size };
+  } finally { URL.revokeObjectURL(url); c.width = c.height = 0; }
 }
 
 // ── one campaign ──
@@ -279,7 +285,7 @@ function edit(i) {
 }
 
 // ── publishing ──
-const used = l => new Set(l.flatMap(c => [c.cover, ...c.photos, ...(c.films || []).flatMap(f => [f.src, f.small, f.poster])].filter(Boolean)));
+const used = l => new Set(l.flatMap(c => [...[c.cover, ...c.photos].flatMap(p => [p, light(p)]), ...(c.films || []).flatMap(f => [f.src, f.small, f.poster])].filter(Boolean)));
 /** Someone else (or the film helper) may have published meanwhile. New films are taken over; anything else stops us. */
 function catchUp(now) {
   const bare = l => l.map(({ films = [], ...c }) => ({ ...c, films: films.map(f => f.id) }));
@@ -301,7 +307,7 @@ async function publish() {
       const s = step(`Photos: 0 of ${pics.length}`);
       let n = 0;
       try {
-        for (const [w, p] of pics) { const path = `assets/images/campaigns/${w.id}-${short()}${short()}.${p.blob.type === 'image/webp' ? 'webp' : 'jpg'}`; p.sha ||= await github.upload(p.blob); paths.set(p, path); add.push({ path, sha: p.sha }); s.say(`Photos: ${++n} of ${pics.length}`); }
+        for (const [w, p] of pics) { const path = `assets/images/campaigns/${w.id}-${short()}${short()}-${p.size}.${p.blob.type === 'image/webp' ? 'webp' : 'jpg'}`; p.sha ||= await github.upload(p.blob); p.smallSha ||= await github.upload(p.small); paths.set(p, path); add.push({ path, sha: p.sha }, { path: light(path), sha: p.smallSha }); s.say(`Photos: ${++n} of ${pics.length}`); }
       } catch (e) { s.no(); throw e; }
       s.ok();
     }

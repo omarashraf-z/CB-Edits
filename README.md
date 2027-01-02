@@ -44,6 +44,7 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
   `main` and deletes the branch.
 - **A campaign without a photo** is only in the admin page; visitors don't see it (`assets/js/shown.js`).
 - **Photos**: replace files in `assets/images/` (keep the same names, or update the paths in `assets/js/campaigns.js`).
+- **Campaign photos** (`assets/images/campaigns/`) have their width and height in their name and a lighter copy for phones beside them (`…-1333x2000.webp` and `…-1333x2000-s.webp`). The admin page makes both; the rules are in `assets/js/photo.js`. A photo with any other name works too, but comes a little later.
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
   contrast toggle.

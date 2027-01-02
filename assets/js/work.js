@@ -8,10 +8,11 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=727e595d';
-import { CAMPAIGNS } from './shown.js?v=727e595d';
-import { layBricks } from './work-wall.js?v=727e595d';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=727e595d';
+import { expect, openCampaign } from './campaign.js?v=916c3585';
+import { CAMPAIGNS } from './shown.js?v=916c3585';
+import { layBricks } from './work-wall.js?v=916c3585';
+import { fitting } from './photo.js?v=916c3585';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=916c3585';
 
 const CONFIG = {
   settle: 120,  // ms after the last push on a trackpad
@@ -19,8 +20,9 @@ const CONFIG = {
   ahead: 5,     // photos loaded before you reach them
   slide: 620,   // ms from one to the next with the arrows
   // dragging: how much further than the finger it goes, how far is enough for the next one (share of the way), how fast a
-  // flick is (px per ms), how far it carries (ms), and how long it takes to arrive (ms)
-  drag: { gain: 1.15, enough: 0.12, flick: 0.18, carry: 240, arrive: 420 },
+  // flick is (px per ms), how far it carries (ms), and how briskly it arrives (1/ms)
+  drag: { gain: 1.15, enough: 0.12, flick: 0.18, carry: 240, pull: 0.0112 },
+  arrive: 420,  // ms to the nearest one after a push on a trackpad
   // a mouse wheel: how many screens of scrolling from one to the next, how long the first one stays (screens), how softly
   // the strip follows (share of the way per frame, like the page itself), and how it settles once it stands (ms)
   wheel: { step: 0.6, rest: 0.25, follow: 0.1, settle: 180, slide: 900 },
@@ -99,8 +101,9 @@ function show(p) {
   cards.forEach((c, i) => {
     const { li } = c, near = 1 - Math.abs(p - i), lit = smooth(clamp(near, 0, 1)), s = small + (1 - small) * lit;
     // phones: only what you can see, and only moved and scaled: that is work for the graphics chip alone. The shade
-    // changes once, halfway, and fades by itself (work.css)
-    const seen = !touch || near > -2.2, shade = touch ? +(lit > 0.5) : lit.toFixed(3);
+    // changes once, halfway, and fades by itself (work.css). Hanging up a photo costs a phone a frame: that is for when the
+    // strip stands still (rest), in motion only what you would miss
+    const seen = !touch || near > -0.8 || (moving ? !!c.seen : near > -2.2), shade = touch ? +(lit > 0.5) : lit.toFixed(3);
     if (seen !== c.seen) { c.seen = seen; li.style.visibility = seen ? '' : 'hidden'; }
     if (seen) li.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${s.toFixed(4)})`;
     if (shade !== c.shade) { c.shade = shade; li.style.setProperty('--lit', shade); }
@@ -111,12 +114,12 @@ function show(p) {
   if (!touch || turned) roll.parentNode.style.width = `${(wide[a] + (wide[z] - wide[a]) * (touch ? 0 : p - a)).toFixed(2)}px`;
   if (!touch) track.style.transform = `scaleX(${((p + 1) / N).toFixed(4)})`;
   infos.forEach((d, i) => {
-    const o = smooth(clamp((0.46 - Math.abs(p - i)) / 0.16, 0, 1));
+    const o = touch ? +(i === Math.round(p)) : smooth(clamp((0.46 - Math.abs(p - i)) / 0.16, 0, 1)); // (phones: the button looks the same for all of them, so it just stays)
     if (o === d.shown) return;
     d.shown = o;
     d.style.opacity = o.toFixed(3);
     d.style.visibility = o ? 'visible' : 'hidden';
-    d.style.transform = `translate3d(0,${((1 - o) * (i < p ? -12 : 12)).toFixed(1)}px,0)`;
+    if (!touch) d.style.transform = `translate3d(0,${((1 - o) * (i < p ? -12 : 12)).toFixed(1)}px,0)`;
   });
   if (!turned) return;
   show.i = i;
@@ -126,20 +129,47 @@ function show(p) {
 /** The photos near you are fetched, once the page is close. */
 function load(p) {
   if (cards.every(c => c.on) || base - window.scrollY > unit * 2 || base + el.offsetHeight - window.scrollY < -unit) return;
-  cards.forEach((c, i) => { if (!c.on && Math.abs(i - p) <= CONFIG.ahead) { c.on = true; c.img.src = c.src; c.img.decode?.().catch(() => {}); } }); // (unpacked before it slides in)
+  cards.forEach((c, i) => { if (!c.on && Math.abs(i - p) <= CONFIG.ahead) { c.on = true; const b = c.img.parentNode; c.img.src = fitting(c.src, b.clientWidth, b.clientHeight); c.img.decode?.().catch(() => {}); } }); // (unpacked before it slides in)
 }
 
 /** Put the strip at p. */
-function float(p) { pos = p; load(p); show(p); }
+function float(p) { pos = p; if (Math.round(p) !== near) { near = Math.round(p); load(p); } show(p); }
+let near = -1, moving = false, resting = 0;
+/** The strip is on its way, or stands still. */
+function stir() { moving = true; clearTimeout(resting); }
+function rest() {
+  clearTimeout(resting);
+  resting = setTimeout(() => { moving = false; shown = -1; show(pos); if (here() && !blocked()) expect(aim); }, 140);
+}
 let run = 0; // counts the slides: a new one, or a finger, ends the one before
-/** Slide on to campaign i, as fast as the finger let go of it, or a little slower for the arrows. */
+/** Slide on to campaign i. */
 function slide(i, ms, ease = outCubic) {
   const from = pos, t0 = performance.now(), mine = ++run;
+  stir();
   const step = now => {
     if (mine !== run) return;
     const t = clamp((now - t0) / ms, 0, 1);
     float(from + (i - from) * ease(t));
-    if (t < 1) requestAnimationFrame(step); else run++;
+    if (t < 1) requestAnimationFrame(step); else { run++; rest(); }
+  };
+  requestAnimationFrame(step);
+}
+/**
+ * A finger let go: on to campaign i at the speed it had (v, campaigns per ms) and softly to a stop there, like a spring that
+ * never swings back. It goes on from what is on the screen, and its very first frame already moves: no stop in between, no jump.
+ */
+function glide(i, v) {
+  const from = pos - i, mine = ++run, pull = clamp(Math.abs(v / (from || 1)), CONFIG.drag.pull, 0.022);
+  const speed = v * from < 0 ? Math.sign(v) * Math.min(Math.abs(v), pull * Math.abs(from)) : 0, more = speed + pull * from;
+  let last = null;
+  stir();
+  const step = now => {
+    if (mine !== run) return;
+    last ??= now - 16.7;
+    const t = now - last, left = (from + more * t) * Math.exp(-pull * t);
+    if (t > 60 && Math.abs(left) < 0.0012) { run++; float(i); rest(); return; }
+    float(i + left);
+    requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -147,7 +177,7 @@ function go(i, now, ms = CONFIG.slide, ease) {
   if (!N) return;
   want = null; clearTimeout(timer);
   aim = clamp(i, 0, N - 1);
-  if (now || reduced.matches) { run++; float(aim); } else if (pos !== aim) slide(aim, ms, ease);
+  if (now || reduced.matches) { run++; float(aim); rest(); } else if (pos !== aim) slide(aim, ms, ease);
 }
 /** In front of the wall, or as good as: then sideways is ours. */
 const here = () => { return N > 0 && el.getBoundingClientRect().top < unit * 0.3; };
@@ -185,7 +215,7 @@ function settle() {
   if (want === null) return;
   const p = want, d = p - aim, i = d > CONFIG.nudge ? Math.ceil(p - CONFIG.nudge) : d < -CONFIG.nudge ? Math.floor(p + CONFIG.nudge) : aim;
   want = null;
-  if (soft) go(i, false, CONFIG.wheel.slide, smooth); else go(i, false, CONFIG.drag.arrive);
+  if (soft) go(i, false, CONFIG.wheel.slide, smooth); else go(i, false, CONFIG.arrive);
 }
 /**
  * A mouse wheel, or a trackpad? A wheel comes in whole notches (120, or Mac's own odd 4.0002…), a trackpad begins with a
@@ -228,7 +258,7 @@ el.addEventListener('wheel', e => {
 }, { passive: false });
 
 // ── sideways: a finger, or the mouse. The strip sticks to it, and a flick goes on to the next one ──
-let drag = null;
+let drag = null, seenHere = false;
 function grab(x, y, t) { drag = here() ? { x, y, on: false, last: x, t, v: 0, moving: pos !== aim } : null; if (drag) { run++; want = null; clearTimeout(timer); } }
 /** @returns {boolean} the strip has it: nothing else should happen with this move */
 function pull(x, y, t) {
@@ -237,7 +267,7 @@ function pull(x, y, t) {
   if (!drag.on) {
     if (Math.hypot(dx, dy) < 6) return false;
     if (Math.abs(dx) < Math.abs(dy) * 0.7) { const d = drag; drag = null; if (d.moving) go(aim, false, 260); return false; } // up or down: the page's own scrolling. A slanted swipe still counts as sideways
-    Object.assign(drag, { on: true, x: drag.x + Math.sign(dx) * 4, last: x, t, from: pos, first: aim }); // (swiping again while it is still on its way: on from where it was going)
+    Object.assign(drag, { on: true, x: drag.x + Math.sign(dx) * 4, last: x, t, from: pos, first: aim }); stir(); // (swiping again while it is still on its way: on from where it was going)
   }
   drag.v = drag.v * 0.6 + ((drag.last - x) / Math.max(1, t - drag.t)) * 0.4; drag.last = x; drag.t = t;
   drag.p = clamp(drag.from + ((drag.x - x) * CONFIG.drag.gain) / pitch(), 0, N - 1);
@@ -248,10 +278,11 @@ function drop(t) {
   const d = drag; drag = null;
   if (!d) return;
   if (!d.on) { if (d.moving) go(aim, false, 260); return; }
-  const { enough, flick, carry, arrive } = CONFIG.drag, v = t - d.t > 90 ? 0 : d.v; // held still before letting go: no flick
+  const { gain, enough, flick, carry } = CONFIG.drag, v = t - d.t > 90 ? 0 : d.v; // held still before letting go: no flick
   const by = d.p + (v * carry) / pitch() - d.first, way = Math.abs(v) > flick ? Math.sign(v) : Math.sign(by) * (Math.abs(by) > enough);
-  pos = d.p;
-  go(d.first + (Math.abs(by) > 1.5 && Math.sign(by) === way ? Math.round(by) : way), false, arrive);
+  const to = clamp(d.first + (Math.abs(by) > 1.5 && Math.sign(by) === way ? Math.round(by) : way), 0, N - 1);
+  if (reduced.matches) { go(to); return; }
+  aim = to; glide(to, (v * gain) / pitch());
 }
 el.addEventListener('touchstart', e => { if (e.touches.length === 1) grab(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp); else drop(e.timeStamp); }, { passive: true });
 el.addEventListener('touchmove', e => { if (pull(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp) && e.cancelable) e.preventDefault(); }, { passive: false }); // (so letting go doesn't open the photo under your finger)
@@ -273,7 +304,7 @@ gallery.addEventListener('pointerdown', e => {
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });
 
-onScroll(() => load(pos));
+onScroll(() => { load(pos); if (!moving && near === aim && !seenHere && here()) { seenHere = true; rest(); } });
 new ResizeObserver(measure).observe(stage);
 new ResizeObserver(() => layBricks(wall)).observe(wall);
 // the wall is at the bottom of the screen

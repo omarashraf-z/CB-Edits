@@ -59,10 +59,10 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "assets/images/campaigns/one-denim-many-lives-streetwear-denim-campaign-alb5i9u2eo.webp",
+    "cover": "assets/images/campaigns/one-denim-many-lives-streetwear-denim-campaign-alb5i9u2eo-2000x1333.webp",
     "focus": "61% 48%",
     "photos": [
-      "assets/images/campaigns/one-denim-many-lives-streetwear-denim-campaign-qjkxasm8pu.webp"
+      "assets/images/campaigns/one-denim-many-lives-streetwear-denim-campaign-qjkxasm8pu-1333x2000.webp"
     ],
     "credits": [
       "Director, DOP @alyabolaban",
@@ -172,14 +172,14 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-pplh3as96z.webp",
+    "cover": "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-pplh3as96z-1333x2000.webp",
     "focus": "50% 50%",
     "photos": [
-      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-dbhkogr5hj.webp",
-      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-ss2dij57l0.webp",
-      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-543qkoto33.webp",
-      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-ntmenj56pj.webp",
-      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-47s4291jm0.webp"
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-dbhkogr5hj-1405x2000.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-ss2dij57l0-1333x2000.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-543qkoto33-1333x2000.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-ntmenj56pj-1405x2000.webp",
+      "assets/images/campaigns/summer-26-doctorm-eyewear-campaign-47s4291jm0-1333x2000.webp"
     ],
     "credits": [
       "Photography @ysnraws",
@@ -281,18 +281,18 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ifbh9i5mou.webp",
+    "cover": "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ifbh9i5mou-2000x1600.webp",
     "focus": "50% 50%",
     "photos": [
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-qyntp1o5br.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-f9k8n6yqtb.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ax2vdhf950.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ejql3fn5ws.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-qy0zsqxr2x.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-f2ztmg5k65.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-2t3jp2737d.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-4ga4u39yti.webp",
-      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-4etub4q3vm.webp"
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-qyntp1o5br-1600x2000.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-f9k8n6yqtb-2000x1600.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ax2vdhf950-2000x1600.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-ejql3fn5ws-1600x2000.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-qy0zsqxr2x-2000x1600.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-f2ztmg5k65-1600x2000.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-2t3jp2737d-1600x2000.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-4ga4u39yti-1600x2000.webp",
+      "assets/images/campaigns/born-in-cairo-city-boys-studio-editorial-4etub4q3vm-2000x1600.webp"
     ],
     "credits": [
       "Production @cityboystudio",
@@ -344,14 +344,14 @@ export const CAMPAIGNS = [
       "creative direction",
       "production"
     ],
-    "cover": "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-tdifhoe8tk.webp",
+    "cover": "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-tdifhoe8tk-2000x1500.webp",
     "focus": "50% 50%",
     "photos": [
-      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-yjfzdd4au2.webp",
-      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-gcl5vrmxdk.webp",
-      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-un095zvz7m.webp",
-      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-2blh0a9dv0.webp",
-      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-9d852jlqwm.webp"
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-yjfzdd4au2-1500x2000.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-gcl5vrmxdk-1500x2000.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-un095zvz7m-1500x2000.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-2blh0a9dv0-1500x2000.webp",
+      "assets/images/campaigns/fall-winter-25-y-studios-seasonal-campaign-9d852jlqwm-1500x2000.webp"
     ],
     "credits": [
       "Director @ysnraws",
@@ -376,13 +376,13 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-tdaipjbmt3.webp",
+    "cover": "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-tdaipjbmt3-1333x2000.webp",
     "focus": "50% 50%",
     "photos": [
-      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-8g8ui5cwhg.webp",
-      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-ct939u2brb.webp",
-      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-yxvugj57ms.webp",
-      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-u2i6g06bup.webp"
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-8g8ui5cwhg-1538x2000.webp",
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-ct939u2brb-1628x2000.webp",
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-yxvugj57ms-1333x2000.webp",
+      "assets/images/campaigns/waldorf-wonderland-waldorf-astoria-cairo-christmas-u2i6g06bup-1333x2000.webp"
     ],
     "credits": [
       "DOP @khaledvli",
@@ -408,18 +408,18 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-b4mfbguncl.webp",
+    "cover": "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-b4mfbguncl-1267x1584.webp",
     "focus": "50% 50%",
     "photos": [
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-g96nazsv46.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-gyk5nv8q1i.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-l9ivotq5i2.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-i1vqf88756.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-atjgaqbkzx.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-ah1qcxb8wr.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-b96jasn96h.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-4ooibonie6.webp",
-      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-sclxjsw7og.webp"
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-g96nazsv46-1600x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-gyk5nv8q1i-1600x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-l9ivotq5i2-1429x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-i1vqf88756-1429x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-atjgaqbkzx-1600x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-ah1qcxb8wr-1600x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-b96jasn96h-1428x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-4ooibonie6-1428x2000.webp",
+      "assets/images/campaigns/cultural-mashup-sameer-x-mazen-editorial-sclxjsw7og-1600x2000.webp"
     ],
     "credits": [
       "Creative direction and styling @mazen.zakiiii",
@@ -470,12 +470,12 @@ export const CAMPAIGNS = [
     "tags": [
       "production"
     ],
-    "cover": "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-tgdvxuv3vu.webp",
+    "cover": "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-tgdvxuv3vu-1333x2000.webp",
     "focus": "49% 86%",
     "photos": [
-      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-ur68kp30a9.webp",
-      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-7pmagq88ek.webp",
-      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-gj9i4nw29o.webp"
+      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-ur68kp30a9-1333x2000.webp",
+      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-7pmagq88ek-1333x2000.webp",
+      "assets/images/campaigns/hekayat-el-wadi-cup-vase-launch-campaign-gj9i4nw29o-1333x2000.webp"
     ],
     "credits": [
       "Producer @youssefhesham_7",

@@ -6,7 +6,7 @@
  *
  * The flight into the skyline is in main-page.js, the street in street.js, the campaigns in work.js.
  */
-import { aboutDrift, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=727e595d';
+import { aboutDrift, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=916c3585';
 
 const CONFIG = {
   far: 0.84,       // size of a building when it first shows at the bottom of the screen
