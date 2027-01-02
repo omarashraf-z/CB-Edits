@@ -3,13 +3,13 @@
  *
  * Main page: scrolling flies the camera in: the near rooftops rush past, the far city hazes out, and the
  * street of the About section (street.js) rises on both sides. The skyline stays pinned behind it as the sky.
- * Last page: "Hit up the boys" and Contact take you there. It comes and goes
+ * Last page: Contact takes you there. It comes and goes
  * behind the curtain (curtain.js), and stands alone: you leave it with a link in the header, or the browser's Back.
  */
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=8f6352a2';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=8f6352a2';
-import { behind } from './curtain.js?v=8f6352a2';
-import { isNight } from './theme.js?v=8f6352a2';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=a12bdd96';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=a12bdd96';
+import { behind } from './curtain.js?v=a12bdd96';
+import { isNight } from './theme.js?v=a12bdd96';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own

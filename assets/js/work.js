@@ -2,16 +2,16 @@
  * The Work page: "Selected work" from City Boys 3, on the brick wall.
  *
  * The wall comes up under Who We Are, and there the page ends. Sideways goes through the campaigns: two fingers on a
- * trackpad, a finger on a touch screen, dragging with the mouse, the arrows, the arrow keys or the Tab key. Nothing here
- * touches the page's own scrolling. A click on a campaign opens it (campaign.js). The last page comes with "Hit up the
- * boys" (main-page.js).
+ * trackpad, a finger on a touch screen, dragging with the mouse, the arrows, the arrow keys or the Tab key. A mouse wheel can't
+ * go sideways, so at the end of the page it turns through the campaigns; up from the first one the page scrolls on. A click on a campaign opens it (campaign.js). The last page comes with Contact
+ * (main-page.js).
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=8f6352a2';
-import { CAMPAIGNS } from './shown.js?v=8f6352a2';
-import { layBricks } from './work-wall.js?v=8f6352a2';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=8f6352a2';
+import { openCampaign } from './campaign.js?v=a12bdd96';
+import { CAMPAIGNS } from './shown.js?v=a12bdd96';
+import { layBricks } from './work-wall.js?v=a12bdd96';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=a12bdd96';
 
 const CONFIG = {
   settle: 120,  // ms after the last push on a trackpad
@@ -21,6 +21,7 @@ const CONFIG = {
   // dragging: how much further than the finger it goes, how far is enough for the next one (share of the way), how fast a
   // flick is (px per ms), how far it carries (ms), and how long it takes to arrive (ms)
   drag: { gain: 1.15, enough: 0.12, flick: 0.18, carry: 240, arrive: 420 },
+  wheel: 200, rest: 320, // ms: a mouse wheel turns to the next one this often at most; it waits this long when you arrive, and at the first one
   pause: 150,   // ms: this long after a push sideways, up and down is the page's again
 };
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -172,8 +173,30 @@ function settle() {
   want = null;
   go(d > CONFIG.nudge ? Math.ceil(p - CONFIG.nudge) : d < -CONFIG.nudge ? Math.floor(p + CONFIG.nudge) : aim, false, CONFIG.drag.arrive);
 }
+/**
+ * A mouse wheel, or a trackpad? A wheel comes in whole notches (120, or Mac's own odd 4.0002…), a trackpad begins with a
+ * few pixels. What a movement begins as, it stays.
+ */
+const NOTCH = 4.000244140625;
+let kind = false, heard = -1e9;
+function isWheel(e) {
+  if (e.timeStamp - heard > 180) kind = !e.deltaX && (e.deltaMode === 1 || (!!e.wheelDeltaY && e.wheelDeltaY % 120 === 0) || (e.deltaY % 1 !== 0 && Math.abs(e.deltaY / NOTCH - Math.round(e.deltaY / NOTCH)) < 1e-6));
+  heard = e.timeStamp;
+  return kind;
+}
+let moved = -1e9, turned = -1e9;
+/** @returns {boolean} the wheel was for the campaigns, not for the page */
+function turn(e) {
+  const now = performance.now(), d = Math.sign(e.deltaY), end = document.documentElement.scrollHeight - window.innerHeight;
+  if (!d || e.shiftKey || (window.lenis?.targetScroll ?? window.scrollY) < end - 2 || window.scrollY < end - 2) return false;
+  if (d < 0 && !aim) return now - turned < CONFIG.rest; // at the first one: a moment, then the page scrolls up
+  if (now - turned >= CONFIG.wheel && now - moved >= CONFIG.rest && aim + d < N) { turned = now; go(aim + d); }
+  return true;
+}
 el.addEventListener('wheel', e => {
+  const wheel = isWheel(e);
   if (e.ctrlKey || !here() || blocked()) return;
+  if (wheel && turn(e)) { e.preventDefault(); e.stopPropagation(); return; }
   const flat = Math.abs(e.deltaX) > Math.abs(e.deltaY);
   if (!flat && e.timeStamp - side > CONFIG.pause) return; // up or down: the page's
   e.preventDefault(); e.stopPropagation(); // never both at the same time, and no "back" to the page before
@@ -233,7 +256,7 @@ gallery.addEventListener('pointerdown', e => {
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });
 
-onScroll(() => load(pos));
+onScroll(() => { moved = performance.now(); load(pos); });
 new ResizeObserver(measure).observe(stage);
 new ResizeObserver(() => { base = el.getBoundingClientRect().top + window.scrollY; }).observe(document.body);
 document.fonts?.ready.then(measure);
