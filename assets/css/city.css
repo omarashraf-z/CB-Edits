@@ -222,7 +222,7 @@ html:is(.is-scroll-blocked,.is-at-last){height:auto;overflow:hidden}html:is(.is-
   .ct-strip{flex-wrap:wrap;gap:4px 14px;height:auto;padding:12px 18px}
   /* one line: the credit on the left, the studio on the right */
   .ct-strip{flex-wrap:nowrap;bottom:-2px;padding-bottom:14px} /* a hair past the edge, so no line of the city shows under it */
-  .ct-strip .label{font-size:min(11px,2.45vw);letter-spacing:.05em;white-space:nowrap}
+  .ct-strip .label{font-size:min(11px,2.75vw);letter-spacing:.05em;white-space:nowrap}
   .ct-where{display:none}
 }
 /* the form */
@@ -342,10 +342,16 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
 
 }
 
-/* the last page on a phone on its side: the words beside each other, so the button is not under the footer */
+/* the main page and the last page on a phone on its side: the words beside each other, so the buttons stay on the screen */
 @media (max-height:560px) and (min-aspect-ratio:9/10){
-  .ct-copy{flex-direction:row;gap:28px;padding:16px 22px 0}
+  .cx-copy{flex-direction:row;gap:28px;padding:calc(var(--header-h) + 20px) 22px 0}
+  .cx-wm{width:min(45vw,400px)}
+  .cx-side{width:min(350px,46%);padding-top:2px}.cx-side p{font-size:14px;line-height:1.5}
+  .cx-btns{margin-top:14px}.cx-scroll{bottom:16px}
+  .ct-copy{flex-direction:row;gap:20px;padding:16px 22px 0}
   .ct-head h2{margin-top:10px;font-size:clamp(28px,5.4vw,44px)}
-  .ct-side{width:min(350px,47%);padding-top:2px}.ct-side p{font-size:14px;line-height:1.5}
-  .ct-btns{margin-top:14px}.ct-mail{margin-top:4px;padding:8px 0}
+  .ct-side{flex:none;width:min(350px,50%);padding-top:2px}.ct-side p{font-size:14px;line-height:1.5}
+  .ct-btns{gap:7px;margin-top:12px}.ct-btns .btn{padding-left:15px;padding-right:15px}.ct-mail{margin-top:2px;padding:6px 0}
 }
+@media (max-height:340px) and (min-aspect-ratio:9/10){.ct-copy{padding-top:6px}.ct-side p{font-size:13px;line-height:1.4}}
+@media (max-width:350px){.ct-head h2{font-size:38px}}

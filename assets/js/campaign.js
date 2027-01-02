@@ -2,10 +2,10 @@
  * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its films, if there are any, and all its photos on the right.
  * Click a photo to see it on its own. The look is in assets/css/campaign.css, the campaigns in campaigns.js.
  */
-import { CAMPAIGNS } from './shown.js?v=f4206723';
-import { makeReel } from './film.js?v=f4206723';
-import { onSwipe } from './swipe.js?v=f4206723';
-import { reduced } from './scroll.js?v=f4206723';
+import { CAMPAIGNS } from './shown.js?v=67559027';
+import { makeReel } from './film.js?v=67559027';
+import { onSwipe } from './swipe.js?v=67559027';
+import { reduced } from './scroll.js?v=67559027';
 
 const STRETCH = 1.2; // a photo on its own is never enlarged further past its own pixels: it would go soft
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -57,7 +57,21 @@ function words(i) {
   const on = button('cg-on', '', `Next campaign: ${CAMPAIGNS[next].name}`, () => { show(next); closer.focus({ preventScroll: true }); });
   on.append(make('span', 'label', 'Next campaign'), make('strong', '', CAMPAIGNS[next].title), make('i', '', '→'));
   side.replaceChildren(...parts, on);
+  fit();
 }
+/** A name is as big as its column allows: if its longest word doesn't fit, the name gets smaller. A word never breaks. */
+function fit() {
+  const h = side.querySelector('h2');
+  if (!h?.clientWidth) return;
+  h.style.fontSize = ''; h.style.overflowWrap = 'normal';
+  const css = getComputedStyle(h), room = h.clientWidth - parseFloat(css.paddingRight), word = document.createRange();
+  word.selectNodeContents(h);
+  const need = word.getBoundingClientRect().width;
+  if (need > room) h.style.fontSize = `${(parseFloat(css.fontSize) * Math.max(0.4, (room / need) * 0.985)).toFixed(2)}px`;
+  h.style.overflowWrap = '';
+}
+new ResizeObserver(() => { if (el.open) fit(); }).observe(side);
+document.fonts?.ready.then(() => { if (el.open) fit(); });
 
 /**
  * Every photo whole, in rows that fill the width: a wide one has a row to itself, upright ones share one by two (or by
