@@ -1,8 +1,8 @@
-// The header: Cairo's time, section links, the night switch. "Hit up the boys" goes to the last page; once you are there it opens the form (contact.js).
-import { isNight, setNight } from './theme.js?v=8f6352a2';
-import { goTo, rooftops } from './curtain.js?v=8f6352a2';
-import { aboutDrift, onScroll } from './scroll.js?v=8f6352a2';
-import { atLast, closeLast, openLast } from './main-page.js?v=8f6352a2';
+// The header: Cairo's time, section links, the night switch. Contact goes to the last page; "Hit up the boys" opens the form (contact.js).
+import { isNight, setNight } from './theme.js?v=a12bdd96';
+import { goTo, rooftops } from './curtain.js?v=a12bdd96';
+import { aboutDrift, onScroll } from './scroll.js?v=a12bdd96';
+import { atLast, closeLast, openLast } from './main-page.js?v=a12bdd96';
 
 const el = document.querySelector('.hd');
 const time = el.querySelector('time');
@@ -37,7 +37,7 @@ document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click'
   e.preventDefault();
   const target = document.querySelector(a.getAttribute('href') || a.dataset.goto);
   if (!target) return;
-  if (target.id === 'contact') { if (!atLast()) openLast(); else if (a.matches('.hd-cta')) target.querySelector('[data-hit]').click(); return; }
+  if (target.id === 'contact') { openLast(); return; }
   // About: land on the card itself, past the flight in from the skyline
   const y = a.dataset.card !== undefined ? aboutStop() : target.id === 'city' ? 0 : target.getBoundingClientRect().top + window.scrollY + (target.id === 'work' ? 24 : 0); // Work: just past the edge of its roof
   if (atLast()) closeLast(y); else goTo(y);
