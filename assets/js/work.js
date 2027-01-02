@@ -1,20 +1,19 @@
 /**
  * The Work page: "Selected work" from City Boys 3, on the brick wall.
  *
- * The wall scrolls in under Who We Are, and there the page stops. Sideways is for the campaigns: two fingers on a trackpad,
- * a finger on a touch screen, dragging with the mouse, the arrows, the arrow keys or the Tab key. Up and down is for the
- * page: the next scroll down goes on to the last page, wherever you are in the strip; the city rises in front of the wall
- * (camera.js, main-page.js). A click on a campaign opens it (campaign.js).
+ * The wall comes up under Who We Are, and there the page ends. Sideways goes through the campaigns: two fingers on a
+ * trackpad, a finger on a touch screen, dragging with the mouse, the arrows, the arrow keys or the Tab key. Nothing here
+ * touches the page's own scrolling. A click on a campaign opens it (campaign.js). The last page comes with "Hit up the
+ * boys" (main-page.js).
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=e8402858';
-import { CAMPAIGNS } from './campaigns.js?v=e8402858';
-import { layBricks } from './work-wall.js?v=e8402858';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=e8402858';
+import { openCampaign } from './campaign.js?v=8af423c1';
+import { CAMPAIGNS } from './campaigns.js?v=8af423c1';
+import { layBricks } from './work-wall.js?v=8af423c1';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=8af423c1';
 
 const CONFIG = {
-  stop: 24,     // where the page stops: this far past the top of the wall, in pixels
   settle: 120,  // ms after the last push on a trackpad
   nudge: 0.18,  // pushed further than this share of the way: on to the next one, less: back
   ahead: 5,     // photos loaded before you reach them
@@ -22,10 +21,7 @@ const CONFIG = {
   // dragging: how much further than the finger it goes, how far is enough for the next one (share of the way), how fast a
   // flick is (px per ms), how far it carries (ms), and how long it takes to arrive (ms)
   drag: { gain: 1.15, enough: 0.12, flick: 0.18, carry: 240, arrive: 420 },
-  // one push on a trackpad goes on for a while by itself: that belongs to the scroll that brought you here. A pause this
-  // long, or a stronger push, is a new one (ms)
-  pause: 150, least: 320, wheel: 800,
-  leave: 0.1,   // this share of the way to the last page (or back) is enough: the page finishes it
+  pause: 150,   // ms: this long after a push sideways, up and down is the page's again
 };
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
 
@@ -70,8 +66,6 @@ $('.wk-of').textContent = `/${two(N)}`;
 let size = { w: 1, gap: 0, small: 1, end: 0 }, unit = 1, wide = [], shown = -1;
 let pos = 0, aim = 0; // the campaign in front (1.5 = halfway from the second to the third), and the one it stands at or is on its way to
 let base = 0; // where the section starts on the page; measured, not looked up in every frame
-/** The spot where the page stops. */
-const gate = () => base + CONFIG.stop;
 
 function measure() {
   base = el.getBoundingClientRect().top + window.scrollY;
@@ -118,7 +112,6 @@ function show(p) {
   });
   if (!turned) return;
   show.i = i;
-  el.classList.toggle('is-last', i === N - 1); // the sign: there is more below
   arrows.forEach(b => b.setAttribute('aria-disabled', i + +b.dataset.move < 0 || i + +b.dataset.move >= N));
 }
 
@@ -147,7 +140,7 @@ function go(i, now, ms = CONFIG.slide) {
   if (now || reduced.matches) { run++; float(aim); } else if (pos !== aim) slide(aim, ms);
 }
 /** In front of the wall, or as good as: then sideways is ours. */
-const here = () => { const { top, bottom } = el.getBoundingClientRect(); return top < unit * 0.3 && bottom > unit * 1.7; };
+const here = () => { return el.getBoundingClientRect().top < unit * 0.3; };
 const blocked = () => document.querySelector('.is-scroll-blocked,dialog[open],.curtain.is-on');
 /** One campaign further, in pixels of the strip. */
 const pitch = () => size.w * size.small + size.gap;
@@ -234,59 +227,7 @@ gallery.addEventListener('pointerdown', e => {
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });
 
-// ── up and down: the page stops in front of the wall, and the next scroll goes on ──
-// This is for the wheel and the trackpad of a laptop; phones and tablets: see below.
-let held = null;
-window.addEventListener('wheel', e => {
-  const { lenis } = window, dy = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode ? unit : 1), v = Math.abs(dy), now = e.timeStamp;
-  if (touch || !lenis || e.ctrlKey || !dy || Math.abs(e.deltaX) > v || blocked()) return;
-  const stay = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-  if (held) {
-    const on = now - held.t > CONFIG.pause || Math.sign(dy) !== held.way
-      || (now - held.since > CONFIG.least && v > held.v * 1.7 + 14) // a stronger push
-      || (now - held.since > CONFIG.wheel && v > held.top * 0.8);   // a mouse wheel that keeps turning
-    held.t = now; held.v = held.v * 0.6 + v * 0.4;
-    if (!on) { stay(); return; }
-    held = null;
-  }
-  const from = lenis.targetScroll, to = from + dy, g = gate();
-  if (!(from < g - 2 && to >= g) && !(from > g + 2 && to <= g)) return;
-  stay();
-  held = { t: now, since: now, v, top: v, way: Math.sign(dy) };
-  if (reduced.matches) lenis.scrollTo(g, { immediate: true }); else lenis.scrollTo(g, { lerp: 0.1 });
-}, { passive: false, capture: true });
-
-/**
- * Once the page has come to rest. Between the wall and the last page you never get stuck: it finishes the way by itself.
- *
- * Phones and tablets scroll on their own, and nothing may pull at that. So on the way to the work the section is longer
- * (.is-soft in work.css): a strong flick runs out there, while you see the wall standing still. When it has, that length is
- * taken away again, which you can't see either, and the next swipe goes straight on to the last page. The same on the way up.
- */
-let finger = false, stood = 0, idle = 0;
-const soft = on => { if (touch && el.classList.contains('is-soft') !== on) el.classList.toggle('is-soft', on); };
-const last = () => document.documentElement.scrollHeight - window.innerHeight;
-/** Where the city starts to rise in front of the wall. */
-const edge = () => base + el.offsetHeight - unit - window.innerHeight;
-function stand() { const g = gate(); if (window.scrollY > g + 2) window.scrollTo(0, g); soft(false); stood = g; }
-function rest() {
-  const y = window.scrollY, g = gate(), end = last(), { lenis } = window;
-  if (finger || blocked()) return;
-  if (y < g - 2) { stood = y; soft(true); return; }
-  if (y >= end - 2) { stood = Infinity; if (touch && !el.classList.contains('is-soft')) { soft(true); window.scrollTo(0, last()); } return; }
-  const e = touch ? edge() : g;
-  if (y <= e + 2) { if (touch) stand(); else stood = y; return; }
-  const up = stood === Infinity, gone = (up ? end - y : y - e) / (end - e), to = (gone > CONFIG.leave) === up ? e : end;
-  if (touch || !lenis || reduced.matches) window.scrollTo({ top: to, behavior: reduced.matches ? 'auto' : 'smooth' }); else lenis.scrollTo(to, { duration: 0.7, easing: outCubic });
-}
-const soon = () => { clearTimeout(idle); idle = setTimeout(rest, CONFIG.pause); };
-if (touch) {
-  soft(true);
-  window.addEventListener('touchstart', () => { finger = true; const y = window.scrollY; if (!blocked() && y > gate() + 2 && y <= edge() + 2) stand(); }, { passive: true }); // it was still running out: you stand at the work
-  for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, e => { finger = e.touches.length > 0; soon(); }, { passive: true });
-}
-
-onScroll(() => { load(pos); soon(); });
+onScroll(() => load(pos));
 new ResizeObserver(measure).observe(stage);
 new ResizeObserver(() => { base = el.getBoundingClientRect().top + window.scrollY; }).observe(document.body);
 document.fonts?.ready.then(measure);
