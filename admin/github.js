@@ -55,17 +55,18 @@ export async function commit(parent, message, add, drop = []) {
 }
 export const publish = sha => ask(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha, force: false } });
 
-/** Hand a film to the helper in GitHub (.github/workflows/film.yml): it goes up in pieces on a branch of its own. */
-export async function sendFilm(id, file, start, by, progress) {
-  const parts = Math.ceil(file.size / PART), add = [];
-  for (let i = 0; i < parts; i++) {
-    progress(i / parts);
-    add.push({ path: `film-job/part-${String(i).padStart(3, '0')}`, sha: await upload(file.slice(i * PART, (i + 1) * PART)) });
-  }
-  add.push({ path: 'film-job/job.json', content: JSON.stringify({ id, start, by, target: BRANCH }) });
-  const name = `film/${id}-${Date.now().toString(36)}`, sha = await commit(await head(), `${by}: film for ${id}`, add);
-  await ask('/git/refs', { method: 'POST', body: { ref: `refs/heads/${name}`, sha } });
+/** Send a film up in pieces. `sent` remembers them, so after a lost connection it goes on where it was. */
+export async function sendFile(file, sent, progress) {
+  const parts = Math.ceil(file.size / PART);
+  for (let i = sent.length; i < parts; i++) { progress(i / parts); sent.push(await upload(file.slice(i * PART, (i + 1) * PART))); }
   progress(1);
+}
+/** Hand the films to the helper in GitHub (.github/workflows/film.yml), together on a branch of their own. films = [{campaign, film, start, sent}] */
+export async function startFilms(by, films) {
+  const add = films.flatMap(f => f.sent.map((sha, i) => ({ path: `film-job/${f.film}/part-${String(i).padStart(3, '0')}`, sha })));
+  add.push({ path: 'film-job/job.json', content: JSON.stringify({ by, target: BRANCH, films: films.map(({ campaign, film, start }) => ({ campaign, film, start })) }) });
+  const name = `film/${films[0].campaign}-${Date.now().toString(36)}`, sha = await commit(await head(), `${by}: films for ${[...new Set(films.map(f => f.campaign))].join(', ')}`, add);
+  await ask('/git/refs', { method: 'POST', body: { ref: `refs/heads/${name}`, sha } });
   return name;
 }
 export async function branchExists(name) { try { await ask(`/git/ref/heads/${name}`); return true; } catch (e) { if (e.status === 404) return false; throw e; } }

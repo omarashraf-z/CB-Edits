@@ -192,7 +192,7 @@
 .is-far *{will-change:auto!important}
 
 /* the page behind stays exactly where it is while a campaign is open */
-html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{height:auto;overflow:visible}
+html:is(.is-scroll-blocked,.is-at-last){height:auto;overflow:hidden}html:is(.is-scroll-blocked,.is-at-last)>body{height:auto;overflow:visible}
 
 /* ── the last page (from City Boys 3): over the brick wall ── */
 .ct-stage{position:relative;overflow-x:clip}
@@ -222,7 +222,7 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
   .ct-strip{flex-wrap:wrap;gap:4px 14px;height:auto;padding:12px 18px}
   /* one line: the credit on the left, the studio on the right */
   .ct-strip{flex-wrap:nowrap;bottom:-2px;padding-bottom:14px} /* a hair past the edge, so no line of the city shows under it */
-  .ct-strip .label{font-size:min(11px,2.45vw);letter-spacing:.05em;white-space:nowrap}
+  .ct-strip .label{font-size:min(11px,2.75vw);letter-spacing:.05em;white-space:nowrap}
   .ct-where{display:none}
 }
 /* the form */
@@ -246,10 +246,10 @@ html.is-scroll-blocked{height:auto;overflow:hidden}html.is-scroll-blocked>body{h
 /* after the work (camera.js): the wall stays where it is, the skyline rises in front of it, and the sky covers it */
 
 .ct-stage{background:var(--sky);transition:background-color var(--theme-time)}
-.ct-stage .ct{z-index:3;margin-top:-100vh;margin-top:-100svh;background:none}
+.ct-stage .ct{position:fixed;inset:auto 0 0;z-index:20;background:none} /* it lies over the page (main-page.js) */
 .ct:before{content:"";position:absolute;inset:0;background:var(--sky);opacity:var(--cover,1);transition:background-color var(--theme-time)}
 .ct[inert]{pointer-events:none}
-.ct-start{position:relative;top:-60vh;height:0;pointer-events:none}
+.ct:not([style*=visibility]){visibility:hidden} /* also before the scripts are here */
 
 /* the curtain for menu links (curtain.js): a skyline that rises over the page, under the header */
 .curtain{position:fixed;inset:0;z-index:40;overflow:hidden;visibility:hidden}
@@ -322,9 +322,8 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
 
   /* when the phone's bar shrinks the screen gets taller than this page: its sky goes on above it, over the bricks */
   .ct{overflow:visible}
-  .ct:before{display:none}.ct-fade{position:absolute;inset:-180px 0 0;background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
+  .ct:before{display:none}.ct-strip{box-shadow:0 var(--under) 0 var(--strip)}.ct-fade{position:absolute;inset:-180px 0 calc(var(--under)*-1);background:var(--sky);opacity:0;transition:background-color var(--theme-time)}
   .ct-fade,.ct-copy,.ct-strip{will-change:opacity,transform}
-  .ct:not([style*=visibility]){visibility:hidden} /* also before the scripts are here */
 
   .bd-face path{transition:none}
   /* the rooms' lights: see-through over black instead of a filter */
@@ -342,3 +341,17 @@ html.theme-contrasted[data-theme],html.theme-contrasted[data-theme] body{backgro
   .curtain{bottom:calc(var(--under)*-1)}
 
 }
+
+/* the main page and the last page on a phone on its side: the words beside each other, so the buttons stay on the screen */
+@media (max-height:560px) and (min-aspect-ratio:9/10){
+  .cx-copy{flex-direction:row;gap:28px;padding:calc(var(--header-h) + 20px) 22px 0}
+  .cx-wm{width:min(45vw,400px)}
+  .cx-side{width:min(350px,46%);padding-top:2px}.cx-side p{font-size:14px;line-height:1.5}
+  .cx-btns{margin-top:14px}.cx-scroll{bottom:16px}
+  .ct-copy{flex-direction:row;gap:20px;padding:16px 22px 0}
+  .ct-head h2{margin-top:10px;font-size:clamp(28px,5.4vw,44px)}
+  .ct-side{flex:none;width:min(350px,50%);padding-top:2px}.ct-side p{font-size:14px;line-height:1.5}
+  .ct-btns{gap:7px;margin-top:12px}.ct-btns .btn{padding-left:15px;padding-right:15px}.ct-mail{margin-top:2px;padding:6px 0}
+}
+@media (max-height:340px) and (min-aspect-ratio:9/10){.ct-copy{padding-top:6px}.ct-side p{font-size:13px;line-height:1.4}}
+@media (max-width:350px){.ct-head h2{font-size:38px}}

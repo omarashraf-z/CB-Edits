@@ -2,7 +2,7 @@
  * The film on top of an opened campaign's photos: it plays by itself once you see it, without sound, with its own controls: play and pause,
  * sound with a volume line, full screen, and a line to jump along. The look is in assets/css/campaign.css.
  */
-import { reduced } from './scroll.js?v=322a897a';
+import { reduced } from './scroll.js?v=28594497';
 
 const ICONS = {
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
@@ -18,8 +18,8 @@ const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 const mouse = window.matchMedia('(hover:hover)').matches;
 const IDLE = 2400; // ms until the controls step back
 
-/** @returns {{el, start, hold, resume, stop}} hold and resume: while something else is in front of it. */
-export function makeFilm({ src, small, poster, ratio }, name) {
+/** One film. `reel` decides whose turn it is (makeReel, below). */
+function makeFilm({ src, small, poster, ratio }, label, reel) {
   const el = document.createElement('div');
   el.className = 'cg-film is-quiet';
   el.style.aspectRatio = ratio;
@@ -27,10 +27,10 @@ export function makeFilm({ src, small, poster, ratio }, name) {
     <button type="button" class="cg-film-big" tabindex="-1" aria-hidden="true">${icon('play')}</button>
     <div class="cg-film-bar"><button type="button" class="js-play"></button><input type="range" min="0" max="1000" value="0" step="1" aria-label="Where you are in the film"><span class="label"></span><span class="cg-vol"><span class="cg-vol-line"><input type="range" min="0" max="100" value="0" step="1" aria-label="Volume" aria-orientation="vertical"></span><button type="button" class="js-sound"></button></span><button type="button" class="js-full"></button></div>`;
   const $ = s => el.querySelector(s), video = $('video'), play = $('.js-play'), sound = $('.js-sound'), full = $('.js-full'), line = $('.cg-film-bar>input'), volume = $('.cg-vol input'), time = $('.label');
-  video.setAttribute('aria-label', `${name}: the film`);
+  video.setAttribute('aria-label', label);
   video.poster = poster;
   video.muted = true; // (the attribute alone doesn't count for a video made by a script)
-  let held = false, wanted = false, idle = 0, off = false, dragging = false, turning = false;
+  let held = false, wanted = false, idle = 0, off = false, view = 0, dragging = false, turning = false;
 
   const set = (b, i, label) => { if (b.dataset.i === i) return; b.dataset.i = i; b.innerHTML = icon(i); b.setAttribute('aria-label', label); b.title = label; };
   const isFull = () => (document.fullscreenElement || document.webkitFullscreenElement) === el;
@@ -50,8 +50,8 @@ export function makeFilm({ src, small, poster, ratio }, name) {
     line.setAttribute('aria-valuetext', d ? `${clock(video.currentTime)} of ${clock(d)}` : '');
     time.textContent = d ? `${clock(video.currentTime)} / ${clock(d)}` : '';
   }
-  const go = () => { wanted = true; if (held || off) return; if (!video.src) video.src = pick(); video.play().catch(() => { if (video.paused) wanted = false; draw(); }); };
-  const halt = () => { wanted = false; video.pause(); };
+  const go = () => { wanted = true; if (held || off) return; reel.turn(me); if (!video.src) video.src = pick(); video.play().catch(() => { if (video.paused) wanted = false; draw(); }); };
+  const halt = () => { reel.quiet(); video.pause(); };
   const toggle = () => (video.paused ? go() : halt());
   /** Small screens and slow lines get the lighter file. */
   const pick = () => (small && (Math.min(window.screen.width, window.screen.height) < 700 || navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType || '')) ? small : src);
@@ -86,25 +86,58 @@ export function makeFilm({ src, small, poster, ratio }, name) {
     if (e.target === line) { if (e.key.startsWith('Arrow') && video.duration) { e.preventDefault(); video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + (e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 3 : -3))); } return; }
   });
 
-  for (const e of ['play', 'pause', 'volumechange']) video.addEventListener(e, () => { video.loop = video.muted; draw(); }); // without sound it goes round; with sound it plays once
-  video.addEventListener('ended', () => { wanted = false; });
+  for (const e of ['play', 'pause', 'volumechange']) video.addEventListener(e, () => { video.loop = video.muted && reel.alone(); draw(); }); // without sound it goes round, or on to the next one; with sound it plays once
+  video.addEventListener('ended', () => { if (video.muted) reel.next(me); else wanted = false; });
   for (const e of ['timeupdate', 'loadedmetadata', 'seeked']) video.addEventListener(e, tick);
   const changed = () => { draw(); wake(); };
   document.addEventListener('fullscreenchange', changed);
   document.addEventListener('webkitfullscreenchange', changed);
-  // scrolled out of sight it waits, unless you are listening to it
-  const seen = new IntersectionObserver(([e]) => { if (off || isFull()) return; if (!e.isIntersecting && video.muted) video.pause(); else if (e.isIntersecting && wanted && video.paused) { go(); if (!mouse) wake(); } }, { threshold: 0.12 });
+  // how much of it you see, in pixels; out of sight it waits
+  const seen = new IntersectionObserver(es => { const e = es.at(-1); view = e.isIntersecting && e.intersectionRatio >= 0.12 ? e.intersectionRect.width * e.intersectionRect.height : 0; if (!off) reel.look(); }, { threshold: [0, 0.12, 0.3, 0.5, 0.7, 0.9, 1] });
   draw(); tick();
 
-  return {
-    el, full: isFull,
+  const me = {
+    el, full: isFull, go: () => { go(); if (!mouse) wake(); },
+    wants: () => wanted, want(on) { wanted = on; }, view: () => view,
+    plays: () => !video.paused, loud: () => !video.paused && !video.muted && video.volume > 0, wait() { video.pause(); }, rewind() { video.currentTime = 0; },
     start() { wanted = !reduced.matches; seen.observe(el); if (!mouse) wake(); }, // it begins when you see it: on phones it is below the words
-    hold() { held = true; video.pause(); },
-    resume() { held = false; if (wanted) go(); },
+    hold(on) { held = on; if (on) video.pause(); },
     stop() {
       off = true; wanted = false; clearTimeout(idle); seen.disconnect();
       document.removeEventListener('fullscreenchange', changed); document.removeEventListener('webkitfullscreenchange', changed);
       video.pause(); video.removeAttribute('src'); video.load();
     },
+  };
+  return me;
+}
+
+/**
+ * All films of a campaign. One plays at a time: the one you see most of, or the one you chose. Without sound, the next one
+ * in sight follows when it ends; the one you are listening to goes on even when you scroll away from it.
+ * @returns {{films, start, hold, resume, stop, full}} hold and resume: while something else is in front of them
+ */
+export function makeReel(list, name) {
+  let now = null, held = false, due = 0;
+  const reel = {
+    alone: () => films.length < 2,
+    turn(f) { now = f; for (const o of films) if (o !== f && o.plays()) o.wait(); },
+    quiet() { for (const o of films) o.want(false); }, // you pressed pause: nothing else starts by itself
+    next(f) { const sight = films.filter(o => o.view() && o.wants()), n = sight[(sight.indexOf(f) + 1) % sight.length]; if (n) { n.rewind(); n.go(); } },
+    look() { clearTimeout(due); due = setTimeout(reel.choose, 0); }, // (all of them report first)
+    choose() {
+      if (held || films.some(o => o.full() || o.loud())) return;
+      const best = films.reduce((a, o) => (o.wants() && o.view() > (a ? a.view() * 1.01 : 0) ? o : a), null);
+      const keep = now?.wants() && now.view() && best && best.view() < now.view() * 2 ? now : best;
+      for (const o of films) if (o !== keep && o.plays()) o.wait();
+      if (keep && !keep.plays()) keep.go();
+    },
+  };
+  const films = list.map((f, i) => makeFilm(f, `${name}: ${list.length > 1 ? `film ${i + 1} of ${list.length}` : 'the film'}`, reel));
+  return {
+    films, full: () => films.some(f => f.full()),
+    start() { for (const f of films) f.start(); },
+    hold() { held = true; for (const f of films) f.hold(true); },
+    resume() { held = false; for (const f of films) f.hold(false); reel.look(); },
+    stop() { clearTimeout(due); for (const f of films) f.stop(); },
   };
 }

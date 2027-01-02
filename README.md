@@ -40,13 +40,15 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 - **Campaigns**: open `/admin/` on the site and log in with a GitHub key (fine-grained token, only this repository, Contents: read and write).
   Publishing there makes a commit on `main` that starts with the name you logged in with. Give every person a key of their own.
   Make one at https://github.com/settings/personal-access-tokens/new (from the account that owns this repository). You can also edit `assets/js/campaigns.js` by hand; keep the list plain JSON.
-- **A campaign's film**: add it on the admin page. It goes to a `film/…` branch, where a GitHub Action makes the web copies, puts them on
+- **A campaign's films**: add as many as you like on the admin page. They go to a `film/…` branch, where a GitHub Action makes the web copies, puts them on
   `main` and deletes the branch.
+- **A campaign without a photo** is only in the admin page; visitors don't see it (`assets/js/shown.js`).
 - **Photos**: replace files in `assets/images/` (keep the same names, or update the paths in `assets/js/campaigns.js`).
+- **Campaign photos** (`assets/images/campaigns/`) have their width and height in their name and a lighter copy for phones beside them (`…-1333x2000.webp` and `…-1333x2000-s.webp`). The admin page makes both; the rules are in `assets/js/photo.js`. A photo with any other name works too, but comes a little later.
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
   contrast toggle.
-- **Work page** (how much scrolling per campaign, when it settles): the `CONFIG` object at the top of `assets/js/work.js`.
+- **Work page**: the page ends there; sideways goes through the campaigns. The last page comes with Contact (`assets/js/main-page.js`). How far and how fast: the `CONFIG` object at the top of `assets/js/work.js`.
   Brick size: `CONFIG` in `assets/js/work-wall.js`; brick colours for day and night: the top of `assets/css/work.css`.
 - **Before publishing**: run `python3 tools/stamp.py`, so browsers fetch the new scripts and styles.
 - **Last page** (text, email, socials): the `.ct` section near the end of `index.html`; the form's address is in `assets/js/contact.js`.
@@ -76,6 +78,7 @@ The site is published from `main`: a merge goes live after about a minute.
 
 - `index.html` and `admin/index.html` say what they may load and run (Content-Security-Policy): only this site's own files. Before using
   files from another address (Cloudflare, a font, a visitor counter), add that address there, or browsers refuse it.
+- `node tools/security-test.js` tries the attacks and uses the site the normal way; run it after a change to any of this.
 - Give every person their own admin passkey, only for this repository, with an end date. Delete it on GitHub when someone leaves.
 - Protect `main` against deleting and force pushing (GitHub: Settings, Rules), so every change can always be undone.
 

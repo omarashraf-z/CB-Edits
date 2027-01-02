@@ -1,11 +1,12 @@
 /**
- * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its film, if there is one, and all its photos on the right.
+ * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its films, if there are any, and all its photos on the right.
  * Click a photo to see it on its own. The look is in assets/css/campaign.css, the campaigns in campaigns.js.
  */
-import { CAMPAIGNS } from './campaigns.js?v=322a897a';
-import { makeFilm } from './film.js?v=322a897a';
-import { onSwipe } from './swipe.js?v=322a897a';
-import { reduced } from './scroll.js?v=322a897a';
+import { CAMPAIGNS } from './shown.js?v=28594497';
+import { makeReel } from './film.js?v=28594497';
+import { fitting, light, shape } from './photo.js?v=28594497';
+import { onSwipe } from './swipe.js?v=28594497';
+import { reduced } from './scroll.js?v=28594497';
 
 const STRETCH = 1.2; // a photo on its own is never enlarged further past its own pixels: it would go soft
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -57,7 +58,21 @@ function words(i) {
   const on = button('cg-on', '', `Next campaign: ${CAMPAIGNS[next].name}`, () => { show(next); closer.focus({ preventScroll: true }); });
   on.append(make('span', 'label', 'Next campaign'), make('strong', '', CAMPAIGNS[next].title), make('i', '', '→'));
   side.replaceChildren(...parts, on);
+  fit();
 }
+/** A name is as big as its column allows: if its longest word doesn't fit, the name gets smaller. A word never breaks. */
+function fit() {
+  const h = side.querySelector('h2');
+  if (!h?.clientWidth) return;
+  h.style.fontSize = ''; h.style.overflowWrap = 'normal';
+  const css = getComputedStyle(h), room = h.clientWidth - parseFloat(css.paddingRight), word = document.createRange();
+  word.selectNodeContents(h);
+  const need = word.getBoundingClientRect().width;
+  if (need > room) h.style.fontSize = `${(parseFloat(css.fontSize) * Math.max(0.4, (room / need) * 0.985)).toFixed(2)}px`;
+  h.style.overflowWrap = '';
+}
+new ResizeObserver(() => { if (el.open) fit(); }).observe(side);
+document.fonts?.ready.then(() => { if (el.open) fit(); });
 
 /**
  * Every photo whole, in rows that fill the width: a wide one has a row to itself, upright ones share one by two (or by
@@ -94,23 +109,37 @@ function show(i) {
     const b = button('cg-photo', '', `Photo ${k + 1} of ${files.length}: see it on its own`, () => view(k)), img = make('img');
     img.alt = `${c.name}, photo ${k + 1}`;
     b.append(img);
-    const t = { b, img, src, ratio: 2 / 3 };
-    t.ready = new Promise(done => { img.onload = () => { t.ratio = img.naturalWidth / img.naturalHeight; b.classList.add('is-here'); done(); }; img.onerror = done; });
-    img.src = src;
+    const size = shape(src), t = { b, img, src, size, ratio: size ? size[0] / size[1] : 2 / 3 };
+    img.decoding = 'async';
+    img.fetchPriority = k < 3 ? 'high' : 'low';
+    t.ready = new Promise(done => { img.onload = () => { t.size = size || [img.naturalWidth, img.naturalHeight]; t.ratio = t.size[0] / t.size[1]; b.classList.add('is-here'); done(); }; img.onerror = done; });
+    t.fetch = () => { // (once it has its place: how big that is decides which file)
+      if (!k) b.style.backgroundImage = `url("${light(src)}")`; // the cover hung on the wall just now: this one is there at once
+      img.src = fitting(src, b.clientWidth, b.clientHeight);
+      if (img.complete && img.naturalWidth) b.classList.add('is-here', 'is-now');
+    };
     return t;
   });
   film?.stop();
-  film = c.film ? makeFilm(c.film, c.name) : null;
-  // the rows need every photo's shape: wait for them, but not for long on a slow line. The film is there at once
-  photos.replaceChildren(...(film ? [film.el] : []));
+  const films = (c.films || []).filter(f => f.src); // (one without a file is still being made)
+  film = films.length ? makeReel(films, c.name) : null;
+  // the films are there at once, upright ones beside each other
+  photos.replaceChildren(...(film ? rows(film.films.map((f, k) => { const [w, h] = films[k].ratio.split('/').map(Number); return { b: f.el, ratio: w / h }; }), false).map(r => { const d = make('div', 'cg-films'); d.append(...r.map(t => { t.b.style.flex = `${t.ratio * 10} 1 0`; return t.b; })); return d; }) : []));
   film?.start();
   const all = Promise.all(mine.map(t => t.ready)), place = () => { if (tiles === mine) lay(); };
-  Promise.race([all, new Promise(r => setTimeout(r, 900))]).then(place);
-  all.then(place);
+  place();
+  for (const t of mine) t.fetch();
+  if (mine.some(t => !t.size)) all.then(place); // a photo that doesn't tell its shape: in its right place once it is here
   for (const e of [inner, side, photos]) e.scrollTop = 0;
-  if (!reduced.matches) for (const [e, y] of [[side.firstChild, 18], [photos, 34]]) e.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  if (!reduced.matches) for (const [e, y] of [[side.firstChild, 18], [phone.matches ? photos.firstChild : photos, 34]]) e?.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
 }
 phone.addEventListener('change', () => { if (el.open) lay(); });
+/** You stand at campaign i on a phone: its first photos are fetched already, so they are there when you open it. */
+const fetched = new Set();
+export function expect(i) {
+  if (!phone.matches || navigator.connection?.saveData) return;
+  for (const src of CAMPAIGNS[i].photos.slice(0, 2)) if (shape(src) && !fetched.has(src)) { fetched.add(src); const img = new Image(); img.fetchPriority = 'low'; img.src = light(src); }
+}
 
 /** Open campaign i; done(i) is called when it closes, with the campaign you were at by then. */
 export function openCampaign(i, done) {
@@ -144,10 +173,13 @@ function view(k) {
   if (k !== null) film?.hold(); else if (from !== null) film?.resume();
   at = k; viewer.hidden = k === null; inner.inert = k !== null;
   if (k === null) { if (from !== null) tiles[from]?.b.focus({ preventScroll: true }); big.removeAttribute('src'); return; }
-  const t = tiles[k], s = STRETCH / (window.devicePixelRatio || 1);
-  big.src = t.src; big.alt = t.img.alt;
-  big.style.setProperty('--w', t.img.naturalWidth ? `${Math.round(t.img.naturalWidth * s)}px` : '100%');
-  big.style.setProperty('--h', t.img.naturalHeight ? `${Math.round(t.img.naturalHeight * s)}px` : '100%');
+  const t = tiles[k], s = STRETCH / (window.devicePixelRatio || 1), small = t.img.getAttribute('src');
+  big.src = small; big.alt = t.img.alt; // the one you were looking at; the big one takes its place once it is here
+  if (small !== t.src) { const whole = new Image(); whole.src = t.src; whole.decode().then(() => { if (tiles[at] === t) big.src = t.src; }, () => {}); }
+  big.style.setProperty('--w', t.size ? `${Math.round(t.size[0] * s)}px` : '100%');
+  big.style.setProperty('--h', t.size ? `${Math.round(t.size[1] * s)}px` : '100%');
+  big.classList.toggle('is-sized', !!t.size); // as big as it will be, before it is there
+  if (t.size) big.style.setProperty('--r', t.size[0] / t.size[1]);
   count.textContent = `${k + 1} / ${tiles.length}`;
   if (from === null) back.focus({ preventScroll: true });
 }

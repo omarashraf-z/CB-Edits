@@ -31,9 +31,9 @@
 /* the photos: every one whole */
 .cg-photos{display:flex;flex-direction:column;gap:var(--gap);box-sizing:border-box;padding:var(--gap)}
 .cg-row{display:flex;flex:none;gap:var(--gap)}
-.cg .cg-photo{position:relative;display:block;min-width:0;overflow:hidden;background:var(--line);cursor:zoom-in}
+.cg .cg-photo{position:relative;display:block;min-width:0;overflow:hidden;background:var(--line) 50%/cover;cursor:zoom-in}
 .cg-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s,transform .7s cubic-bezier(.2,.7,.2,1)}
-.cg-photo.is-here img{opacity:1}
+.cg-photo.is-here img{opacity:1}.cg-photo.is-now img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 @media (hover:hover){.cg-photo:hover img{transform:scale(1.02)}}
 .cg .cg-photo:focus-visible{outline-offset:-4px}
 /* see-through, so the photo shows; orange under the cursor */
@@ -44,7 +44,8 @@
 .cg .cg-close:active{border-color:var(--orange);background:var(--orange);color:#0a0a0a}
 
 /* the film on top (assets/js/film.js) */
-.cg-film{position:relative;flex:none;max-height:calc(100vh - 2*var(--gap));max-height:calc(100dvh - 2*var(--gap));overflow:hidden;background:#0a0a0a;color:#f2eee6}
+.cg-films{display:flex;flex:none;align-items:flex-start;gap:var(--gap)}
+.cg-film{position:relative;min-width:0;container-type:inline-size;max-height:calc(100vh - 2*var(--gap));max-height:calc(100dvh - 2*var(--gap));overflow:hidden;background:#0a0a0a;color:#f2eee6}
 .cg-film video{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
 .cg-film.is-quiet:not(.is-paused){cursor:none}.cg-film.is-quiet:not(.is-paused) video{cursor:none}
 .cg-film-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:56px 14px 12px;background:linear-gradient(transparent,rgba(10,10,10,.72));transition:opacity .35s}
@@ -78,6 +79,8 @@
 .cg-viewer[hidden]{display:none}
 @keyframes cg-in{from{opacity:0}}
 .cg-viewer img{display:block;max-width:min(100% - 160px,var(--w,100%));max-height:min(100% - 48px,var(--h,100%));object-fit:contain;user-select:none}
+.cg-viewer{--side:160px;--ends:48px;container-type:size}
+.cg-viewer img.is-sized{width:min(100cqw - var(--side),var(--w),(100cqh - var(--ends))*var(--r));height:auto;max-width:none;max-height:none;aspect-ratio:var(--r)}
 .cg .cg-count{position:absolute;left:24px;top:28px;opacity:.75}
 .cg-viewer button{position:absolute;width:48px;height:48px;border:1px solid rgba(242,238,230,.4);border-radius:50%;background:rgba(10,10,10,.5);color:#f2eee6;font:500 18px/1 var(--display);transition:background-color .2s,color .2s}
 @media (hover:hover){.cg-viewer button:hover{background:var(--orange);color:#0a0a0a}}
@@ -92,7 +95,7 @@
   .cg-side{display:contents}
   .cg-words{padding:28px var(--pad) 26px}
   .cg-photos{display:contents}
-  .cg-film,.cg-row{order:1;margin:0 var(--gap) var(--gap)}
+  .cg-films,.cg-row{order:1;margin:0 var(--gap) var(--gap)}
   .cg .cg-film-big{width:64px;height:64px;margin:-32px}.cg-film-bar{gap:0;padding:40px 6px 4px}
   .cg-who{order:2;margin:0;padding:14px var(--pad) 10px}.cg-who h3{margin-top:0}
   .cg .cg-on{order:3;box-sizing:border-box;width:auto;margin:10px var(--pad) 34px}
@@ -100,7 +103,11 @@
   .cg h2{margin-top:18px;padding-right:44px;font-size:clamp(42px,13vw,88px)}
   .cg .cg-close{right:14px;top:14px;width:42px;height:42px;background:rgba(10,10,10,.45)} /* a little bigger for a thumb, and darker: it also passes over the light page */
   .cg-viewer img{max-width:min(100%,var(--w,100%));max-height:min(100% - 170px,var(--h,100%))}
+  .cg-viewer{--side:0px;--ends:170px}
   .cg-viewer .cg-prev,.cg-viewer .cg-next{top:auto;bottom:26px}.cg-viewer .cg-prev{left:calc(50% - 56px)}.cg-viewer .cg-next{right:calc(50% - 56px)}
 }
 @media (pointer:coarse){.cg{box-shadow:0 var(--under) 0 var(--bg)}.cg-viewer{touch-action:pan-y pinch-zoom}}
 @media (prefers-reduced-motion:reduce){.cg-viewer{animation:none}.cg-photo img,.cg-on i{transition:none}}
+/* films beside each other are narrow: less in the bar. On phones each one has the whole width */
+@container (max-width:360px){.cg-film-bar{gap:0;padding:44px 6px 4px}.cg-film-bar .label{display:none}.cg .cg-film-big{width:64px;height:64px;margin:-32px}}
+@media (max-width:599px){.cg-films{flex-direction:column}.cg-films .cg-film{flex:none!important;width:100%}}
