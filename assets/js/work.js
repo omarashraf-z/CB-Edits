@@ -8,10 +8,10 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=8330d981';
-import { CAMPAIGNS } from './campaigns.js?v=8330d981';
-import { layBricks } from './work-wall.js?v=8330d981';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=8330d981';
+import { openCampaign } from './campaign.js?v=69ffff2f';
+import { CAMPAIGNS } from './campaigns.js?v=69ffff2f';
+import { layBricks } from './work-wall.js?v=69ffff2f';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=69ffff2f';
 
 const CONFIG = {
   stop: 24,     // where the page stops: this far past the top of the wall, in pixels (work.css: .wk-stop)
