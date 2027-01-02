@@ -2,7 +2,7 @@
  * The admin page: add, change, order and delete the campaigns of the Work page. It keeps your changes on this device
  * until you press Publish; then they go to GitHub (github.js) as one new version of the site.
  */
-import * as github from './github.js?v=0d56dbda';
+import * as github from './github.js?v=1d3d0005';
 
 const SITE = new URL('../', location.href), STORE = 'cityboys-admin-key', WHO = 'cityboys-admin-name';
 const ROLES = ['photography', 'film', 'video', 'production', 'creative production', 'direction', 'art direction', 'styling', 'casting', 'makeup', 'hair & makeup', 'editing'];
@@ -156,7 +156,7 @@ function home() {
     return make('li.row', { 'data-i': i }, grip(w.title), picture(w.images[0].src), make('button.open', { onclick: () => edit(i) }, make('strong', {}, w.title), make('small', {}, bits, (!b || w.upload || !same(b, close(w))) && make('span.new', {}, b ? ' · changed' : ' · new'))));
   }));
   sortable(box, order => { list = order.map(i => list[i]); home.y = scrollY; home(); }); // (stay where you are on the page)
-  app.replaceChildren(make('div.head', {}, make('h1', {}, 'Campaigns'), make('button.btn.main', { onclick: () => edit(-1) }, 'Add a campaign')), box, make('p.hint', { style: 'margin-top:16px' }, 'This is the order on the website. Drag the dots to change it.'));
+  app.replaceChildren(make('div.head', {}, make('h1', {}, 'Campaigns'), make('button.btn.main', { onclick: () => edit(-1) }, 'Add a campaign')), box, make('p.hint', { style: 'margin-top:16px' }, list.length ? 'This is the order on the website. Drag the dots to change it.' : 'No campaigns yet. Until you add one, the Work page says "New work coming soon."'));
   footer();
   scrollTo(0, home.y || 0); home.y = 0;
 }
@@ -269,7 +269,7 @@ function edit(i) {
     field('Photos', 'The first one is the cover. Drag the dots to change the order.', grid, drop('Add photos', 'Choose one or many. They are made lighter by themselves.', 'image/jpeg,image/png,image/webp,image/heic,image/heif', true, take), status), focus,
     field('Film', 'It plays on top of the photos.', film),
     labelled('Credits', 'One per line. Every @name becomes a link to their Instagram.', credits),
-    make('div.actions', {}, make('button.btn.main', { onclick: done }, 'Save'), !fresh && make('button.btn.bad', { onclick: () => { if (list.length < 2) { say('This is the last campaign. The Work page needs at least one.'); return; } if (confirm(`Delete ${w.title}? It leaves the website when you publish.`)) { list.splice(i, 1); home(); } } }, 'Delete this campaign'))));
+    make('div.actions', {}, make('button.btn.main', { onclick: done }, 'Save'), !fresh && make('button.btn.bad', { onclick: () => { if (confirm(`Delete ${w.title}? It leaves the website when you publish.`)) { list.splice(i, 1); home(); } } }, 'Delete this campaign'))));
   scrollTo(0, 0);
 }
 

@@ -84,6 +84,11 @@
 
 .wk-slate{position:absolute;right:var(--left);bottom:22px;font-size:10.5px;pointer-events:none}
 
+/* no campaigns yet */
+.wk.is-empty :is(.wk-count,.wk-slate,.wk-column){display:none}
+.wk.is-empty .wk-infos{position:static;margin-top:max(16px,calc(24*var(--u)))}
+.wk .wk-soon{font-size:max(16px,calc(22*var(--u)));font-weight:500;line-height:1.4}
+
 /* low windows: only what fits */
 @media (max-height:640px) and (min-aspect-ratio:9/10){.wk-info p:not(.label){display:none}}
 /* phones on their side */
