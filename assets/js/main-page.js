@@ -4,11 +4,11 @@
  * Main page: scrolling flies the camera in: the near rooftops rush past, the far city hazes out, and the
  * street of the About section (street.js) rises on both sides. The skyline stays pinned behind it as the sky.
  * Last page: "Hit up the boys" and Contact take you there. The same skyline rises in front of wherever you are, and the sky
- * covers the page; scrolling up, or any other link, takes you back.
+ * covers the page. It stands alone: you leave it with a link in the header, or the browser's Back.
  */
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=8af423c1';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=8af423c1';
-import { isNight } from './theme.js?v=8af423c1';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=4dfea838';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=4dfea838';
+import { isNight } from './theme.js?v=4dfea838';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -322,7 +322,7 @@ function arrive(e) {
 }
 
 // ── to the last page and back ──
-let way = 0, trip = 0, open = false, wheel = -1e9;
+let way = 0, trip = 0, open = false;
 export const atLast = () => open;
 const rest = [hero, about, work];
 function travel(to, ms) {
@@ -339,9 +339,10 @@ function travel(to, ms) {
   });
 }
 const tell = () => document.dispatchEvent(new CustomEvent('lastpage'));
-export function openLast() {
+export function openLast(again) {
   if (open) return;
   open = true;
+  if (!again) history.pushState({ last: true }, '', '#contact'); // a page of its own, so Back leaves it and not the site
   root.classList.add('is-at-last', 'is-scroll-blocked');
   window.lenis?.stop();
   last.show(true); arrive(way);
@@ -354,30 +355,20 @@ export function openLast() {
 export async function closeLast(y) {
   if (!open) return;
   open = false;
+  if (history.state?.last) history.replaceState(null, '', location.pathname + location.search);
   const { lenis } = window, mine = trip + 1;
   lenis?.stop(); // (closing the form starts it)
   if (y !== undefined) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); } // behind the sky, where nobody sees it
   for (const e of rest) e.inert = false;
   tell();
   await travel(0, 950);
-  for (let i = 0; i < 12 && performance.now() - wheel < 140; i++) await new Promise(r => setTimeout(r, 100)); // the push on the trackpad that brought you back doesn't scroll on
   if (open || trip !== mine) return;
   end.style.visibility = 'hidden';
   if (!touch) last.show(false);
   root.classList.remove('is-at-last', 'is-scroll-blocked');
   lenis?.start();
 }
-// scrolling up, a swipe down or Esc: back to where you were
-const ready = () => open && way > 0.98 && !document.querySelector('dialog[open]') && !document.querySelector('.hd.is-open');
-window.addEventListener('wheel', e => { wheel = performance.now(); if (e.deltaY < -6 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && ready()) closeLast(); }, { passive: true });
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && ready()) closeLast(); });
-let down = null;
-end.addEventListener('touchstart', e => { down = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
-end.addEventListener('touchmove', e => {
-  if (!down || !ready()) return;
-  const dx = e.touches[0].clientX - down[0], dy = e.touches[0].clientY - down[1];
-  if (dy > 48 && dy > Math.abs(dx) * 1.4) { down = null; closeLast(); }
-}, { passive: true });
+window.addEventListener('popstate', e => { if (e.state?.last) openLast(true); else closeLast(); });
 onScroll(frame);
 
 function fit() {
@@ -390,6 +381,7 @@ function fit() {
 window.addEventListener('resize', fit, { passive: true });
 art.fit();
 frame();
+if (location.hash === '#contact') openLast(true);
 art.get(isNight() ? 'night' : 'day').then(() => {
   first.open(); last.draw();
   if (touch) setTimeout(() => quiet().then(() => { last.show(true); arrive(way); first.sharpen(); }), 2200); // ready before you need it
