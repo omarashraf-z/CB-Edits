@@ -6,10 +6,10 @@
  * Last page: Contact takes you there. It comes and goes
  * behind the curtain (curtain.js), and stands alone: you leave it with a link in the header, or the browser's Back.
  */
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=a12bdd96';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=a12bdd96';
-import { behind } from './curtain.js?v=a12bdd96';
-import { isNight } from './theme.js?v=a12bdd96';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=f4206723';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=f4206723';
+import { behind } from './curtain.js?v=f4206723';
+import { isNight } from './theme.js?v=f4206723';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own

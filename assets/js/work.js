@@ -3,15 +3,15 @@
  *
  * The wall comes up under Who We Are, and there the page ends. Sideways goes through the campaigns: two fingers on a
  * trackpad, a finger on a touch screen, dragging with the mouse, the arrows, the arrow keys or the Tab key. A mouse wheel can't
- * go sideways, so at the end of the page it turns through the campaigns; up from the first one the page scrolls on. A click on a campaign opens it (campaign.js). The last page comes with Contact
+ * go sideways, so at the end of the page the strip glides along with it, as if the page went on; when you stop it settles on a campaign. A click on a campaign opens it (campaign.js). The last page comes with Contact
  * (main-page.js).
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=a12bdd96';
-import { CAMPAIGNS } from './shown.js?v=a12bdd96';
-import { layBricks } from './work-wall.js?v=a12bdd96';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=a12bdd96';
+import { openCampaign } from './campaign.js?v=f4206723';
+import { CAMPAIGNS } from './shown.js?v=f4206723';
+import { layBricks } from './work-wall.js?v=f4206723';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=f4206723';
 
 const CONFIG = {
   settle: 120,  // ms after the last push on a trackpad
@@ -21,7 +21,9 @@ const CONFIG = {
   // dragging: how much further than the finger it goes, how far is enough for the next one (share of the way), how fast a
   // flick is (px per ms), how far it carries (ms), and how long it takes to arrive (ms)
   drag: { gain: 1.15, enough: 0.12, flick: 0.18, carry: 240, arrive: 420 },
-  wheel: 200, rest: 320, // ms: a mouse wheel turns to the next one this often at most; it waits this long when you arrive, and at the first one
+  // a mouse wheel: how many screens of scrolling from one to the next, how long the first one stays (screens), how softly
+  // the strip follows (share of the way per frame, like the page itself), and how it settles once it stands (ms)
+  wheel: { step: 0.6, rest: 0.25, follow: 0.1, settle: 180, slide: 900 },
   pause: 150,   // ms: this long after a push sideways, up and down is the page's again
 };
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -131,20 +133,21 @@ function load(p) {
 function float(p) { pos = p; load(p); show(p); }
 let run = 0; // counts the slides: a new one, or a finger, ends the one before
 /** Slide on to campaign i, as fast as the finger let go of it, or a little slower for the arrows. */
-function slide(i, ms) {
+function slide(i, ms, ease = outCubic) {
   const from = pos, t0 = performance.now(), mine = ++run;
   const step = now => {
     if (mine !== run) return;
     const t = clamp((now - t0) / ms, 0, 1);
-    float(from + (i - from) * outCubic(t));
+    float(from + (i - from) * ease(t));
     if (t < 1) requestAnimationFrame(step); else run++;
   };
   requestAnimationFrame(step);
 }
-function go(i, now, ms = CONFIG.slide) {
+function go(i, now, ms = CONFIG.slide, ease) {
   if (!N) return;
+  want = null; clearTimeout(timer);
   aim = clamp(i, 0, N - 1);
-  if (now || reduced.matches) { run++; float(aim); } else if (pos !== aim) slide(aim, ms);
+  if (now || reduced.matches) { run++; float(aim); } else if (pos !== aim) slide(aim, ms, ease);
 }
 /** In front of the wall, or as good as: then sideways is ours. */
 const here = () => { return N > 0 && el.getBoundingClientRect().top < unit * 0.3; };
@@ -161,17 +164,28 @@ window.addEventListener('keydown', e => {
 });
 
 // ── sideways: a trackpad (or shift and the wheel). The strip goes along with your fingers ──
-let want = null, side = -1e9, timer = 0, rolling = 0;
-function roam() {
+let want = null, side = -1e9, timer = 0, rolling = 0, then = 0, soft = false; // want: where the strip is going; soft: a wheel leads it
+function roam(now) {
   if (want === null) { rolling = 0; return; }
-  const d = want - pos;
-  float(Math.abs(d) < 0.001 || reduced.matches ? want : pos + d * 0.4);
+  const d = want - pos, k = soft ? 1 - Math.pow(1 - CONFIG.wheel.follow, clamp(now - then, 4, 50) / 16.7) : 0.4;
+  then = now;
+  if (d) {
+    const near = Math.abs(d) < 0.005;
+    float(Math.abs(d) < 0.001 || reduced.matches ? want : pos + d * k);
+    if (soft && !near !== !(Math.abs(want - pos) < 0.005)) later(CONFIG.wheel.settle); // as good as there
+  }
   rolling = requestAnimationFrame(roam);
 }
+function lead(to, wheel) {
+  run++; want = to; soft = wheel;
+  if (!rolling) { then = performance.now(); rolling = requestAnimationFrame(roam); }
+}
+const later = ms => { clearTimeout(timer); timer = setTimeout(settle, ms); };
 function settle() {
-  const p = want, d = p - aim;
+  if (want === null) return;
+  const p = want, d = p - aim, i = d > CONFIG.nudge ? Math.ceil(p - CONFIG.nudge) : d < -CONFIG.nudge ? Math.floor(p + CONFIG.nudge) : aim;
   want = null;
-  go(d > CONFIG.nudge ? Math.ceil(p - CONFIG.nudge) : d < -CONFIG.nudge ? Math.floor(p + CONFIG.nudge) : aim, false, CONFIG.drag.arrive);
+  if (soft) go(i, false, CONFIG.wheel.slide, smooth); else go(i, false, CONFIG.drag.arrive);
 }
 /**
  * A mouse wheel, or a trackpad? A wheel comes in whole notches (120, or Mac's own odd 4.0002…), a trackpad begins with a
@@ -184,13 +198,18 @@ function isWheel(e) {
   heard = e.timeStamp;
   return kind;
 }
-let moved = -1e9, turned = -1e9;
+let still = 0; // how much of the first one's stay you have scrolled, in pixels
 /** @returns {boolean} the wheel was for the campaigns, not for the page */
 function turn(e) {
-  const now = performance.now(), d = Math.sign(e.deltaY), end = document.documentElement.scrollHeight - window.innerHeight;
-  if (!d || e.shiftKey || (window.lenis?.targetScroll ?? window.scrollY) < end - 2 || window.scrollY < end - 2) return false;
-  if (d < 0 && !aim) return now - turned < CONFIG.rest; // at the first one: a moment, then the page scrolls up
-  if (now - turned >= CONFIG.wheel && now - moved >= CONFIG.rest && aim + d < N) { turned = now; go(aim + d); }
+  const end = document.documentElement.scrollHeight - window.innerHeight, { step, rest } = CONFIG.wheel;
+  if (!e.deltaY || e.shiftKey || (window.lenis?.targetScroll ?? window.scrollY) < end - 2) { still = 0; return false; }
+  const one = step * unit, stay = rest * unit, p = want ?? pos;
+  let at = (p > 0 ? stay + p * one : still) + e.deltaY * (e.deltaMode ? 33 : 1);
+  if (at < 0) { still = 0; if (p > 0) lead(0, true); return false; } // all the way back: on up the page
+  at = Math.min(at, stay + (N - 1) * one);
+  still = Math.min(at, stay);
+  clearTimeout(timer);
+  if (at > stay || p > 0) lead(Math.max(0, at - stay) / one, true);
   return true;
 }
 el.addEventListener('wheel', e => {
@@ -204,10 +223,8 @@ el.addEventListener('wheel', e => {
   side = e.timeStamp;
   const dx = e.deltaX * (e.deltaMode ? 30 : 1);
   if (want === null && Math.abs(dx) < 4) return; // the last bit of a push: it has settled already
-  run++;
-  want = clamp((want ?? pos) + dx / pitch(), 0, N - 1);
-  if (!rolling) rolling = requestAnimationFrame(roam);
-  clearTimeout(timer); timer = setTimeout(settle, CONFIG.settle);
+  lead(clamp((want ?? pos) + dx / pitch(), 0, N - 1), false);
+  later(CONFIG.settle);
 }, { passive: false });
 
 // ── sideways: a finger, or the mouse. The strip sticks to it, and a flick goes on to the next one ──
@@ -256,7 +273,7 @@ gallery.addEventListener('pointerdown', e => {
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });
 
-onScroll(() => { moved = performance.now(); load(pos); });
+onScroll(() => load(pos));
 new ResizeObserver(measure).observe(stage);
 new ResizeObserver(() => { base = el.getBoundingClientRect().top + window.scrollY; }).observe(document.body);
 document.fonts?.ready.then(measure);
