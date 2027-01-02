@@ -1,11 +1,11 @@
 /**
- * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its film, if there is one, and all its photos on the right.
+ * A campaign, opened (from City Boys 3, but full screen): its name and credits on the left; its films, if there are any, and all its photos on the right.
  * Click a photo to see it on its own. The look is in assets/css/campaign.css, the campaigns in campaigns.js.
  */
-import { CAMPAIGNS } from './campaigns.js?v=1d3d0005';
-import { makeFilm } from './film.js?v=1d3d0005';
-import { onSwipe } from './swipe.js?v=1d3d0005';
-import { reduced } from './scroll.js?v=1d3d0005';
+import { CAMPAIGNS } from './shown.js?v=8f6352a2';
+import { makeReel } from './film.js?v=8f6352a2';
+import { onSwipe } from './swipe.js?v=8f6352a2';
+import { reduced } from './scroll.js?v=8f6352a2';
 
 const STRETCH = 1.2; // a photo on its own is never enlarged further past its own pixels: it would go soft
 const N = CAMPAIGNS.length, two = n => String(n).padStart(2, '0');
@@ -100,9 +100,10 @@ function show(i) {
     return t;
   });
   film?.stop();
-  film = c.film ? makeFilm(c.film, c.name) : null;
-  // the rows need every photo's shape: wait for them, but not for long on a slow line. The film is there at once
-  photos.replaceChildren(...(film ? [film.el] : []));
+  const films = (c.films || []).filter(f => f.src); // (one without a file is still being made)
+  film = films.length ? makeReel(films, c.name) : null;
+  // the rows need every photo's shape: wait for them, but not for long on a slow line. The films are there at once, upright ones beside each other
+  photos.replaceChildren(...(film ? rows(film.films.map((f, k) => { const [w, h] = films[k].ratio.split('/').map(Number); return { b: f.el, ratio: w / h }; }), false).map(r => { const d = make('div', 'cg-films'); d.append(...r.map(t => { t.b.style.flex = `${t.ratio * 10} 1 0`; return t.b; })); return d; }) : []));
   film?.start();
   const all = Promise.all(mine.map(t => t.ready)), place = () => { if (tiles === mine) lay(); };
   Promise.race([all, new Promise(r => setTimeout(r, 900))]).then(place);

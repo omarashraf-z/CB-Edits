@@ -44,7 +44,8 @@
 .cg .cg-close:active{border-color:var(--orange);background:var(--orange);color:#0a0a0a}
 
 /* the film on top (assets/js/film.js) */
-.cg-film{position:relative;flex:none;max-height:calc(100vh - 2*var(--gap));max-height:calc(100dvh - 2*var(--gap));overflow:hidden;background:#0a0a0a;color:#f2eee6}
+.cg-films{display:flex;flex:none;align-items:flex-start;gap:var(--gap)}
+.cg-film{position:relative;min-width:0;container-type:inline-size;max-height:calc(100vh - 2*var(--gap));max-height:calc(100dvh - 2*var(--gap));overflow:hidden;background:#0a0a0a;color:#f2eee6}
 .cg-film video{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
 .cg-film.is-quiet:not(.is-paused){cursor:none}.cg-film.is-quiet:not(.is-paused) video{cursor:none}
 .cg-film-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:56px 14px 12px;background:linear-gradient(transparent,rgba(10,10,10,.72));transition:opacity .35s}
@@ -92,7 +93,7 @@
   .cg-side{display:contents}
   .cg-words{padding:28px var(--pad) 26px}
   .cg-photos{display:contents}
-  .cg-film,.cg-row{order:1;margin:0 var(--gap) var(--gap)}
+  .cg-films,.cg-row{order:1;margin:0 var(--gap) var(--gap)}
   .cg .cg-film-big{width:64px;height:64px;margin:-32px}.cg-film-bar{gap:0;padding:40px 6px 4px}
   .cg-who{order:2;margin:0;padding:14px var(--pad) 10px}.cg-who h3{margin-top:0}
   .cg .cg-on{order:3;box-sizing:border-box;width:auto;margin:10px var(--pad) 34px}
@@ -104,3 +105,6 @@
 }
 @media (pointer:coarse){.cg{box-shadow:0 var(--under) 0 var(--bg)}.cg-viewer{touch-action:pan-y pinch-zoom}}
 @media (prefers-reduced-motion:reduce){.cg-viewer{animation:none}.cg-photo img,.cg-on i{transition:none}}
+/* films beside each other are narrow: less in the bar. On phones each one has the whole width */
+@container (max-width:360px){.cg-film-bar{gap:0;padding:44px 6px 4px}.cg-film-bar .label{display:none}.cg .cg-film-big{width:64px;height:64px;margin:-32px}}
+@media (max-width:599px){.cg-films{flex-direction:column}.cg-films .cg-film{flex:none!important;width:100%}}

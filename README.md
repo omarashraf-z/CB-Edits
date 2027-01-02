@@ -40,8 +40,9 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 - **Campaigns**: open `/admin/` on the site and log in with a GitHub key (fine-grained token, only this repository, Contents: read and write).
   Publishing there makes a commit on `main` that starts with the name you logged in with. Give every person a key of their own.
   Make one at https://github.com/settings/personal-access-tokens/new (from the account that owns this repository). You can also edit `assets/js/campaigns.js` by hand; keep the list plain JSON.
-- **A campaign's film**: add it on the admin page. It goes to a `film/…` branch, where a GitHub Action makes the web copies, puts them on
+- **A campaign's films**: add as many as you like on the admin page. They go to a `film/…` branch, where a GitHub Action makes the web copies, puts them on
   `main` and deletes the branch.
+- **A campaign without a photo** is only in the admin page; visitors don't see it (`assets/js/shown.js`).
 - **Photos**: replace files in `assets/images/` (keep the same names, or update the paths in `assets/js/campaigns.js`).
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
