@@ -93,12 +93,12 @@
 @media (max-height:640px) and (min-aspect-ratio:9/10){.wk-info p:not(.label){display:none}}
 /* phones on their side */
 @media (max-height:560px) and (min-aspect-ratio:9/10){
-  .wk{--ph:calc(100svh - var(--header-h) - 84px);--cap:44px;--side:226px;--left:22px}
+  .wk{--ph:calc(100svh - var(--header-h) - 98px);--cap:64px;--side:226px;--left:22px}
   .wk .wk-head h2{margin-top:6px;font-size:33px}
   .wk-slate{display:none}
   .wk-info .btn{margin-top:0;padding:12px 18px}
   .wk-count{margin-top:12px;padding-top:8px}.wk-num{font-size:30px}.wk-track{margin-top:8px}.wk .round{width:40px;height:40px}
-  .wk .wk-title{margin-top:10px;font-size:17px}.wk .wk-line{margin-top:2px;font-size:12px}
+  .wk .wk-title{margin-top:8px;font-size:15px;white-space:normal}.wk .wk-line{margin-top:2px;font-size:11.5px;line-height:1.2}
 }
 /* phones and upright tablets: title and count, the photos, the button and the arrows; all of it in the middle of the wall */
 @media (max-width:760px) and (min-height:561px),(max-aspect-ratio:9/10){
@@ -128,4 +128,4 @@
   .wk-panel{transition:opacity .28s}
   .wk-num{contain:layout}
 }
-@media (max-width:350px){.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */
+@media (max-width:350px){.wk .wk-title{font-size:16px}.wk-info .btn{padding:14px}} /* the narrowest phones: room for the arrows */

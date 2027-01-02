@@ -6,10 +6,10 @@
  * Last page: Contact takes you there. It comes and goes
  * behind the curtain (curtain.js), and stands alone: you leave it with a link in the header, or the browser's Back.
  */
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=f4206723';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=f4206723';
-import { behind } from './curtain.js?v=f4206723';
-import { isNight } from './theme.js?v=f4206723';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=67559027';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=67559027';
+import { behind } from './curtain.js?v=67559027';
+import { isNight } from './theme.js?v=67559027';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own
@@ -99,6 +99,21 @@ class City {
     document.addEventListener('themechange', () => this.change());
   }
 
+  /** The place nearest to (x, y) where a circle of radius r is on none of the words: that is for the moon. */
+  free(x, y, r, W, H) {
+    const box = this.el.getBoundingClientRect(), words = [];
+    for (const e of document.querySelectorAll('.hd>*')) if (getComputedStyle(e).visibility !== 'hidden') words.push(e.getBoundingClientRect());
+    for (const e of this.el.parentElement === stage ? hero.querySelectorAll('.cx-wm,.cx-side p,.cx-btns a') : this.el.parentElement.querySelectorAll('.ct-copy :is(.label,h2,p,.ct-btns>*,.ct-mail)')) {
+      if (!e.matches('p,h2')) { words.push(e.getBoundingClientRect()); continue; }
+      const lines = document.createRange(); lines.selectNodeContents(e); words.push(...lines.getClientRects()); // the words themselves, not the whole width
+    }
+    const clear = (a, b) => words.every(w => !w.width || !w.height || a + r < w.left - box.left || a - r > w.right - box.left || b + r < w.top - box.top || b - r > w.bottom - box.top);
+    if (clear(x, y)) return [x, y];
+    let best = [x, y], far = Infinity;
+    for (let b = r; b < H * 0.5; b += 6) for (let a = r; a < W - r; a += 8) { const d = Math.hypot(a - x, b - y); if (d < far && clear(a, b)) { far = d; best = [a, b]; } }
+    return best;
+  }
+
   /** Get the close drawings for day or night, once. */
   sharpen() {
     const name = isNight() ? 'night' : 'day';
@@ -116,7 +131,7 @@ class City {
 
   size() {
     const w = Math.round(this.el.clientWidth * art.dpr), h = Math.round(this.el.clientHeight * art.dpr);
-    if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+    if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; this.spot = null; }
   }
 
   fly(p, down) {
@@ -242,7 +257,8 @@ class City {
     for (const [x, y, w, h, o] of SPECKS) { ctx.globalAlpha = o * this.air; ctx.fillRect(X(x), Y(y), w * k, h * k); }
     if (this.moon > 0) {
       // on phones: in the corner above the logo
-      const mx = small ? W - 38 : drop ? W * 0.55 : X(930), my = (small ? 90 : Y(318) + (Math.min(Y(318), 128) - Y(318)) * e) + 560 * k * (1 - this.moon), // it rises above the closer buildings
+      const at = this.spot ||= this.free(small ? W - 38 : X(930), small ? 90 : Y(318), 27 * k + (small ? 5 : 15), W, H);
+      const mx = at[0], my = (small ? at[1] : at[1] + (Math.min(at[1], 128) - at[1]) * e) + 560 * k * (1 - this.moon), // it rises above the closer buildings
         g = ctx.createRadialGradient(mx, my, 0, mx, my, 110 * k);
       g.addColorStop(0, 'rgba(236,232,223,.22)'); g.addColorStop(1, 'rgba(236,232,223,0)');
       ctx.globalAlpha = night * this.air * moonlight;
@@ -332,6 +348,7 @@ function put(on, y) {
   root.classList.toggle('is-at-last', on); root.classList.toggle('is-scroll-blocked', on);
   if (on) { lenis?.stop(); last.show(true); } else if (y !== undefined) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); }
   arrive(way);
+  if (on) { last.spot = null; last.sky = ''; last.draw(); } // (the words stand in their place now)
   end.style.visibility = on ? 'visible' : 'hidden';
   if (!on && !touch) last.show(false);
   for (const e of [hero, about, work]) e.inert = on;
