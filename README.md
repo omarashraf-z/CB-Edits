@@ -46,7 +46,7 @@ assets/images/          logo, icons and project photos (1.jpg … 20.jpg)
 - **Colors / fonts**: `assets/css/style.css`. The hero skyline builds its palette from the `--color-*`
   variables there (sky = `--color-primary`, buildings = `--color-building`), so it follows the
   contrast toggle.
-- **Work page** (how much scrolling per campaign, when it settles): the `CONFIG` object at the top of `assets/js/work.js`.
+- **Work page**: sideways goes through the campaigns, up and down goes to the pages before and after it. How far and how fast: the `CONFIG` object at the top of `assets/js/work.js`.
   Brick size: `CONFIG` in `assets/js/work-wall.js`; brick colours for day and night: the top of `assets/css/work.css`.
 - **Before publishing**: run `python3 tools/stamp.py`, so browsers fetch the new scripts and styles.
 - **Last page** (text, email, socials): the `.ct` section near the end of `index.html`; the form's address is in `assets/js/contact.js`.
