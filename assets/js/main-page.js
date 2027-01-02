@@ -6,10 +6,10 @@
  * Last page: "Hit up the boys" and Contact take you there. It comes and goes
  * behind the curtain (curtain.js), and stands alone: you leave it with a link in the header, or the browser's Back.
  */
-import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=c1748aad';
-import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=c1748aad';
-import { behind } from './curtain.js?v=c1748aad';
-import { isNight } from './theme.js?v=c1748aad';
+import { Glide, clamp, onScroll, reduced, smooth, touch } from './scroll.js?v=e04b85d2';
+import { BIRDS, DAY, NIGHT, VIEW, skylineLayers, skySpecks } from './cairo-skyline.js?v=e04b85d2';
+import { behind } from './curtain.js?v=e04b85d2';
+import { isNight } from './theme.js?v=e04b85d2';
 
 const CONFIG = {
   // behind About and Who We Are you stand close to the city: its windows are about the size of the street's own

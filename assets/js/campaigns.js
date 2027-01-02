@@ -246,7 +246,11 @@ export const CAMPAIGNS = [
         "ratio": "1080 / 1920"
       },
       {
-        "id": "testbb2"
+        "id": "testbb2",
+        "src": "assets/video/a-journey-to-the-world-cup-y-studios-world-cup-26-testbb2.mp4",
+        "small": "assets/video/a-journey-to-the-world-cup-y-studios-world-cup-26-testbb2-720.mp4",
+        "poster": "assets/video/a-journey-to-the-world-cup-y-studios-world-cup-26-testbb2.webp",
+        "ratio": "1280 / 720"
       },
       {
         "id": "testcc3"

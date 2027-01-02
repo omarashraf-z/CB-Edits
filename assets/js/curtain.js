@@ -3,10 +3,10 @@
  * changes behind it, and it rises on out of the way, instead of racing through everything in between. The last page always
  * comes and goes like that (main-page.js).
  */
-import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=c1748aad';
-import { isNight } from './theme.js?v=c1748aad';
-import { reduced } from './scroll.js?v=c1748aad';
-import { S as ScrollTrigger } from './scroll-trigger.js?v=c1748aad';
+import { DAY, NIGHT, VIEW, skylineLayers } from './cairo-skyline.js?v=e04b85d2';
+import { isNight } from './theme.js?v=e04b85d2';
+import { reduced } from './scroll.js?v=e04b85d2';
+import { S as ScrollTrigger } from './scroll-trigger.js?v=e04b85d2';
 
 const CONFIG = {
   near: 1.4,                             // screens: up to here it scrolls

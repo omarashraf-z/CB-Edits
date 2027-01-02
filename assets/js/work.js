@@ -8,10 +8,10 @@
  *
  * The campaigns are in campaigns.js, the look in work.css, the bricks in work-wall.js.
  */
-import { openCampaign } from './campaign.js?v=c1748aad';
-import { CAMPAIGNS } from './shown.js?v=c1748aad';
-import { layBricks } from './work-wall.js?v=c1748aad';
-import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=c1748aad';
+import { openCampaign } from './campaign.js?v=e04b85d2';
+import { CAMPAIGNS } from './shown.js?v=e04b85d2';
+import { layBricks } from './work-wall.js?v=e04b85d2';
+import { clamp, onScroll, outCubic, reduced, smooth, touch } from './scroll.js?v=e04b85d2';
 
 const CONFIG = {
   settle: 120,  // ms after the last push on a trackpad
