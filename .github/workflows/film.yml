@@ -1,19 +1,16 @@
-# The admin page sends a film on a branch of its own (film/…). This makes the web copies, puts them on the site and
-# deletes that branch again, so the heavy original never becomes part of the website's history.
-name: Prepare a film
+# The admin page sends new films together on a branch of their own (film/…). This makes the web copies, puts them on the site
+# and deletes that branch again, so the heavy originals never become part of the website's history.
+name: Prepare films
 on:
   push:
     branches: ['film/**']
 permissions:
   contents: write
   pages: write
-concurrency:
-  group: film
-  cancel-in-progress: false
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Install ffmpeg
@@ -21,9 +18,10 @@ jobs:
       - name: Make the web copies and publish them
         run: python3 tools/film.py
       - name: Ask GitHub to publish the site (a helper's own commits don't do that by themselves)
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
-      - name: Throw the original away
+      - name: Throw the originals away
         if: always()
         run: git push origin --delete "$GITHUB_REF_NAME"
